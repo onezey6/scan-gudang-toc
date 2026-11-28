@@ -33,6 +33,9 @@
                 if (localStorage.getItem('logiscan-sidebar-collapsed') === '1') {
                     document.documentElement.classList.add('aero-sidebar-collapsed');
                 }
+                if (localStorage.getItem('logiscan-v20-expanded') === '1') {
+                    document.documentElement.classList.add('v20-expanded');
+                }
             } catch (e) {
                 document.documentElement.classList.add('theme-cyber');
             }
@@ -713,6 +716,126 @@
             .no-print { display: none !important; }
             body { background: #fff !important; background-image: none !important; }
         }
+        /* =====================================================================
+           GLASSY SIDE BAR V20 + WAVE AURORA (KHUSUS TEMA GLASS / SPATIAL)
+           ===================================================================== */
+        .v20-only { display: none !important; }
+        html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .v20-only { display: block !important; }
+        @media (min-width: 1024px) {
+            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) aside.v20-sidebar-wrap { display: flex !important; }
+            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .app-main-wrapper { padding-left: 96px !important; }
+            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector).v20-expanded .app-main-wrapper { padding-left: 248px !important; }
+            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .ae-topbar-tabs { display: none !important; }
+        }
+        .v20-wave-stage {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            background: radial-gradient(ellipse 80% 60% at 25% 15%, rgba(88, 28, 135, 0.32), transparent 60%),
+                        radial-gradient(ellipse 70% 60% at 75% 85%, rgba(29, 78, 216, 0.24), transparent 60%),
+                        #04060e;
+        }
+        .v20-wave-arc-1 {
+            position: absolute;
+            width: 120vw; height: 75vh; left: -25vw; bottom: -28vh;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 45% 20%, rgba(56, 189, 248, 0.30), rgba(30, 58, 138, 0.65) 45%, rgba(6, 10, 24, 0.96) 78%);
+            box-shadow: 0 -2px 60px rgba(96, 165, 250, 0.28), inset 0 2px 24px rgba(186, 230, 253, 0.30);
+            transform: rotate(-8deg);
+        }
+        .v20-wave-arc-2 {
+            position: absolute;
+            width: 110vw; height: 62vh; left: -18vw; bottom: -36vh;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 50% 10%, rgba(125, 211, 252, 0.36), rgba(15, 23, 42, 0.90) 55%, #03050c 85%);
+            box-shadow: 0 -3px 50px rgba(125, 211, 252, 0.24), inset 0 2px 18px rgba(224, 242, 254, 0.38);
+            transform: rotate(-3deg);
+        }
+        .v20-wave-purple {
+            position: absolute;
+            width: 75vw; height: 36vh; right: -10vw; top: -8vh;
+            background: linear-gradient(125deg, transparent 20%, rgba(168, 85, 247, 0.40) 48%, rgba(192, 132, 252, 0.10) 68%, transparent 82%);
+            filter: blur(28px);
+            transform: rotate(-18deg);
+        }
+        .v20-sidebar-wrap {
+            position: fixed;
+            left: 16px;
+            top: 16px;
+            bottom: 16px;
+            width: 64px;
+            z-index: 45;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            border-radius: 20px;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 55%, rgba(255, 255, 255, 0.07) 100%);
+            backdrop-filter: blur(30px) saturate(165%);
+            -webkit-backdrop-filter: blur(30px) saturate(165%);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 1px 0 0 rgba(255, 255, 255, 0.10), 0 28px 60px -15px rgba(0, 0, 0, 0.78);
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow-y: auto;
+            overflow-x: visible;
+        }
+        html.v20-expanded .v20-sidebar-wrap { width: 218px; }
+        .v20-label { opacity: 0; width: 0; overflow: hidden; white-space: nowrap; transition: opacity 0.2s ease, width 0.2s ease; }
+        html.v20-expanded .v20-label { opacity: 1; width: auto; }
+        html.v20-expanded #v20-chevron { transform: rotate(180deg); }
+        .v20-item {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 11px;
+            height: 38px;
+            border-radius: 11px;
+            color: rgba(226, 232, 240, 0.74);
+            border: 1px solid transparent;
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            cursor: pointer;
+        }
+        .v20-item svg { transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.22s ease; }
+        html.v20-expanded .v20-item { justify-content: flex-start; padding: 0 12px; }
+        .v20-item:hover {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(125, 211, 252, 0.08) 100%);
+            border-color: rgba(255, 255, 255, 0.22);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 18px -6px rgba(56, 189, 248, 0.38);
+            transform: scale(1.06);
+        }
+        html.v20-expanded .v20-item:hover { transform: translateX(3px); }
+        .v20-item:hover svg { transform: scale(1.22) translateY(-1px); filter: drop-shadow(0 0 8px rgba(125, 211, 252, 0.7)); }
+        .v20-item.v20-active {
+            color: #ffffff;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.30);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 8px 20px -8px rgba(56, 189, 248, 0.5);
+        }
+        html:not(.v20-expanded) .v20-item::after {
+            content: attr(data-tip);
+            position: absolute;
+            left: calc(100% + 14px);
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: rgba(12, 18, 34, 0.92);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(125, 211, 252, 0.32);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 10px 25px -8px rgba(0, 0, 0, 0.7);
+            color: #f8fafc;
+            font-size: 11px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(-8px) scale(0.92);
+            transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 60;
+        }
+        html:not(.v20-expanded) .v20-item:hover::after { opacity: 1; transform: translateX(0) scale(1); }
     </style>
     @stack('styles')
 </head>
@@ -912,8 +1035,108 @@
             </div>
         </aside>
 
+        <!-- LATAR GELOMBANG 3D & FLOATING GLASSY SIDEBAR V20 (KHUSUS TEMA GLASS) -->
+        <div class="v20-only v20-wave-stage no-print">
+            <div class="v20-wave-purple"></div>
+            <div class="v20-wave-arc-1"></div>
+            <div class="v20-wave-arc-2"></div>
+        </div>
+
+        <aside id="v20-glass-sidebar" class="v20-only v20-sidebar-wrap hidden no-print">
+            <div>
+                <div class="flex flex-col items-center gap-1.5 pt-1 pb-3">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#ff5f57]"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#febc2e]"></span>
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#28c840]"></span>
+                    </div>
+                    <button type="button" onclick="toggleV20Sidebar()" title="Lebarkan / Ciutkan Sidebar"
+                            class="w-7 h-6 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer">
+                        <svg id="v20-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <a href="{{ route('dashboard') }}" class="flex items-center justify-center gap-2.5 pb-3.5 mb-2.5 border-b border-white/10">
+                    <div class="w-9 h-9 rounded-xl p-[2px] overflow-hidden shrink-0"
+                         style="background:linear-gradient(145deg, rgba(255,255,255,0.22), rgba(255,255,255,0.06));border:1px solid rgba(255,255,255,0.25);">
+                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="TOC" class="w-full h-full rounded-[9px] object-cover">
+                    </div>
+                    <div class="v20-label">
+                        <div class="ae-num font-bold text-xs leading-tight text-white">LOGISTIK.TOC</div>
+                        <div class="text-[10px] text-sky-300">Glass V20</div>
+                    </div>
+                </a>
+
+                <div class="text-[9px] font-bold tracking-[0.18em] text-slate-400 text-center mb-1.5">MENU</div>
+
+                <nav class="space-y-1">
+                    <a href="{{ route('dashboard') }}" class="v20-item {{ request()->routeIs('dashboard') ? 'v20-active' : '' }}" data-tip="Dashboard">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                        <span class="v20-label text-xs font-semibold">Ringkasan</span>
+                    </a>
+                    <a href="{{ route('items.index') }}" class="v20-item {{ request()->routeIs('items.index', 'items.activity', 'items.stock-card') ? 'v20-active' : '' }}" data-tip="Inventaris Barang">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
+                        <span class="v20-label text-xs font-semibold">Inventaris</span>
+                    </a>
+                    <a href="{{ route('scan.index') }}" class="v20-item {{ request()->routeIs('scan.*') ? 'v20-active' : '' }}" data-tip="Scan Barcode">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/></svg>
+                        <span class="v20-label text-xs font-semibold">Scan Barcode</span>
+                    </a>
+                    <a href="{{ route('handovers.index') }}" class="v20-item {{ request()->routeIs('handovers.*') ? 'v20-active' : '' }}" data-tip="BAST / BAP">
+                        <div class="relative shrink-0">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]"></span>
+                        </div>
+                        <span class="v20-label text-xs font-semibold">BAST / BAP</span>
+                    </a>
+                    <a href="{{ route('reports.index') }}" class="v20-item {{ request()->routeIs('reports.*') ? 'v20-active' : '' }}" data-tip="Laporan Mutasi">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span class="v20-label text-xs font-semibold">Laporan</span>
+                    </a>
+                </nav>
+
+                <div class="my-2.5 border-t border-white/10"></div>
+
+                <nav class="space-y-1">
+                    <a href="{{ route('items.barcode-studio') }}" class="v20-item {{ request()->routeIs('items.barcode-studio') ? 'v20-active' : '' }}" data-tip="Studio Barcode">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4H7v4a2 2 0 002 2z"/></svg>
+                        <span class="v20-label text-xs font-semibold">Cetak Label</span>
+                    </a>
+                    <a href="{{ route('access-logs.index') }}" class="v20-item {{ request()->routeIs('access-logs.*') ? 'v20-active' : '' }}" data-tip="History Akses">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                        <span class="v20-label text-xs font-semibold">History Akses</span>
+                    </a>
+                    <a href="{{ route('trash.index') }}" class="v20-item {{ request()->routeIs('trash.*') ? 'v20-active' : '' }}" data-tip="Sampah{{ $globalTrashCount > 0 ? ' (' . $globalTrashCount . ')' : '' }}">
+                        <div class="relative shrink-0">
+                            <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            @if ($globalTrashCount > 0)
+                                <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185]"></span>
+                            @endif
+                        </div>
+                        <span class="v20-label text-xs font-semibold">Sampah</span>
+                    </a>
+                </nav>
+            </div>
+
+            <div class="pt-2.5 border-t border-white/10 space-y-1">
+                <a href="{{ route('profile.edit') }}" class="v20-item {{ request()->routeIs('profile.*') ? 'v20-active' : '' }}" data-tip="Profil & Bot WA">
+                    <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span class="v20-label text-xs font-semibold">Pengaturan</span>
+                </a>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="v20-item w-full text-rose-300 hover:text-rose-200" data-tip="Logout">
+                        <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M18.36 6.64a9 9 0 11-12.73 0M12 2v10"/></svg>
+                        <span class="v20-label text-xs font-semibold">Logout</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
         <!-- MAIN CONTENT WRAPPER -->
-        <div class="app-main-wrapper flex-1 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
+        <div class="app-main-wrapper relative z-10 flex-1 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
             <!-- EXECUTIVE COMMAND TOP NAVIGATION BAR (1 BARIS BERSIH, TANPA SIDEBAR KIRI) -->
             <div class="aero-only no-print sticky top-0 z-40 ae-topbar">
                 <nav class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-7 h-16 flex items-center justify-between gap-3">
@@ -928,8 +1151,8 @@
                         </div>
                     </a>
 
-                    <!-- Underline Navigation Tabs (Desktop) -->
-                    <div class="hidden lg:flex items-center gap-0.5 h-16">
+                    <!-- Underline Navigation Tabs (Desktop, disembunyikan di Glass V20 karena pakai Floating Sidebar) -->
+                    <div class="ae-topbar-tabs hidden lg:flex items-center gap-0.5 h-16">
                         <a href="{{ route('dashboard') }}" class="ae-nav-tab {{ request()->routeIs('dashboard') ? 'ae-active' : '' }}">Ringkasan</a>
                         <a href="{{ route('items.index') }}" class="ae-nav-tab {{ request()->routeIs('items.index') ? 'ae-active' : '' }}">Inventaris</a>
                         <a href="{{ route('scan.index') }}" class="ae-nav-tab {{ request()->routeIs('scan.*') ? 'ae-active' : '' }}">Scan Barcode</a>
@@ -1727,6 +1950,12 @@
                 panel.classList.add('hidden');
             }
         });
+
+        function toggleV20Sidebar() {
+            var root = document.documentElement;
+            var expanded = root.classList.toggle('v20-expanded');
+            try { localStorage.setItem('logiscan-v20-expanded', expanded ? '1' : '0'); } catch (e) {}
+        }
 
         function toggleThemeMenu(e) {
             if (e) e.stopPropagation();
