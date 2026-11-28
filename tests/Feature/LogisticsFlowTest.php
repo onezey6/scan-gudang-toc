@@ -280,10 +280,19 @@ class LogisticsFlowTest extends TestCase
     {
         $user = User::where('email', 'rina@logiscan.id')->firstOrFail();
 
-        // 1. Ajukan reset via username / email
+        // 0. Gagal jika konfirmasi Gmail tidak cocok
+        $resMismatch = $this->post('/forgot-password', [
+            'identity' => 'rina.staff',
+            'reset_channel' => 'email',
+            'confirm_contact' => 'salah@gmail.com',
+        ]);
+        $resMismatch->assertSessionHasErrors('confirm_contact');
+
+        // 1. Ajukan reset via username + konfirmasi email terdaftar
         $resRequest = $this->post('/forgot-password', [
             'identity' => 'rina.staff',
             'reset_channel' => 'email',
+            'confirm_contact' => $user->email,
         ]);
         $resRequest->assertRedirect(route('password.reset'));
 
@@ -306,6 +315,38 @@ class LogisticsFlowTest extends TestCase
             'password' => 'newpassword123',
         ]);
         $resLogin->assertRedirect(route('dashboard'));
+    }
+
+    public function test_forgot_password_with_whatsapp_bot_confirmation(): void
+    {
+        $user = User::where('email', 'rina@logiscan.id')->firstOrFail();
+        $user->update(['phone' => '081234567890']);
+
+        \Illuminate\Support\Facades\Http::fake([
+            '*/send' => \Illuminate\Support\Facades\Http::response([
+                'success' => true,
+                'message_id' => 'wa-otp-001',
+                'message' => 'Terkirim',
+            ], 200),
+        ]);
+
+        // Gagal jika nomor WA konfirmasi tidak cocok
+        $resWrongWa = $this->post('/forgot-password', [
+            'identity' => 'rina.staff',
+            'reset_channel' => 'phone',
+            'confirm_contact' => '089999999999',
+        ]);
+        $resWrongWa->assertSessionHasErrors('confirm_contact');
+
+        // Berhasil jika nomor WA konfirmasi cocok (meski format +62 / 62 / 08)
+        $resWa = $this->post('/forgot-password', [
+            'identity' => 'rina.staff',
+            'reset_channel' => 'phone',
+            'confirm_contact' => '6281234567890',
+        ]);
+        $resWa->assertRedirect(route('password.reset'));
+        $this->assertEquals('sent', session('reset_delivery_status'));
+        $this->assertNull(session('reset_demo_otp'));
     }
 
     public function test_access_log_records_location_and_admin_only_visibility(): void

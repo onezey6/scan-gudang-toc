@@ -32,6 +32,13 @@
                 </svg>
                 <span>Cetak Surat Resmi / PDF</span>
             </a>
+            <a href="{{ route('handovers.print-labels', $handover) }}" target="_blank"
+               class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                </svg>
+                <span>Cetak Label Barcode</span>
+            </a>
             <form action="{{ route('handovers.destroy', $handover) }}" method="POST" class="inline"
                   onsubmit="return confirm('Pindahkan Berita Acara {{ $handover->document_no }} ini ke Sampah?')">
                 @csrf

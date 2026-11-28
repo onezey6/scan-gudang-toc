@@ -202,6 +202,11 @@
                            class="ae-btn-secondary py-2 px-2.5 rounded-[9px] text-xs">
                             Kartu Stok
                         </a>
+                        <a href="{{ route('items.activity', $item) }}"
+                           class="ae-btn-secondary py-2 px-2.5 rounded-[9px] text-xs"
+                           title="Timeline Riwayat Aktivitas Barang">
+                            Riwayat
+                        </a>
                         <button type="button"
                                 data-item="{{ json_encode($item) }}"
                                 onclick="openEditItemModal(this)"
@@ -360,6 +365,11 @@
                                        title="Lihat & Cetak Kartu Kendali Stok"
                                        class="px-2.5 py-1.5 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold">
                                         Kartu Stok
+                                    </a>
+                                    <a href="{{ route('items.activity', $item) }}"
+                                       title="Lihat Timeline Riwayat Aktivitas Barang"
+                                       class="px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold">
+                                        Riwayat
                                     </a>
                                     <a href="{{ route('items.barcode-studio', ['item_id' => $item->id]) }}"
                                        title="Cetak Stiker Barcode"

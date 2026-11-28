@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Setel Kata Sandi Baru — LOGISTIK.TOC Korps Brimob Polri</title>
+    <title>Verifikasi OTP &amp; Password Baru — LOGISTIK.TOC Korps Brimob Polri</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -53,10 +53,9 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 relative overflow-x-hidden p-4">
 
-    <!-- Top Spacer -->
     <div class="h-4"></div>
 
-    <main class="w-full max-w-[440px] mx-auto my-auto relative z-10">
+    <main class="w-full max-w-[460px] mx-auto my-auto relative z-10">
         <div class="toc-card rounded-3xl p-6 sm:p-8 backdrop-blur-xl">
 
             <!-- Logo & Brand Header -->
@@ -71,25 +70,44 @@
                     </div>
                 </div>
 
-                <h1 class="mt-3 text-lg font-extrabold tracking-wider text-white">SETEL KATA SANDI BARU</h1>
+                <h1 class="mt-3 text-lg font-extrabold tracking-wider text-white">VERIFIKASI &amp; PASSWORD BARU</h1>
                 <p class="text-xs text-slate-400 mt-1">
-                    Akun: <strong class="text-cyan-300">{{ session('reset_user_name') }}</strong>
+                    Langkah 2/2 — Akun: <strong class="text-cyan-300">{{ session('reset_user_name') }}</strong>
                 </p>
             </div>
 
-            <!-- Box Kode Verifikasi Siap Pakai (Untuk kemudahan operasional lokal/intranet) -->
-            @if (session('reset_demo_otp'))
-                <div class="mt-4 p-3 rounded-2xl border border-cyan-500/40 bg-cyan-950/40 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-cyan-300">KODE VERIFIKASI RESMI TERVERIFIKASI:</div>
-                    <div class="mt-1 font-mono-code text-2xl font-extrabold tracking-[0.3em] text-white">
-                        {{ session('reset_demo_otp') }}
+            <!-- Info Konfirmasi Tujuan -->
+            <div class="mt-4 p-3 rounded-2xl border {{ session('reset_delivery_status') === 'sent' ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-cyan-500/40 bg-cyan-950/30' }} text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold {{ session('reset_delivery_status') === 'sent' ? 'text-emerald-300' : 'text-cyan-300' }}">
+                        {{ session('reset_channel') === 'phone' ? '📱 Terkonfirmasi via WhatsApp' : '📧 Terkonfirmasi via Gmail' }}
+                    </span>
+                    <span class="font-mono-code text-[11px] font-bold text-white">{{ session('reset_masked_contact') }}</span>
+                </div>
+                <p class="text-[11px] text-slate-300 mt-1">
+                    {{ session('reset_delivery_message') }}
+                </p>
+
+                @if (session('reset_demo_otp'))
+                    <div class="mt-2.5 pt-2.5 border-t border-cyan-500/20 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                            KODE OTP FALLBACK LOKAL (BELUM TERKONEKSI WA/SMTP):
+                        </div>
+                        <div class="mt-1 font-mono-code text-2xl font-extrabold tracking-[0.3em] text-white">
+                            {{ session('reset_demo_otp') }}
+                        </div>
                     </div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">Kode telah dikirimkan ke {{ session('reset_channel') === 'phone' ? 'Nomor HP' : 'Gmail' }} terdaftar</div>
+                @endif
+            </div>
+
+            @if (session('success'))
+                <div class="mt-3 px-3.5 py-2.5 rounded-xl border border-emerald-400/50 bg-emerald-500/10 text-xs font-semibold text-emerald-300 text-center">
+                    {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="mt-4 px-3.5 py-2.5 rounded-xl border border-rose-400/50 bg-rose-500/10 text-xs font-semibold text-rose-300 text-center">
+                <div class="mt-3 px-3.5 py-2.5 rounded-xl border border-rose-400/50 bg-rose-500/10 text-xs font-semibold text-rose-300 text-center">
                     {{ $errors->first() }}
                 </div>
             @endif
@@ -101,7 +119,7 @@
                 <!-- KODE VERIFIKASI OTP -->
                 <div>
                     <label for="otp" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-1.5">
-                        KODE VERIFIKASI (6 DIGIT):
+                        KODE VERIFIKASI OTP (6 DIGIT):
                     </label>
                     <input type="text"
                            id="otp"
@@ -109,21 +127,29 @@
                            value="{{ old('otp', session('reset_demo_otp')) }}"
                            required
                            maxlength="6"
-                           placeholder="Masukkan 6 digit angka..."
+                           inputmode="numeric"
+                           placeholder="Masukkan 6 digit kode OTP..."
                            class="toc-input w-full px-4 py-3 rounded-xl text-center font-mono-code text-base font-bold tracking-widest text-cyan-300">
                 </div>
 
                 <!-- KATA SANDI BARU -->
                 <div>
                     <label for="password" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-1.5">
-                        KATA SANDI / PIN BARU:
+                        KATA SANDI / PIN BARU (MINIMAL 6 KARAKTER):
                     </label>
-                    <input type="password"
-                           id="password"
-                           name="password"
-                           required
-                           placeholder="Minimal 6 karakter..."
-                           class="toc-input w-full px-4 py-3 rounded-xl text-xs font-medium tracking-wide">
+                    <div class="relative">
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               required
+                               minlength="6"
+                               oninput="checkPasswordMatch()"
+                               placeholder="Buat kata sandi baru..."
+                               class="toc-input w-full pl-4 pr-11 py-3 rounded-xl text-xs font-medium tracking-wide">
+                        <button type="button" onclick="togglePass('password')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-xs cursor-pointer">
+                            👁️
+                        </button>
+                    </div>
                 </div>
 
                 <!-- KONFIRMASI KATA SANDI BARU -->
@@ -131,27 +157,42 @@
                     <label for="password_confirmation" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-1.5">
                         ULANGI KATA SANDI BARU:
                     </label>
-                    <input type="password"
-                           id="password_confirmation"
-                           name="password_confirmation"
-                           required
-                           placeholder="Ulangi kata sandi baru..."
-                           class="toc-input w-full px-4 py-3 rounded-xl text-xs font-medium tracking-wide">
+                    <div class="relative">
+                        <input type="password"
+                               id="password_confirmation"
+                               name="password_confirmation"
+                               required
+                               minlength="6"
+                               oninput="checkPasswordMatch()"
+                               placeholder="Ulangi kata sandi baru..."
+                               class="toc-input w-full pl-4 pr-11 py-3 rounded-xl text-xs font-medium tracking-wide">
+                        <button type="button" onclick="togglePass('password_confirmation')" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-cyan-300 text-xs cursor-pointer">
+                            👁️
+                        </button>
+                    </div>
+                    <p id="match-status" class="text-[10px] mt-1 hidden"></p>
                 </div>
 
                 <!-- Submit Button -->
                 <div class="pt-2">
                     <button type="submit"
-                            class="toc-btn-submit w-full py-3.5 px-5 rounded-xl text-[#04121C] font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-[1.02]">
+                            class="toc-btn-submit w-full py-3.5 px-5 rounded-xl text-[#04121C] font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-[1.02] cursor-pointer">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        <span>SIMPAN KATA SANDI BARU</span>
+                        <span>VERIFIKASI &amp; SIMPAN PASSWORD BARU</span>
                     </button>
                 </div>
             </form>
 
-            <div class="mt-5 text-center">
-                <a href="{{ route('login') }}" class="text-xs text-[#22d3ee]/80 hover:text-[#22d3ee] underline font-semibold">
-                    &larr; Batal & Kembali ke Login
+            <!-- Kirim Ulang OTP & Kembali -->
+            <div class="mt-4 flex items-center justify-between gap-2 text-xs">
+                <form action="{{ route('password.resend') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit" class="text-emerald-400 hover:text-emerald-300 underline font-semibold cursor-pointer">
+                        ↻ Kirim Ulang Kode OTP
+                    </button>
+                </form>
+                <a href="{{ route('password.request') }}" class="text-[#22d3ee]/80 hover:text-[#22d3ee] underline font-semibold">
+                    &larr; Ganti Nomor WA / Gmail
                 </a>
             </div>
 
@@ -161,6 +202,35 @@
     <footer class="text-center text-[10px] text-slate-500 py-3">
         &copy; {{ date('Y') }} Korps Brimob Polri TOC &bull; Sistem Informasi Logistik Pro
     </footer>
+
+    <script>
+        function togglePass(id) {
+            var el = document.getElementById(id);
+            if (!el) return;
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+
+        function checkPasswordMatch() {
+            var p1 = document.getElementById('password').value;
+            var p2 = document.getElementById('password_confirmation').value;
+            var st = document.getElementById('match-status');
+            if (!p2) {
+                st.classList.add('hidden');
+                return;
+            }
+            st.classList.remove('hidden');
+            if (p1 === p2 && p1.length >= 6) {
+                st.textContent = '✓ Kata sandi cocok dan memenuhi syarat minimal 6 karakter.';
+                st.className = 'text-[10px] mt-1 text-emerald-400 font-semibold';
+            } else if (p1 !== p2) {
+                st.textContent = '✗ Konfirmasi kata sandi belum cocok.';
+                st.className = 'text-[10px] mt-1 text-rose-400 font-semibold';
+            } else {
+                st.textContent = 'Kata sandi minimal 6 karakter.';
+                st.className = 'text-[10px] mt-1 text-amber-300 font-semibold';
+            }
+        }
+    </script>
 
 </body>
 </html>

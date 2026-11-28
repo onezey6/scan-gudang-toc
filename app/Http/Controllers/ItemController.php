@@ -286,6 +286,98 @@ class ItemController extends Controller
         return view('items.stock_card', compact('item', 'movements', 'totalIn', 'totalOut'));
     }
 
+    /**
+     * Halaman riwayat aktivitas lengkap per barang (timeline).
+     * (Saran #8 ZettBOT Review)
+     */
+    public function activity(Item $item)
+    {
+        $item->load(['category', 'creator']);
+
+        // Kumpulkan semua event terkait barang ini
+        $events = collect();
+
+        // 1. Stock Movements (scan masuk/keluar)
+        $movements = $item->stockMovements()
+            ->with(['user', 'handoverDocument'])
+            ->orderBy('scanned_at', 'desc')
+            ->get();
+
+        foreach ($movements as $mv) {
+            $events->push([
+                'date' => $mv->scanned_at,
+                'type' => $mv->movement_type === 'in' ? 'scan_masuk' : 'scan_keluar',
+                'icon' => $mv->movement_type === 'in' ? '📥' : '📤',
+                'color' => $mv->movement_type === 'in' ? 'emerald' : 'amber',
+                'title' => $mv->movement_type === 'in' ? 'Scan Masuk Gudang' : 'Scan Keluar Gudang',
+                'detail' => "Qty: {$mv->quantity} {$item->unit}" . ($mv->notes ? " — {$mv->notes}" : ''),
+                'user' => $mv->user?->name ?? 'Sistem',
+                'link' => null,
+            ]);
+        }
+
+        // 2. Handover Documents (BAST/BAP) yang melibatkan barang ini
+        $handoverItems = \App\Models\HandoverItem::where('item_id', $item->id)
+            ->with(['handoverDocument.user'])
+            ->get();
+
+        foreach ($handoverItems as $hi) {
+            $doc = $hi->handoverDocument;
+            if (!$doc) continue;
+
+            $isBast = $doc->document_type === 'bast';
+            $events->push([
+                'date' => $doc->document_date,
+                'type' => $isBast ? 'bast' : 'bap',
+                'icon' => $isBast ? '📋' : '✅',
+                'color' => $isBast ? 'blue' : 'purple',
+                'title' => $isBast
+                    ? "BAST — Diserahkan ke {$doc->second_party_name}"
+                    : "BAP — Dikembalikan oleh {$doc->second_party_name}",
+                'detail' => "{$doc->document_no} • Qty: {$hi->quantity} {$hi->unit}" .
+                    ($doc->expected_return_date ? " • Batas: {$doc->expected_return_date->format('d/m/Y')}" : ''),
+                'user' => $doc->user?->name ?? 'Admin',
+                'link' => route('handovers.show', $doc),
+            ]);
+        }
+
+        // 3. WA Reminder events (dari handover_documents yang punya last_wa_reminder_at)
+        $reminderDocs = \App\Models\HandoverDocument::where('document_type', 'bast')
+            ->whereNotNull('last_wa_reminder_at')
+            ->whereHas('items', fn($q) => $q->where('item_id', $item->id))
+            ->get();
+
+        foreach ($reminderDocs as $rDoc) {
+            $events->push([
+                'date' => $rDoc->last_wa_reminder_at,
+                'type' => 'wa_reminder',
+                'icon' => '🤖',
+                'color' => 'cyan',
+                'title' => "WA Reminder dikirim ke {$rDoc->second_party_name}",
+                'detail' => "{$rDoc->document_no} • Status: {$rDoc->last_wa_reminder_status} • Kirim ke-{$rDoc->wa_reminder_count}",
+                'user' => 'Bot WA',
+                'link' => route('handovers.show', $rDoc),
+            ]);
+        }
+
+        // 4. Item created event
+        $events->push([
+            'date' => $item->created_at,
+            'type' => 'created',
+            'icon' => '🆕',
+            'color' => 'slate',
+            'title' => 'Barang didaftarkan ke sistem',
+            'detail' => "Kode: {$item->item_code} • Barcode: {$item->barcode} • Stok awal: {$item->stock} {$item->unit}",
+            'user' => $item->creator?->name ?? 'Admin',
+            'link' => null,
+        ]);
+
+        // Sort by date descending
+        $events = $events->sortByDesc('date')->values();
+
+        return view('items.activity', compact('item', 'events'));
+    }
+
     public function storeCategory(Request $request)
     {
         $validated = $request->validate([

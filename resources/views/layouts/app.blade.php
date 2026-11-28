@@ -40,6 +40,7 @@
     </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -1153,6 +1154,89 @@
                         </div>
                     </div>
 
+                    {{-- ═══════════════════════════════════════════════
+                         BELL NOTIFIKASI IN-APP — BAST JATUH TEMPO
+                         ═══════════════════════════════════════════════ --}}
+                    @php
+                        $notifOverdueCount = \App\Models\HandoverDocument::where('document_type','bast')
+                            ->where('status','active')
+                            ->whereNotNull('expected_return_date')
+                            ->where('expected_return_date','<', now()->toDateString())
+                            ->count();
+                    @endphp
+                    <div class="relative" id="notif-bell-wrapper">
+                        <button type="button" onclick="toggleNotifPanel()" title="Notifikasi Jatuh Tempo BAST"
+                                class="relative inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-white hover:bg-rose-50 hover:border-rose-300 text-slate-600 shadow-2xs transition-all duration-200 cursor-pointer">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            @if($notifOverdueCount > 0)
+                                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-rose-500 text-white text-[9px] font-extrabold px-1 shadow animate-pulse border border-white">
+                                    {{ $notifOverdueCount > 9 ? '9+' : $notifOverdueCount }}
+                                </span>
+                            @endif
+                        </button>
+
+                        {{-- Dropdown Notifikasi --}}
+                        <div id="notif-panel"
+                             class="hidden absolute right-0 mt-2 w-80 rounded-2xl border border-slate-200 bg-white shadow-2xl z-50 overflow-hidden">
+                            <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                                    <span class="text-xs font-extrabold uppercase tracking-wide text-slate-700">Notifikasi Jatuh Tempo</span>
+                                </div>
+                                @if($notifOverdueCount > 0)
+                                    <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">{{ $notifOverdueCount }} Dokumen</span>
+                                @endif
+                            </div>
+                            @if($notifOverdueCount > 0)
+                                @php
+                                    $notifDocs = \App\Models\HandoverDocument::where('document_type','bast')
+                                        ->where('status','active')
+                                        ->whereNotNull('expected_return_date')
+                                        ->where('expected_return_date','<', now()->toDateString())
+                                        ->with('user')
+                                        ->orderBy('expected_return_date')
+                                        ->limit(5)
+                                        ->get();
+                                @endphp
+                                <div class="divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                                    @foreach($notifDocs as $nDoc)
+                                        <a href="{{ route('handovers.show', $nDoc) }}"
+                                           class="flex items-start gap-3 px-4 py-3 hover:bg-rose-50 transition-colors">
+                                            <div class="w-8 h-8 rounded-lg bg-rose-100 text-rose-600 flex items-center justify-center shrink-0 mt-0.5">
+                                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M5.07 19h13.86c1.54 0 2.5-1.67 1.73-3L13.73 4c-.77-1.33-2.69-1.33-3.46 0L3.34 16c-.77 1.33.19 3 1.73 3z"/>
+                                                </svg>
+                                            </div>
+                                            <div class="flex-1 min-w-0">
+                                                <div class="text-xs font-bold text-slate-900 truncate">{{ $nDoc->document_no }}</div>
+                                                <div class="text-[11px] text-slate-500 truncate">{{ $nDoc->second_party_name }} • {{ $nDoc->expected_return_date?->format('d/m/Y') }}</div>
+                                                <div class="text-[10px] font-bold text-rose-600 mt-0.5">
+                                                    Terlambat {{ $nDoc->days_overdue ?? \Carbon\Carbon::parse($nDoc->expected_return_date)->diffInDays(now()) }} Hari
+                                                </div>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                                <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100">
+                                    <a href="{{ route('handovers.index', ['status' => 'active']) }}"
+                                       class="text-xs font-bold text-emerald-600 hover:text-emerald-700">Lihat semua →</a>
+                                </div>
+                            @else
+                                <div class="px-4 py-6 text-center">
+                                    <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-2">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                        </svg>
+                                    </div>
+                                    <div class="text-xs font-semibold text-slate-600">Semua dokumen BAST on-track!</div>
+                                    <div class="text-[11px] text-slate-400 mt-0.5">Tidak ada jatuh tempo hari ini</div>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
+
                     <a href="{{ route('scan.index', ['camera' => 1]) }}"
                        onclick="if ((window.location.pathname.endsWith('/scan') || window.location.pathname.indexOf('/scan') !== -1) && typeof startCameraScanner === 'function') { event.preventDefault(); startCameraScanner(true); return false; }"
                        class="hidden sm:inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-sm shadow-emerald-600/20 transition-all duration-200">
@@ -1562,6 +1646,19 @@
                     inp.focus();
                     inp.select();
                 }
+            }
+        });
+
+        // ═══ Bell Notifikasi Toggle ═══
+        function toggleNotifPanel() {
+            var panel = document.getElementById('notif-panel');
+            if (panel) panel.classList.toggle('hidden');
+        }
+        document.addEventListener('click', function(e) {
+            var wrapper = document.getElementById('notif-bell-wrapper');
+            var panel = document.getElementById('notif-panel');
+            if (wrapper && panel && !wrapper.contains(e.target)) {
+                panel.classList.add('hidden');
             }
         });
 

@@ -290,6 +290,17 @@ class HandoverController extends Controller
         return view('handovers.print', compact('handover'));
     }
 
+    /**
+     * Cetak label barcode semua barang yang ada di dalam BAST/BAP ini.
+     * (Saran #9 ZettBOT Review)
+     */
+    public function printLabels(HandoverDocument $handover)
+    {
+        $handover->load(['items.item.category']);
+
+        return view('handovers.print_labels', compact('handover'));
+    }
+
     public function uploadPhotos(Request $request, HandoverDocument $handover)
     {
         $request->validate([

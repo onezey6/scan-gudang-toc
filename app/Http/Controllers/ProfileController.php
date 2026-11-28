@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\AccessLog;
 use App\Models\User;
+use App\Services\WhatsappReminderService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -29,7 +30,11 @@ class ProfileController extends Controller
                 ->get();
         }
 
-        return view('profile.edit', compact('user', 'myRecentLogs', 'allUsers'));
+        $waBotStatus = $user->isAdmin()
+            ? app(WhatsappReminderService::class)->getBotStatus()
+            : null;
+
+        return view('profile.edit', compact('user', 'myRecentLogs', 'allUsers', 'waBotStatus'));
     }
 
     public function update(Request $request)

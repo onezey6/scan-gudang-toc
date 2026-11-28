@@ -86,6 +86,9 @@ SESSION_ENCRYPT=false
 FILESYSTEM_DISK=local
 CACHE_STORE=database
 QUEUE_CONNECTION=database
+
+WA_BOT_ENABLED=true
+WA_BOT_URL=http://127.0.0.1:3001
 EOF
 
 # 8. Install Dependency PHP via Composer
@@ -154,7 +157,51 @@ ln -sf /etc/nginx/sites-available/logistik /etc/nginx/sites-enabled/logistik
 chown -R www-data:www-data "$APP_DIR"
 chmod -R 775 "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 
-# 13. Restart Web Server
+# 13. Setup Node.js & Systemd Service Bot WA 1-Arah (Port 3001)
+if ! command -v node &> /dev/null || [ "$(node -v | cut -d. -f1 | tr -d 'v')" -lt 20 ]; then
+    echo "Menginstal Node.js 22 LTS untuk Bot WA..."
+    curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    apt install -y nodejs
+fi
+
+if [ -d "$APP_DIR/wa-bot" ]; then
+    echo "Menginstal dependensi Bot WA & mengaktifkan systemd service..."
+    cd "$APP_DIR/wa-bot"
+    npm install --omit=dev --no-audit --no-fund
+    chown -R www-data:www-data "$APP_DIR/wa-bot"
+
+    cat <<EOF > /etc/systemd/system/logistik-wa-bot.service
+[Unit]
+Description=LOGISTIK.TOC WhatsApp Reminder Bot (1-Way Outbound)
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+WorkingDirectory=$APP_DIR/wa-bot
+ExecStart=/usr/bin/node $APP_DIR/wa-bot/index.js
+Restart=always
+RestartSec=5
+Environment=WA_BOT_PORT=3001
+Environment=WA_BOT_HOST=127.0.0.1
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+    systemctl daemon-reload
+    systemctl enable --now logistik-wa-bot
+    systemctl restart logistik-wa-bot
+    cd "$APP_DIR"
+fi
+
+# 14. Setup Cron Laravel Scheduler (untuk pengingat BAST otomatis jam 08:00 WIB)
+cat <<EOF > /etc/cron.d/logistik-scheduler
+* * * * * www-data cd $APP_DIR && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
+EOF
+chmod 644 /etc/cron.d/logistik-scheduler
+
+# 15. Restart Web Server
 systemctl restart php8.4-fpm
 systemctl restart nginx
 

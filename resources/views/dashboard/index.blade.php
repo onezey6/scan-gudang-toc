@@ -602,6 +602,53 @@
         $maxCatStock = max(1, (int) $categoryStats->max('items_sum_stock'));
     @endphp
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+        <!-- Chart.js: Tren Mutasi Scan Masuk vs Keluar (7/30 Hari) -->
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div>
+                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Grafik Tren Barang Masuk vs Keluar</h3>
+                    <p class="text-xs text-slate-500">Visualisasi Chart.js pergerakan unit dari aktivitas scan barcode</p>
+                </div>
+                <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+                    <button type="button" id="btn-chart-7d" onclick="switchClassicTrendChart('7d')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-2xs transition-all cursor-pointer">
+                        7 Hari
+                    </button>
+                    <button type="button" id="btn-chart-30d" onclick="switchClassicTrendChart('30d')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer">
+                        30 Hari
+                    </button>
+                </div>
+            </div>
+            <div class="relative h-64 w-full">
+                <canvas id="classic-trend-chart"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart.js: Status BAST (Aktif / Jatuh Tempo / Dikembalikan) -->
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
+            <div>
+                <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Status Dokumen BAST</h3>
+                <p class="text-xs text-slate-500">Proporsi BAST aktif, jatuh tempo, dan sudah kembali</p>
+            </div>
+            <div class="relative h-52 w-full flex items-center justify-center my-2">
+                <canvas id="classic-bast-chart"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-center text-[11px]">
+                <div class="p-1.5 rounded-lg bg-blue-50 text-blue-700 font-bold">
+                    Aktif: {{ max(0, $stats['active_bast_count'] - $stats['overdue_count']) }}
+                </div>
+                <div class="p-1.5 rounded-lg bg-rose-50 text-rose-700 font-bold">
+                    Telat: {{ $stats['overdue_count'] }}
+                </div>
+                <div class="p-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold">
+                    Kembali: {{ $stats['returned_bast_count'] }}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
         <!-- Left 5 Cols: Perbandingan Volume Scan Masuk vs Keluar -->
         <div class="lg:col-span-5 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between">
             <div>
@@ -1160,5 +1207,120 @@
             }
         }
     }
+
+    // Chart.js: Tren Mutasi & Status BAST
+    var classicTrendChartInstance = null;
+
+    function initClassicCharts() {
+        if (typeof Chart === 'undefined') return;
+
+        var trendCanvas = document.getElementById('classic-trend-chart');
+        if (trendCanvas) {
+            renderClassicTrendChart('7d');
+        }
+
+        var bastCanvas = document.getElementById('classic-bast-chart');
+        if (bastCanvas) {
+            var activeOnTime = {{ max(0, $stats['active_bast_count'] - $stats['overdue_count']) }};
+            var overdueCnt = {{ $stats['overdue_count'] }};
+            var returnedCnt = {{ $stats['returned_bast_count'] }};
+            var totalBast = activeOnTime + overdueCnt + returnedCnt;
+
+            new Chart(bastCanvas.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: totalBast > 0 ? ['Aktif (On-Track)', 'Jatuh Tempo', 'Dikembalikan'] : ['Belum Ada BAST'],
+                    datasets: [{
+                        data: totalBast > 0 ? [activeOnTime, overdueCnt, returnedCnt] : [1],
+                        backgroundColor: totalBast > 0 ? ['#3b82f6', '#f43f5e', '#10b981'] : ['#cbd5e1'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, font: { size: 11 } }
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    function renderClassicTrendChart(range) {
+        var canvas = document.getElementById('classic-trend-chart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        var rows = aeroTrendData[range] || aeroTrendData['7d'] || [];
+        var labels = rows.map(function (r) { return r.lbl; });
+        var inVals = rows.map(function (r) { return r.inVal; });
+        var outVals = rows.map(function (r) { return r.outVal; });
+
+        if (classicTrendChartInstance) {
+            classicTrendChartInstance.destroy();
+        }
+
+        classicTrendChartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [
+                    {
+                        label: 'Barang Masuk',
+                        data: inVals,
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: '#10b981',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    },
+                    {
+                        label: 'Barang Keluar',
+                        data: outVals,
+                        backgroundColor: 'rgba(245, 158, 11, 0.85)',
+                        borderColor: '#f59e0b',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { boxWidth: 12, font: { size: 11, weight: 'bold' } }
+                    }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+    }
+
+    function switchClassicTrendChart(range) {
+        var btn7 = document.getElementById('btn-chart-7d');
+        var btn30 = document.getElementById('btn-chart-30d');
+        if (btn7 && btn30) {
+            if (range === '7d') {
+                btn7.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-2xs transition-all cursor-pointer';
+                btn30.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            } else {
+                btn30.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-600 text-white shadow-2xs transition-all cursor-pointer';
+                btn7.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
+            }
+        }
+        renderClassicTrendChart(range);
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        initClassicCharts();
+    });
 </script>
 @endpush

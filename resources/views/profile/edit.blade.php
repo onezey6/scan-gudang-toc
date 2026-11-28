@@ -505,6 +505,11 @@
                 <!-- Kartu Integrasi Bot WhatsApp Khusus Pengingat BAST (1-Arah) -->
                 <div class="bg-gradient-to-br from-[#061812] to-[#0B241D] text-white rounded-2xl border-2 border-emerald-500/40 p-5 shadow-lg relative overflow-hidden">
                     <div class="pointer-events-none absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-emerald-500/15 blur-xl"></div>
+                    @php
+                        $waInit = $waBotStatus ?? ['online' => false, 'connected' => false, 'qr_data_url' => null, 'phone' => null, 'name' => null, 'message' => 'Mengecek status Bot WA...'];
+                        $waConnected = !empty($waInit['connected']);
+                        $waHasQr = !$waConnected && !empty($waInit['online']) && !empty($waInit['qr_data_url']);
+                    @endphp
                     <div class="flex items-center justify-between gap-3 flex-wrap">
                         <div class="flex items-center gap-3">
                             <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0 text-xl">
@@ -513,8 +518,8 @@
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <h4 class="text-sm font-extrabold uppercase tracking-wide text-white">Bot WA Pengingat BAST</h4>
-                                    <span id="wa-bot-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
-                                        MENGECEK...
+                                    <span id="wa-bot-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold {{ $waConnected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : ($waHasQr ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700') }}">
+                                        {{ $waConnected ? 'TERHUBUNG' : ($waHasQr ? 'SCAN QR' : (!empty($waInit['online']) ? 'MENYIAPKAN QR...' : 'SERVICE OFFLINE')) }}
                                     </span>
                                 </div>
                                 <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah khusus pengingat jatuh tempo</strong> (tidak membalas chat masuk). Terjadwal otomatis tiap 08:00 WIB.</p>
@@ -526,26 +531,26 @@
                     </div>
 
                     <!-- Info Nomor Terhubung atau Kotak QR Code -->
-                    <div id="wa-bot-qr-box" class="hidden mt-4 p-4 rounded-xl bg-white text-slate-900 flex flex-col sm:flex-row items-center gap-4">
-                        <img id="wa-bot-qr-img" src="" alt="QR WhatsApp Bot" class="w-40 h-40 rounded-lg border border-slate-200 shrink-0">
+                    <div id="wa-bot-qr-box" class="keep-light {{ $waHasQr ? '' : 'hidden' }} mt-4 p-4 rounded-xl bg-white text-slate-900 flex flex-col sm:flex-row items-center gap-4">
+                        <img id="wa-bot-qr-img" src="{{ $waHasQr ? $waInit['qr_data_url'] : '' }}" alt="QR WhatsApp Bot" class="w-44 h-44 rounded-lg border border-slate-200 shrink-0 bg-white">
                         <div class="text-xs space-y-1.5">
                             <div class="font-extrabold text-sm text-emerald-800">Scan QR dengan WhatsApp Khusus Gudang</div>
                             <p class="text-slate-600 leading-relaxed">Buka WhatsApp di HP &rarr; <strong>Perangkat Tertaut (Linked Devices)</strong> &rarr; <strong>Tautkan Perangkat</strong> &rarr; arahkan kamera ke QR ini. Bot hanya akan dipakai untuk mengirim pengingat BAST.</p>
                         </div>
                     </div>
 
-                    <div id="wa-bot-connected-box" class="hidden mt-3.5 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap text-xs">
+                    <div id="wa-bot-connected-box" class="{{ $waConnected ? '' : 'hidden' }} mt-3.5 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap text-xs">
                         <div>
                             <span class="text-emerald-300 font-bold">Nomor Bot Aktif:</span>
-                            <strong id="wa-bot-phone-label" class="font-mono text-white ml-1">-</strong>
+                            <strong id="wa-bot-phone-label" class="font-mono text-white ml-1">{{ $waConnected ? ('+' . ($waInit['phone'] ?? '-') . (!empty($waInit['name']) ? ' (' . $waInit['name'] . ')' : '')) : '-' }}</strong>
                         </div>
                         <button type="button" onclick="logoutWaBot()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-[11px] font-bold cursor-pointer">
                             Putuskan Sesi WA
                         </button>
                     </div>
 
-                    <div id="wa-bot-offline-note" class="mt-3 text-[11px] font-mono text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-xl p-2.5">
-                        Jalankan service lokal: <code class="text-emerald-300">wa-bot\start-wa-bot.bat</code> (Node.js) untuk memunculkan QR.
+                    <div id="wa-bot-offline-note" class="{{ ($waConnected || $waHasQr) ? 'hidden' : '' }} mt-3 text-[11px] font-mono text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-xl p-2.5">
+                        {{ $waInit['message'] ?? 'Jalankan service lokal: wa-bot\\start-wa-bot.bat (Node.js) untuk memunculkan QR.' }}
                     </div>
 
                     <!-- Tes Kirim & Eksekusi Pengingat Massal -->
@@ -653,7 +658,7 @@
             var offNote = document.getElementById('wa-bot-offline-note');
             if (!badge) return;
 
-            fetch('{{ route('wa-bot.status') }}', { headers: { 'Accept': 'application/json' } })
+            fetch('{{ route('wa-bot.status', [], false) }}', { headers: { 'Accept': 'application/json' } })
                 .then(r => r.json())
                 .then(data => {
                     if (data.connected) {
@@ -705,7 +710,7 @@
             }
             btn.disabled = true;
             btn.textContent = 'Mengirim...';
-            fetch('{{ route('wa-bot.test') }}', {
+            fetch('{{ route('wa-bot.test', [], false) }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify({ phone: phone })
@@ -727,7 +732,7 @@
             var btn = document.getElementById('btn-run-wa-due');
             btn.disabled = true;
             btn.textContent = 'Mengirim...';
-            fetch('{{ route('wa-bot.run-reminders') }}', {
+            fetch('{{ route('wa-bot.run-reminders', [], false) }}', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify({})
@@ -746,7 +751,7 @@
         }
 
         function logoutWaBot() {
-            fetch('{{ route('wa-bot.logout') }}', {
+            fetch('{{ route('wa-bot.logout', [], false) }}', {
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
             })

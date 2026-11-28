@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Kata Sandi / Reset PIN — LOGISTIK.TOC Korps Brimob Polri</title>
+    <title>Lupa Kata Sandi / Verifikasi WA & Gmail — LOGISTIK.TOC Korps Brimob Polri</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         body {
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -53,10 +53,9 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 relative overflow-x-hidden p-4">
 
-    <!-- Top Spacer -->
     <div class="h-4"></div>
 
-    <main class="w-full max-w-[440px] mx-auto my-auto relative z-10">
+    <main class="w-full max-w-[460px] mx-auto my-auto relative z-10">
         <div class="toc-card rounded-3xl p-6 sm:p-8 backdrop-blur-xl">
 
             <!-- Logo & Brand Header -->
@@ -71,8 +70,8 @@
                     </div>
                 </div>
 
-                <h1 class="mt-4 text-xl font-extrabold tracking-wider text-white">LUPA KATA SANDI</h1>
-                <p class="text-xs text-slate-400 mt-1">Pemulihan Akun via Email (Gmail) atau Nomor HP Terdaftar</p>
+                <h1 class="mt-4 text-xl font-extrabold tracking-wider text-white">VERIFIKASI LUPA KATA SANDI</h1>
+                <p class="text-xs text-slate-400 mt-1">Langkah 1/2 — Konfirmasi Identitas dengan Nomor WA atau Gmail</p>
             </div>
 
             @if ($errors->any())
@@ -91,10 +90,10 @@
             <form action="{{ route('password.email') }}" method="POST" class="mt-6 space-y-4" autocomplete="off">
                 @csrf
 
-                <!-- IDENTITAS -->
+                <!-- 1. IDENTITAS AKUN -->
                 <div>
                     <label for="identity" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-1.5">
-                        IDENTITAS AKUN (EMAIL / USERNAME / NO HP):
+                        1. USERNAME / EMAIL / NO HP AKUN:
                     </label>
                     <input type="text"
                            id="identity"
@@ -102,38 +101,56 @@
                            value="{{ old('identity') }}"
                            required
                            autofocus
-                           placeholder="Contoh: admin@logiscan.id atau 0812-..."
+                           placeholder="Contoh: admin atau admin@gmail.com"
                            class="toc-input w-full px-4 py-3 rounded-xl text-xs font-medium tracking-wide">
                 </div>
 
-                <!-- PILIH METODE VERIFIKASI -->
+                <!-- 2. PILIH METODE VERIFIKASI -->
                 <div>
                     <label class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-2">
-                        KIRIM KODE VERIFIKASI MELALUI:
+                        2. PILIH KONFIRMASI &amp; TUJUAN KODE OTP:
                     </label>
-                    <div class="grid grid-cols-2 gap-2 text-xs">
-                        <label class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900/80 cursor-pointer flex items-center gap-2 hover:border-cyan-400 transition-colors">
-                            <input type="radio" name="reset_channel" value="email" checked class="text-cyan-500 focus:ring-0">
+                    @php $selectedChannel = old('reset_channel', 'phone'); @endphp
+                    <div class="grid grid-cols-2 gap-2.5 text-xs">
+                        <label id="card-phone" class="p-3 rounded-xl border {{ $selectedChannel === 'phone' ? 'border-emerald-400 bg-emerald-500/10' : 'border-cyan-500/30 bg-slate-900/80' }} cursor-pointer flex items-center gap-2.5 hover:border-emerald-400 transition-colors">
+                            <input type="radio" name="reset_channel" value="phone" {{ $selectedChannel === 'phone' ? 'checked' : '' }} onchange="updateConfirmField('phone')" class="text-emerald-500 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">Gmail / Email</div>
-                                <div class="text-[10px] text-slate-400">Tautan Akun</div>
+                                <div class="font-bold text-white">Nomor WA</div>
+                                <div class="text-[10px] text-emerald-300">Kirim OTP via Bot WA</div>
                             </div>
                         </label>
-                        <label class="p-3 rounded-xl border border-cyan-500/30 bg-slate-900/80 cursor-pointer flex items-center gap-2 hover:border-cyan-400 transition-colors">
-                            <input type="radio" name="reset_channel" value="phone" class="text-cyan-500 focus:ring-0">
+                        <label id="card-email" class="p-3 rounded-xl border {{ $selectedChannel === 'email' ? 'border-cyan-400 bg-cyan-500/10' : 'border-cyan-500/30 bg-slate-900/80' }} cursor-pointer flex items-center gap-2.5 hover:border-cyan-400 transition-colors">
+                            <input type="radio" name="reset_channel" value="email" {{ $selectedChannel === 'email' ? 'checked' : '' }} onchange="updateConfirmField('email')" class="text-cyan-500 focus:ring-0">
                             <div>
-                                <div class="font-bold text-white">Nomor HP / WA</div>
-                                <div class="text-[10px] text-slate-400">Kontak Ponsel</div>
+                                <div class="font-bold text-white">Gmail / Email</div>
+                                <div class="text-[10px] text-cyan-300">Kirim OTP via Email</div>
                             </div>
                         </label>
                     </div>
                 </div>
 
+                <!-- 3. KONFIRMASI NOMOR WA ATAU GMAIL -->
+                <div>
+                    <label id="confirm-label" for="confirm_contact" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1.5">
+                        3. KONFIRMASI NOMOR WHATSAPP TERDAFTAR:
+                    </label>
+                    <input type="text"
+                           id="confirm_contact"
+                           name="confirm_contact"
+                           value="{{ old('confirm_contact') }}"
+                           required
+                           placeholder="Masukkan Nomor WA terdaftar (cth: 081234567890)"
+                           class="toc-input w-full px-4 py-3 rounded-xl text-xs font-mono-code font-semibold tracking-wide">
+                    <p id="confirm-hint" class="text-[10px] text-slate-400 mt-1.5">
+                        Harus sama persis dengan nomor WhatsApp yang tersimpan di profil akun Anda.
+                    </p>
+                </div>
+
                 <!-- Submit Button -->
                 <div class="pt-2">
                     <button type="submit"
-                            class="toc-btn-submit w-full py-3.5 px-5 rounded-xl text-[#04121C] font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-[1.02]">
-                        <span>LANJUTKAN &rarr; KIRIM KODE VERIFIKASI</span>
+                            class="toc-btn-submit w-full py-3.5 px-5 rounded-xl text-[#04121C] font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2 shadow-lg transition-transform hover:scale-[1.02] cursor-pointer">
+                        <span>KONFIRMASI &amp; KIRIM KODE VERIFIKASI &rarr;</span>
                     </button>
                 </div>
             </form>
@@ -150,6 +167,37 @@
     <footer class="text-center text-[10px] text-slate-500 py-3">
         &copy; {{ date('Y') }} Korps Brimob Polri TOC &bull; Sistem Informasi Logistik Pro
     </footer>
+
+    <script>
+        function updateConfirmField(channel) {
+            var label = document.getElementById('confirm-label');
+            var input = document.getElementById('confirm_contact');
+            var hint = document.getElementById('confirm-hint');
+            var cardPhone = document.getElementById('card-phone');
+            var cardEmail = document.getElementById('card-email');
+
+            if (channel === 'phone') {
+                label.textContent = '3. KONFIRMASI NOMOR WHATSAPP TERDAFTAR:';
+                label.className = 'block text-[10px] font-bold uppercase tracking-wider text-emerald-300 mb-1.5';
+                input.placeholder = 'Masukkan Nomor WA terdaftar (cth: 081234567890)';
+                hint.textContent = 'Harus sama persis dengan nomor WhatsApp yang tersimpan di profil akun Anda.';
+                cardPhone.className = 'p-3 rounded-xl border border-emerald-400 bg-emerald-500/10 cursor-pointer flex items-center gap-2.5 hover:border-emerald-400 transition-colors';
+                cardEmail.className = 'p-3 rounded-xl border border-cyan-500/30 bg-slate-900/80 cursor-pointer flex items-center gap-2.5 hover:border-cyan-400 transition-colors';
+            } else {
+                label.textContent = '3. KONFIRMASI ALAMAT GMAIL / EMAIL TERDAFTAR:';
+                label.className = 'block text-[10px] font-bold uppercase tracking-wider text-cyan-300 mb-1.5';
+                input.placeholder = 'Masukkan alamat Gmail terdaftar (cth: nama@gmail.com)';
+                hint.textContent = 'Harus sama persis dengan alamat Gmail / Email yang tersimpan di profil akun Anda.';
+                cardEmail.className = 'p-3 rounded-xl border border-cyan-400 bg-cyan-500/10 cursor-pointer flex items-center gap-2.5 hover:border-cyan-400 transition-colors';
+                cardPhone.className = 'p-3 rounded-xl border border-cyan-500/30 bg-slate-900/80 cursor-pointer flex items-center gap-2.5 hover:border-emerald-400 transition-colors';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var checked = document.querySelector('input[name="reset_channel"]:checked');
+            if (checked) updateConfirmField(checked.value);
+        });
+    </script>
 
 </body>
 </html>

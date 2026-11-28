@@ -39,6 +39,7 @@ Route::middleware('guest')->group(function () {
     // Lupa Password Routes (via Email / No HP)
     Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotForm'])->name('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetCode'])->name('password.email');
+    Route::post('/forgot-password/resend', [ForgotPasswordController::class, 'resendCode'])->name('password.resend');
     Route::get('/reset-password', [ForgotPasswordController::class, 'showResetForm'])->name('password.reset');
     Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->name('password.update');
 });
@@ -60,6 +61,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/barcode-studio', [ItemController::class, 'barcodeStudio'])->name('items.barcode-studio');
     Route::get('/items/barcode-studio', [ItemController::class, 'barcodeStudio']);
     Route::get('/items/{item}/stock-card', [ItemController::class, 'stockCard'])->name('items.stock-card');
+    Route::get('/items/{item}/activity', [ItemController::class, 'activity'])->name('items.activity');
     Route::post('/categories', [ItemController::class, 'storeCategory'])->name('categories.store');
 
     // 2 & 6. Terminal Scan Barcode Masuk & Keluar ke Database Penyimpanan (beserta user petugas scan)
@@ -80,6 +82,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/handovers/{handover}', [HandoverController::class, 'show'])->name('handovers.show');
     Route::delete('/handovers/{handover}', [HandoverController::class, 'destroy'])->name('handovers.destroy');
     Route::get('/handovers/{handover}/print', [HandoverController::class, 'print'])->name('handovers.print');
+    Route::get('/handovers/{handover}/print-labels', [HandoverController::class, 'printLabels'])->name('handovers.print-labels');
     Route::post('/handovers/{handover}/photos', [HandoverController::class, 'uploadPhotos'])->name('handovers.photos.store');
     Route::delete('/handovers/{handover}/photos/{photo}', [HandoverController::class, 'destroyPhoto'])->name('handovers.photos.destroy');
 
