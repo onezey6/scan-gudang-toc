@@ -1,7 +1,7 @@
 # STATUS REVISI: SELESAI & SUDAH DITERAPKAN (EMPTY / READY)
 
-Perombakan total arsitektur tema **Aero Glass Executive** (Floating Top Glass Pill Navigation tanpa sidebar kiri, palet Pearl Aurora Frosted White Glass, Dashboard Executive Sapphire-Indigo, Galeri Kartu Visual 3-Kolom pada Master Barang, serta Mobile Bottom Dock kaca cerah) telah selesai diterapkan, diverifikasi langsung di browser & automated test (26/26 passed), dan disinkronkan ke GitHub / Proxmox LXC 111.
+Desain **Executive Command** (Top Command Bar 1-baris tanpa sidebar kiri, 3 nuansa kurasi: **Command Gold**, **Executive Light**, **Spatial Glass**, Dashboard Matriks Hairline + Precision Readiness Dial, serta Katalog Barcode Visual 3-Kolom di Master Barang) telah diterapkan sepenuhnya ke aplikasi utama, lolos 26/26 automated test (`177 assertions`), diverifikasi langsung di browser `http://logistik.toc`, dan disinkronkan ke GitHub / Proxmox LXC 111 (`https://logistiktoc.my.id`).
 
-Tema lama **Cyber HUD (Asli)** dan **Mode Terang** tetap utuh 100% dan dapat diganti kapan saja melalui tombol **Ganti Tema**.
+Tema lama **Cyber HUD (Asli)** dan **Mode Terang Klasik** tetap utuh 100% dan dapat diganti kapan saja melalui tombol **Tema**.
 
 Tidak ada revisi tertunda saat ini. Siap menerima instruksi berikutnya dari pengguna.

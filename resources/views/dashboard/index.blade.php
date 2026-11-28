@@ -989,13 +989,10 @@
         var btn7 = document.getElementById('aero-btn-7d');
         var btn30 = document.getElementById('aero-btn-30d');
         if (btn7 && btn30) {
-            if (range === '7d') {
-                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
-                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-            } else {
-                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
-                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
-            }
+            var activeStyle = 'background:var(--ae-accent);color:var(--ae-accent-text);font-weight:700;';
+            var idleStyle = 'background:transparent;color:var(--ae-text-2);font-weight:600;';
+            btn7.setAttribute('style', range === '7d' ? activeStyle : idleStyle);
+            btn30.setAttribute('style', range === '30d' ? activeStyle : idleStyle);
         }
 
         wrap.style.gridTemplateColumns = 'repeat(' + Math.max(1, rows.length) + ', minmax(0, 1fr))';
@@ -1013,32 +1010,36 @@
         var net = sumIn - sumOut;
         var netEl = document.getElementById('aero-trend-net');
         if (netEl) {
-            netEl.textContent = (net >= 0 ? '+' : '') + net + ' Unit (Masuk +' + sumIn + ' / Keluar -' + sumOut + ')';
-            netEl.className = net >= 0 ? 'text-emerald-700 font-mono-code' : 'text-amber-700 font-mono-code';
+            netEl.textContent = 'Total ' + (range === '7d' ? '7 hari' : '30 hari') + ': +' + sumIn + ' masuk / -' + sumOut + ' keluar';
+            netEl.style.color = net >= 0 ? 'var(--ae-ok)' : 'var(--ae-accent)';
         }
 
         wrap.innerHTML = rows.map(function (r) {
-            var hIn = r.inVal > 0 ? Math.max(12, Math.round((r.inVal / maxVal) * 116)) : 4;
-            var hOut = r.outVal > 0 ? Math.max(12, Math.round((r.outVal / maxVal) * 116)) : 4;
+            var hIn = r.inVal > 0 ? Math.max(12, Math.round((r.inVal / maxVal) * 124)) : 4;
+            var hOut = r.outVal > 0 ? Math.max(12, Math.round((r.outVal / maxVal) * 124)) : 4;
             return '<div class="text-center">' +
-                '<div class="flex items-end justify-center gap-1.5 h-32">' +
-                    '<div title="Masuk: +' + r.inVal + '" style="height:' + hIn + 'px" class="w-4 rounded-t-lg bg-gradient-to-b from-emerald-500 to-teal-600 relative shadow-xs">' +
-                        (r.inVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9.5px] font-mono-code font-bold text-emerald-700">' + r.inVal + '</span>' : '') +
+                '<div class="flex items-end justify-center gap-1.5 h-36">' +
+                    '<div title="Masuk: +' + r.inVal + '" style="height:' + hIn + 'px;background:var(--ae-ok);" class="w-3.5 rounded-t-[5px] relative transition-all">' +
+                        (r.inVal > 0 ? '<span style="color:var(--ae-ok);" class="absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] font-mono-code font-bold">' + r.inVal + '</span>' : '') +
                     '</div>' +
-                    '<div title="Keluar: -' + r.outVal + '" style="height:' + hOut + 'px" class="w-4 rounded-t-lg bg-gradient-to-b from-amber-400 to-orange-500 relative shadow-xs">' +
-                        (r.outVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9.5px] font-mono-code font-bold text-amber-700">' + r.outVal + '</span>' : '') +
+                    '<div title="Keluar: -' + r.outVal + '" style="height:' + hOut + 'px;background:var(--ae-accent);" class="w-3.5 rounded-t-[5px] relative transition-all">' +
+                        (r.outVal > 0 ? '<span style="color:var(--ae-accent);" class="absolute -top-4 left-1/2 -translate-x-1/2 text-[10px] font-mono-code font-bold">' + r.outVal + '</span>' : '') +
                     '</div>' +
                 '</div>' +
-                '<div class="text-[11px] font-bold text-slate-600 py-1.5 truncate">' + r.lbl + '</div>' +
+                '<div style="color:var(--ae-muted);" class="text-[11px] font-semibold pt-2 truncate">' + r.lbl + '</div>' +
             '</div>';
         }).join('');
     }
 
     function selectAeroRack(rack, btn) {
         document.querySelectorAll('.aero-rack-tile').forEach(function (el) {
-            el.classList.remove('ring-2', 'ring-sky-400');
+            el.style.background = 'var(--ae-surface-2)';
+            el.style.borderColor = 'var(--ae-border)';
         });
-        if (btn) btn.classList.add('ring-2', 'ring-sky-400');
+        if (btn) {
+            btn.style.background = 'var(--ae-accent-soft)';
+            btn.style.borderColor = 'var(--ae-accent)';
+        }
         var map = {
             'aero-insp-loc': rack.location,
             'aero-insp-name': rack.primary_name,

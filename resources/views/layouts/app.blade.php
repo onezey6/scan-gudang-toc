@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" href="{{ asset('images/logo-toc.jpg') }}">
     <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-toc.jpg') }}">
     <script>
-        // Terapkan tema sebelum halaman dirender (anti kedip). Opsi: 'cyber' (default), 'aero' (Opsi A), 'light'.
+        // Terapkan tema sebelum halaman dirender (anti kedip). Opsi: 'cyber' (default), 'aero' (Executive), 'light'.
         (function () {
             try {
                 var savedTheme = localStorage.getItem('logiscan-theme') || 'cyber';
@@ -25,6 +25,8 @@
                 } else if (savedTheme !== 'light') {
                     document.documentElement.classList.add('theme-cyber');
                 }
+                var savedMood = localStorage.getItem('logiscan-aero-mood') || 'sovereign';
+                document.documentElement.setAttribute('data-aero-mood', savedMood);
                 if (localStorage.getItem('logiscan-projector') === '1') {
                     document.documentElement.classList.add('aero-projector');
                 }
@@ -40,7 +42,7 @@
     <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Orbitron:wght@500;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
     <script>
         tailwind.config = {
             theme: {
@@ -339,134 +341,304 @@
         html.theme-cyber .keep-light::before, html.theme-cyber .keep-light::after { display: none !important; }
 
         /* =====================================================================
-           TEMA AERO GLASS EXECUTIVE (ROMBAK TOTAL — PEARL AURORA + FLOATING TOPBAR)
-           100% BERBEDA ARSITEKTUR DARI CYBER HUD (TANPA SIDEBAR KIRI, KACA CERAH!)
+           TEMA EXECUTIVE COMMAND (AERO GLASS SUITE — 3 NUANSA KURASI MEWAH)
+           1. sovereign (Command Gold — Obsidian Carbon + Brushed Champagne Gold)
+           2. daylight  (Executive Light — Alabaster + Precision Emerald)
+           3. spatial   (Spatial Glass — Frosted VisionOS Dark Slate + Ice Blue)
            ===================================================================== */
-        html.theme-aero { color-scheme: light; background-color: #E8F0FC !important; }
+        html.theme-aero,
+        html.theme-aero[data-aero-mood="sovereign"] {
+            color-scheme: dark;
+            --ae-canvas: #0A0C10;
+            --ae-canvas-glow: radial-gradient(ellipse 75% 45% at 50% -10%, rgba(212, 175, 99, 0.10), transparent 65%);
+            --ae-surface: #12151C;
+            --ae-surface-2: #181C26;
+            --ae-surface-hover: #1E2330;
+            --ae-topbar: rgba(10, 12, 16, 0.88);
+            --ae-border: rgba(255, 255, 255, 0.085);
+            --ae-border-strong: rgba(255, 255, 255, 0.16);
+            --ae-text: #F1F4F9;
+            --ae-text-2: #98A2B3;
+            --ae-muted: #6E7A8F;
+            --ae-accent: #D4AF63;
+            --ae-accent-soft: rgba(212, 175, 99, 0.14);
+            --ae-accent-border: rgba(212, 175, 99, 0.38);
+            --ae-accent-text: #0A0C10;
+            --ae-ok: #2DD4A8;
+            --ae-ok-soft: rgba(45, 212, 168, 0.13);
+            --ae-warn: #F0B44C;
+            --ae-warn-soft: rgba(240, 180, 76, 0.14);
+            --ae-danger: #F06A6A;
+            --ae-danger-soft: rgba(240, 106, 106, 0.14);
+            --ae-info: #6CA6F8;
+            --ae-info-soft: rgba(108, 166, 248, 0.13);
+            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.72);
+            --ae-blur: none;
+            background-color: var(--ae-canvas) !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"],
+        html.theme-aero.aero-projector {
+            color-scheme: light;
+            --ae-canvas: #F4F6F9;
+            --ae-canvas-glow: radial-gradient(ellipse 70% 40% at 85% 0%, rgba(13, 122, 99, 0.07), transparent 60%);
+            --ae-surface: #FFFFFF;
+            --ae-surface-2: #F8FAFC;
+            --ae-surface-hover: #F1F5F9;
+            --ae-topbar: rgba(255, 255, 255, 0.92);
+            --ae-border: #E4E8F0;
+            --ae-border-strong: #CBD4E1;
+            --ae-text: #0F172A;
+            --ae-text-2: #475569;
+            --ae-muted: #7B879A;
+            --ae-accent: #0D7A63;
+            --ae-accent-soft: rgba(13, 122, 99, 0.10);
+            --ae-accent-border: rgba(13, 122, 99, 0.30);
+            --ae-accent-text: #FFFFFF;
+            --ae-ok: #0D7A63;
+            --ae-ok-soft: rgba(13, 122, 99, 0.10);
+            --ae-warn: #B87414;
+            --ae-warn-soft: rgba(184, 116, 20, 0.11);
+            --ae-danger: #C93B43;
+            --ae-danger-soft: rgba(201, 59, 67, 0.10);
+            --ae-info: #1D5EC4;
+            --ae-info-soft: rgba(29, 94, 196, 0.10);
+            --ae-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.08);
+            --ae-blur: none;
+            background-color: var(--ae-canvas) !important;
+        }
+        html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) {
+            color-scheme: dark;
+            --ae-canvas: #0B1220;
+            --ae-canvas-glow:
+                radial-gradient(ellipse 65% 55% at 15% 10%, rgba(96, 165, 250, 0.22), transparent 60%),
+                radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.16), transparent 58%),
+                radial-gradient(ellipse 60% 50% at 50% 95%, rgba(129, 140, 248, 0.15), transparent 60%);
+            --ae-surface: rgba(255, 255, 255, 0.068);
+            --ae-surface-2: rgba(255, 255, 255, 0.10);
+            --ae-surface-hover: rgba(255, 255, 255, 0.14);
+            --ae-topbar: rgba(11, 18, 32, 0.72);
+            --ae-border: rgba(255, 255, 255, 0.13);
+            --ae-border-strong: rgba(255, 255, 255, 0.24);
+            --ae-text: #F8FAFC;
+            --ae-text-2: #C5D0E0;
+            --ae-muted: #8B9BB2;
+            --ae-accent: #7DD3FC;
+            --ae-accent-soft: rgba(125, 211, 252, 0.16);
+            --ae-accent-border: rgba(125, 211, 252, 0.42);
+            --ae-accent-text: #061426;
+            --ae-ok: #34D399;
+            --ae-ok-soft: rgba(52, 211, 153, 0.16);
+            --ae-warn: #FBBF24;
+            --ae-warn-soft: rgba(251, 191, 36, 0.16);
+            --ae-danger: #FB7185;
+            --ae-danger-soft: rgba(251, 113, 133, 0.16);
+            --ae-info: #93C5FD;
+            --ae-info-soft: rgba(147, 197, 253, 0.16);
+            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 24px 54px -26px rgba(2, 6, 23, 0.74);
+            --ae-blur: blur(22px) saturate(145%);
+            background-color: var(--ae-canvas) !important;
+        }
+
         html.theme-aero body {
-            font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-            background-color: #E8F0FC !important;
-            color: #0F172A;
-            background-image:
-                radial-gradient(ellipse 65% 50% at 8% 4%, rgba(56, 189, 248, 0.34), transparent 58%),
-                radial-gradient(ellipse 55% 48% at 92% 10%, rgba(167, 139, 250, 0.28), transparent 56%),
-                radial-gradient(ellipse 60% 50% at 50% 98%, rgba(52, 211, 153, 0.24), transparent 62%),
-                linear-gradient(160deg, #EEF4FF 0%, #E7EEF9 50%, #EDF7F4 100%) !important;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+            background-color: var(--ae-canvas) !important;
+            background-image: var(--ae-canvas-glow) !important;
             background-attachment: fixed !important;
+            color: var(--ae-text);
         }
-        html.theme-aero.aero-projector body {
-            background-image: none !important;
-            background-color: #F1F5F9 !important;
+        html.theme-aero .ae-num {
+            font-family: 'Space Grotesk', sans-serif;
+            letter-spacing: -0.03em;
+            font-variant-numeric: tabular-nums;
+        }
+        html.theme-aero h1, html.theme-aero h2, html.theme-aero h3 {
+            font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+            letter-spacing: -0.025em;
         }
 
-        html.theme-aero h1, html.theme-aero h2, html.theme-aero h3, html.theme-aero h4 {
-            font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-            letter-spacing: -0.02em;
-        }
-
-        /* ARSITEKTUR BERBEDA TOTAL: Sembunyikan Sidebar Kiri & Header Klasik di Aero Glass! */
+        /* ARSITEKTUR BERBEDA TOTAL: Sembunyikan Sidebar Kiri & Header Klasik di Mode Executive! */
         html.theme-aero aside.app-sidebar { display: none !important; }
         html.theme-aero .app-main-wrapper { padding-left: 0 !important; }
         html.theme-aero header.classic-header { display: none !important; }
         html.theme-aero main {
-            max-width: 1420px;
+            max-width: 1380px;
             width: 100%;
             margin-left: auto;
             margin-right: auto;
         }
 
-        /* Kartu Kaca Putih Mutiara Berkilau (Apple VisionOS / macOS Frosted Glass) */
-        html.theme-aero .aero-glass-card,
-        html.theme-aero .bg-white,
-        html.theme-aero .bg-white\/95,
-        html.theme-aero .bg-white\/85,
-        html.theme-aero .bg-white\/80 {
-            background: rgba(255, 255, 255, 0.78) !important;
-            backdrop-filter: blur(22px) saturate(160%) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-            border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
-            box-shadow: 0 20px 48px -20px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+        /* Top Architectural Command Bar */
+        .ae-topbar {
+            background: var(--ae-topbar);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--ae-border);
         }
-        html.theme-aero.aero-projector .aero-glass-card,
-        html.theme-aero.aero-projector .bg-white {
-            background: #FFFFFF !important;
-            border-color: #CBD5E1 !important;
+        .ae-nav-tab {
+            position: relative;
+            height: 64px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 11px;
+            color: var(--ae-text-2);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: color 0.16s ease;
         }
-        html.theme-aero .aero-glass-card,
-        html.theme-aero .bg-white.rounded-2xl {
-            border-radius: 1.65rem !important;
+        .ae-nav-tab:hover { color: var(--ae-text); }
+        .ae-nav-tab.ae-active { color: var(--ae-text); font-weight: 700; }
+        .ae-nav-tab.ae-active::after {
+            content: '';
+            position: absolute;
+            left: 11px;
+            right: 11px;
+            bottom: 0;
+            height: 2px;
+            background: var(--ae-accent);
+            border-radius: 2px 2px 0 0;
         }
-        html.theme-aero .card-elevated:hover,
-        html.theme-aero .aero-glass-card:hover {
-            box-shadow: 0 26px 54px -20px rgba(79, 70, 229, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+        .ae-panel {
+            background: var(--ae-surface);
+            border: 1px solid var(--ae-border);
+            border-radius: 18px;
+            box-shadow: var(--ae-shadow);
+            backdrop-filter: var(--ae-blur);
+            -webkit-backdrop-filter: var(--ae-blur);
         }
+        .ae-btn-primary {
+            background: var(--ae-accent) !important;
+            color: var(--ae-accent-text) !important;
+            border: 1px solid transparent !important;
+            font-weight: 700 !important;
+            transition: filter 0.16s ease, transform 0.14s ease;
+        }
+        .ae-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .ae-btn-secondary {
+            background: var(--ae-surface-2) !important;
+            color: var(--ae-text) !important;
+            border: 1px solid var(--ae-border-strong) !important;
+            font-weight: 600 !important;
+        }
+        .ae-btn-secondary:hover { background: var(--ae-surface-hover) !important; }
 
-        /* Tombol Utama Aero Glass -> Royal Indigo ke Sky Blue */
-        html.theme-aero .from-emerald-600.to-teal-600 {
-            --tw-gradient-from: #4F46E5 var(--tw-gradient-from-position) !important;
-            --tw-gradient-to: #0284C7 var(--tw-gradient-to-position) !important;
-            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-            box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.45) !important;
+        /* Penyesuaian Otomatis Seluruh Halaman Lain (Scan, BAST, Laporan, Audit, Profil, Sampah) */
+        html.theme-aero .bg-white:not(.keep-light),
+        html.theme-aero .bg-white\/95:not(.keep-light),
+        html.theme-aero .bg-white\/85:not(.keep-light),
+        html.theme-aero .bg-white\/80:not(.keep-light) {
+            background: var(--ae-surface) !important;
+            border-color: var(--ae-border) !important;
+            box-shadow: var(--ae-shadow) !important;
+            backdrop-filter: var(--ae-blur);
+            -webkit-backdrop-filter: var(--ae-blur);
         }
-
-        /* Tabel & Input Bersih di atas Kaca Mutiara */
-        html.theme-aero thead tr { background-color: rgba(238, 242, 255, 0.78) !important; }
-        html.theme-aero thead th { color: #3730A3 !important; font-weight: 800 !important; }
-        html.theme-aero tbody tr:hover { background-color: rgba(238, 242, 255, 0.55) !important; }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-50:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-50\/90:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-100:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-100\/90:not(.keep-light) {
+            background: var(--ae-surface-2) !important;
+            border-color: var(--ae-border) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-900:not(.keep-light *),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-800:not(.keep-light *) {
+            color: var(--ae-text) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-700:not(.keep-light *),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-600:not(.keep-light *) {
+            color: var(--ae-text-2) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-500:not(.keep-light *),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .text-slate-400:not(.keep-light *) {
+            color: var(--ae-muted) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .border-slate-200:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .border-slate-300:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+            border-color: var(--ae-border) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) input:not([type=checkbox]):not([type=radio]):not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) select:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) textarea:not(.keep-light) {
+            background-color: var(--ae-surface-2) !important;
+            color: var(--ae-text) !important;
+            border-color: var(--ae-border-strong) !important;
+        }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) select option {
+            background-color: #12151C;
+            color: #F1F4F9;
+        }
         html.theme-aero input:not([type=checkbox]):not([type=radio]):focus,
         html.theme-aero select:focus,
         html.theme-aero textarea:focus {
-            border-color: #4F46E5 !important;
-            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16) !important;
+            border-color: var(--ae-accent) !important;
+            box-shadow: 0 0 0 2px var(--ae-accent-soft) !important;
             outline: none !important;
         }
-        html.theme-aero footer.bg-white\/80 {
-            background: rgba(255, 255, 255, 0.68) !important;
-            border-top-color: rgba(255, 255, 255, 0.9) !important;
+        html.theme-aero .keep-light {
+            background-color: #FFFFFF !important;
+            color: #0F172A !important;
         }
-        /* Mobile Bottom Dock ikut berubah menjadi Pearl Frosted Glass di Mode Aero */
+        html.theme-aero .keep-light * { color: inherit; }
+
+        /* Tabel & Tombol Aksi di Mode Executive */
+        html.theme-aero thead tr { background-color: var(--ae-surface-2) !important; }
+        html.theme-aero thead th { color: var(--ae-text-2) !important; font-weight: 700 !important; }
+        html.theme-aero tbody tr:hover { background-color: var(--ae-surface-hover) !important; }
+        html.theme-aero .from-emerald-600.to-teal-600 {
+            background-image: none !important;
+            background-color: var(--ae-accent) !important;
+            color: var(--ae-accent-text) !important;
+        }
+        html.theme-aero footer.bg-white\/80 {
+            background: var(--ae-topbar) !important;
+            border-top-color: var(--ae-border) !important;
+            color: var(--ae-muted) !important;
+        }
+        /* Mobile Bottom Dock menyesuaikan 3 Nuansa Executive */
         html.theme-aero .mobile-bottom-dock {
-            background: rgba(255, 255, 255, 0.88) !important;
-            backdrop-filter: blur(22px) saturate(160%) !important;
-            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
-            border-top: 1.5px solid rgba(255, 255, 255, 0.96) !important;
-            box-shadow: 0 -12px 32px -12px rgba(15, 23, 42, 0.14) !important;
+            background: var(--ae-topbar) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border-top: 1px solid var(--ae-border) !important;
+            box-shadow: 0 -10px 28px -10px rgba(0, 0, 0, 0.28) !important;
         }
         html.theme-aero .mobile-bottom-dock a,
         html.theme-aero .mobile-bottom-dock button {
-            color: #475569 !important;
+            color: var(--ae-text-2) !important;
         }
         html.theme-aero .mobile-bottom-dock .dock-icon-box {
-            background: rgba(241, 245, 249, 0.95) !important;
-            color: #475569 !important;
-            border-color: rgba(226, 232, 240, 0.9) !important;
+            background: var(--ae-surface-2) !important;
+            color: var(--ae-text-2) !important;
+            border-color: var(--ae-border) !important;
         }
         html.theme-aero .mobile-bottom-dock .dock-active,
         html.theme-aero .mobile-bottom-dock .dock-active .dock-icon-box {
-            color: #4F46E5 !important;
+            color: var(--ae-accent) !important;
         }
         html.theme-aero .mobile-bottom-dock .dock-active .dock-icon-box {
-            background: rgba(238, 242, 255, 0.95) !important;
-            border-color: rgba(165, 180, 252, 0.9) !important;
-            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.25) !important;
+            background: var(--ae-accent-soft) !important;
+            border-color: var(--ae-accent-border) !important;
+            box-shadow: none !important;
         }
         html.theme-aero .mobile-bottom-dock .dock-fab-btn {
-            background: linear-gradient(135deg, #4F46E5, #0284C7) !important;
-            border-color: rgba(255, 255, 255, 0.95) !important;
-            color: #FFFFFF !important;
-            box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.55) !important;
+            background: var(--ae-accent) !important;
+            border-color: var(--ae-border-strong) !important;
+            color: var(--ae-accent-text) !important;
+            box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.4) !important;
         }
         html.theme-aero .mobile-bottom-dock .dock-fab-label {
-            color: #4F46E5 !important;
+            color: var(--ae-accent) !important;
         }
 
         /* Optimasi Ringan HP 60fps */
         @media (max-width: 768px) {
-            html.theme-aero .aero-glass-card,
+            html.theme-aero .ae-panel,
             html.theme-aero .bg-white {
-                backdrop-filter: blur(8px) !important;
-                -webkit-backdrop-filter: blur(8px) !important;
-                background: rgba(255, 255, 255, 0.92) !important;
+                backdrop-filter: blur(10px) !important;
+                -webkit-backdrop-filter: blur(10px) !important;
             }
         }
 
@@ -675,122 +847,183 @@
 
         <!-- MAIN CONTENT WRAPPER -->
         <div class="app-main-wrapper flex-1 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
-            <!-- AERO GLASS FLOATING TOP NAVIGATION BAR (TANPA SIDEBAR KIRI!) -->
-            <div class="aero-only no-print sticky top-3 z-30 px-3 sm:px-6 lg:px-8 pt-3">
-                <nav class="max-w-[1420px] mx-auto rounded-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 bg-white/80 backdrop-blur-2xl border border-white/95 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.18)]">
-                    <!-- Brand Logo -->
-                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 pl-1 shrink-0">
-                        <div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-indigo-600 via-sky-500 to-emerald-400 shadow-md">
-                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo TOC" class="w-full h-full rounded-full object-cover">
+            <!-- EXECUTIVE COMMAND TOP NAVIGATION BAR (1 BARIS BERSIH, TANPA SIDEBAR KIRI) -->
+            <div class="aero-only no-print sticky top-0 z-40 ae-topbar">
+                <nav class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-7 h-16 flex items-center justify-between gap-3">
+                    <!-- Brand Crest -->
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 shrink-0">
+                        <div class="w-9 h-9 rounded-[10px] p-[2px] overflow-hidden shrink-0" style="border:1px solid var(--ae-accent-border);background:var(--ae-surface-2);">
+                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo TOC" class="w-full h-full rounded-[7px] object-cover">
                         </div>
                         <div class="hidden sm:block leading-tight">
-                            <div class="text-sm font-extrabold text-slate-900 tracking-tight">LOGISTIK.<span class="text-indigo-600">TOC</span></div>
-                            <div class="text-[10px] font-bold text-slate-500">Aero Glass Executive</div>
+                            <div class="ae-num text-[15px] font-bold" style="color:var(--ae-text);">LOGISTIK.TOC</div>
+                            <div class="text-[10.5px] font-medium" style="color:var(--ae-muted);">Executive Command</div>
                         </div>
                     </a>
 
-                    <!-- Horizontal Floating Pill Links (Desktop) -->
-                    <div class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-200/70 border border-white/80 overflow-x-auto">
-                        @foreach ($menuSections as $menus)
-                            @foreach ($menus as $menu)
-                                @php $isActive = request()->routeIs($menu['active']); @endphp
-                                <a href="{{ route($menu['route']) }}"
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all {{ $isActive ? 'bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/30' : 'text-slate-700 hover:bg-white hover:text-indigo-700' }}">
-                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menu['icon'] }}"/>
-                                    </svg>
-                                    <span>{{ explode(' ', $menu['label'])[0] === 'Data' ? 'Barang' : (explode(' ', $menu['label'])[0] === 'Berita' ? 'BAST/BAP' : (explode(' ', $menu['label'])[0] === 'Studio' ? 'Barcode' : (explode(' ', $menu['label'])[0] === 'Setingan' ? 'Profil' : (explode(' ', $menu['label'])[0] === 'Menu' ? 'Sampah' : (explode(' ', $menu['label'])[0] === 'History' ? 'Audit' : explode(' ', $menu['label'])[0]))))) }}</span>
-                                    @if (($menu['badge'] ?? null) === 'trash' && $globalTrashCount > 0)
-                                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold {{ $isActive ? 'bg-white text-indigo-700' : 'bg-rose-500 text-white' }}">{{ $globalTrashCount }}</span>
+                    <!-- Underline Navigation Tabs (Desktop) -->
+                    <div class="hidden lg:flex items-center gap-0.5 h-16">
+                        <a href="{{ route('dashboard') }}" class="ae-nav-tab {{ request()->routeIs('dashboard') ? 'ae-active' : '' }}">Ringkasan</a>
+                        <a href="{{ route('items.index') }}" class="ae-nav-tab {{ request()->routeIs('items.index') ? 'ae-active' : '' }}">Inventaris</a>
+                        <a href="{{ route('scan.index') }}" class="ae-nav-tab {{ request()->routeIs('scan.*') ? 'ae-active' : '' }}">Scan Barcode</a>
+                        <a href="{{ route('handovers.index') }}" class="ae-nav-tab {{ request()->routeIs('handovers.*') ? 'ae-active' : '' }}">BAST / BAP</a>
+                        <a href="{{ route('reports.index') }}" class="ae-nav-tab {{ request()->routeIs('reports.*') ? 'ae-active' : '' }}">Laporan</a>
+
+                        <!-- Dropdown Menu Sekunder (Studio Barcode, Audit, Profil, Sampah) -->
+                        <div class="relative h-16 flex items-center" id="aero-more-wrapper">
+                            <button type="button" onclick="toggleAeroMoreMenu(event)"
+                                    class="ae-nav-tab cursor-pointer {{ request()->routeIs('items.barcode-studio', 'access-logs.*', 'profile.*', 'trash.*') ? 'ae-active' : '' }}">
+                                <span>Lainnya</span>
+                                @if ($globalTrashCount > 0)
+                                    <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-danger-soft);color:var(--ae-danger);">{{ $globalTrashCount }}</span>
+                                @endif
+                                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+                            <div id="aero-more-menu"
+                                 class="hidden absolute left-0 top-14 w-56 rounded-2xl p-2 z-50 shadow-2xl"
+                                 style="background:var(--ae-surface);border:1px solid var(--ae-border-strong);backdrop-filter:blur(22px);">
+                                <a href="{{ route('items.barcode-studio') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                    <span>Studio Cetak Barcode</span>
+                                </a>
+                                <a href="{{ route('access-logs.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                    <span>History Akses Web</span>
+                                </a>
+                                <a href="{{ route('profile.edit') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                    <span>Profil &amp; Manajemen User</span>
+                                </a>
+                                <a href="{{ route('trash.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                    <span>Menu Sampah (Trash)</span>
+                                    @if ($globalTrashCount > 0)
+                                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-danger-soft);color:var(--ae-danger);">{{ $globalTrashCount }}</span>
                                     @endif
                                 </a>
-                            @endforeach
-                        @endforeach
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Right Controls -->
-                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-[11px] font-mono-code font-bold text-emerald-800">
-                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <!-- Right Controls: 3-Mood Executive Switcher + Theme Switcher + Session + Avatar + Logout -->
+                    <div class="flex items-center gap-2 shrink-0">
+                        <!-- 3 Curated Executive Moods: Gold / Light / Glass -->
+                        <div class="hidden sm:inline-flex items-center p-[3px] rounded-[10px] gap-0.5" style="background:var(--ae-surface-2);border:1px solid var(--ae-border);">
+                            <button type="button" data-aero-mood-btn="sovereign" onclick="setAeroMood('sovereign')"
+                                    title="Command Gold (Obsidian & Champagne Gold)"
+                                    class="ae-mood-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[11px] font-semibold cursor-pointer transition-all">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF63;"></span>
+                                <span>Gold</span>
+                            </button>
+                            <button type="button" data-aero-mood-btn="daylight" onclick="setAeroMood('daylight')"
+                                    title="Executive Light (Alabaster & Precision Emerald)"
+                                    class="ae-mood-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[11px] font-semibold cursor-pointer transition-all">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#0D7A63;"></span>
+                                <span>Light</span>
+                            </button>
+                            <button type="button" data-aero-mood-btn="spatial" onclick="setAeroMood('spatial')"
+                                    title="Spatial Glass (Frosted VisionOS Slate)"
+                                    class="ae-mood-btn inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] text-[11px] font-semibold cursor-pointer transition-all">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#7DD3FC;"></span>
+                                <span>Glass</span>
+                            </button>
+                        </div>
+
+                        <!-- Session Timer (XL+) -->
+                        <div class="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-[11px] font-mono-code font-bold"
+                             style="background:var(--ae-ok-soft);color:var(--ae-ok);">
+                            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background:var(--ae-ok);"></span>
                             <span id="aero-session-timer">15:00</span>
                         </div>
 
-                        <!-- Quick Theme Switcher in Aero Bar -->
+                        <!-- Switch Theme (Executive ↔ Cyber HUD Asli ↔ Terang) -->
                         <div class="relative" id="aero-theme-wrapper">
                             <button type="button" onclick="toggleAeroThemeMenu(event)"
-                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer">
-                                <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400"></span>
-                                <span class="hidden sm:inline">Ganti Tema</span>
-                                <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                                    class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-xs font-bold cursor-pointer transition-all"
+                                    style="background:var(--ae-surface-2);border:1px solid var(--ae-border-strong);color:var(--ae-text);">
+                                <span class="hidden md:inline">Tema</span>
+                                <span class="md:hidden">Tema</span>
+                                <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </button>
 
                             <div id="aero-theme-menu"
-                                 class="hidden absolute right-0 mt-2.5 w-64 rounded-3xl border border-slate-200 bg-white/95 backdrop-blur-2xl text-slate-900 shadow-2xl p-2.5 z-50">
-                                <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-                                    Pilih Arsitektur Desain
+                                 class="hidden absolute right-0 mt-2 w-64 rounded-2xl p-2 z-50 shadow-2xl"
+                                 style="background:var(--ae-surface);border:1px solid var(--ae-border-strong);color:var(--ae-text);backdrop-filter:blur(22px);">
+                                <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider" style="color:var(--ae-muted);">
+                                    Pilih Arsitektur Tampilan
                                 </div>
                                 <button type="button" onclick="setAppTheme('aero')"
-                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left bg-indigo-50 border border-indigo-200 cursor-pointer">
+                                        class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left cursor-pointer"
+                                        style="background:var(--ae-accent-soft);border:1px solid var(--ae-accent-border);">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-600 to-sky-400"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:#D4AF63;"></span>
                                         <div>
-                                            <div class="text-xs font-extrabold text-indigo-950">Aero Glass Executive</div>
-                                            <div class="text-[10px] text-indigo-600">Navigasi atas melayang + kaca cerah</div>
+                                            <div class="text-xs font-bold" style="color:var(--ae-text);">Executive Command</div>
+                                            <div class="text-[10px]" style="color:var(--ae-text-2);">Topbar bersih + Gold / Light / Glass</div>
                                         </div>
                                     </div>
-                                    <span class="text-indigo-600 font-extrabold text-xs">✓</span>
+                                    <span class="font-extrabold text-xs" style="color:var(--ae-accent);">✓</span>
                                 </button>
                                 <button type="button" onclick="setAppTheme('cyber')"
-                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left hover:bg-slate-100 mt-1 transition-all cursor-pointer">
+                                        class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left mt-1 transition-all cursor-pointer"
+                                        onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-4 h-4 rounded-full bg-slate-900 ring-2 ring-cyan-400"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-slate-900 ring-2 ring-cyan-400 shrink-0"></span>
                                         <div>
-                                            <div class="text-xs font-extrabold text-slate-900">Cyber HUD (Asli)</div>
-                                            <div class="text-[10px] text-slate-500">Sidebar kiri + neon gelap klasik</div>
+                                            <div class="text-xs font-bold" style="color:var(--ae-text);">Cyber HUD (Asli)</div>
+                                            <div class="text-[10px]" style="color:var(--ae-muted);">Sidebar kiri + neon gelap klasik</div>
                                         </div>
                                     </div>
                                 </button>
                                 <button type="button" onclick="setAppTheme('light')"
-                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left hover:bg-slate-100 mt-1 transition-all cursor-pointer">
+                                        class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-left mt-1 transition-all cursor-pointer"
+                                        onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <div class="flex items-center gap-2.5">
-                                        <span class="w-4 h-4 rounded-full bg-amber-300 border border-amber-500"></span>
+                                        <span class="w-3.5 h-3.5 rounded-full bg-amber-300 border border-amber-500 shrink-0"></span>
                                         <div>
-                                            <div class="text-xs font-extrabold text-slate-900">Mode Terang Klasik</div>
-                                            <div class="text-[10px] text-slate-500">Sidebar kiri + putih standar</div>
+                                            <div class="text-xs font-bold" style="color:var(--ae-text);">Mode Terang Klasik</div>
+                                            <div class="text-[10px]" style="color:var(--ae-muted);">Sidebar kiri + putih standar</div>
                                         </div>
                                     </div>
                                 </button>
-                                <div class="mt-2 pt-2 border-t border-slate-200">
+                                <div class="mt-2 pt-2" style="border-top:1px solid var(--ae-border);">
                                     <button type="button" onclick="toggleAeroProjector()"
-                                            class="w-full flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer">
+                                            class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer"
+                                            style="background:var(--ae-surface-2);color:var(--ae-text);">
                                         <span>Mode Proyektor Rapat</span>
-                                        <span id="aero-proj-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-slate-300 text-slate-700">OFF</span>
+                                        <span id="aero-proj-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code">OFF</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
 
-                        <a href="{{ route('profile.edit') }}" class="hidden sm:flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-white/90 border border-slate-200 hover:border-indigo-300 transition-all">
+                        <!-- Operator Chip -->
+                        <a href="{{ route('profile.edit') }}" title="{{ auth()->user()->name }} — {{ auth()->user()->isSuperAdmin() ? 'Super Admin' : (auth()->user()->isAdmin() ? 'Admin' : 'Staff') }}"
+                           class="hidden sm:flex items-center gap-2 p-1 xl:pr-2.5 rounded-[10px] transition-all"
+                           style="background:var(--ae-surface);border:1px solid var(--ae-border);">
                             @if (auth()->user()->avatar_url)
-                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover">
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-[7px] object-cover">
                             @else
-                                <span class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-extrabold text-[11px]">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                                <span class="w-7 h-7 rounded-[7px] flex items-center justify-center font-extrabold text-[11px]"
+                                      style="background:var(--ae-accent-soft);border:1px solid var(--ae-accent-border);color:var(--ae-accent);">
+                                    {{ strtoupper(substr(auth()->user()->name, 0, 2)) }}
+                                </span>
                             @endif
-                            <span class="text-xs font-bold text-slate-800 max-w-[90px] truncate">{{ auth()->user()->name }}</span>
+                            <span class="hidden xl:inline text-xs font-bold max-w-[92px] truncate" style="color:var(--ae-text);">{{ auth()->user()->name }}</span>
                         </a>
 
+                        <!-- 1-Click Logout (Desktop) -->
                         <form action="{{ route('logout') }}" method="POST" class="hidden lg:inline-flex">
                             @csrf
                             <button type="submit" title="Keluar Sesi (Logout)"
-                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 transition-all cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    class="inline-flex items-center justify-center w-8 h-8 rounded-[9px] transition-all cursor-pointer"
+                                    style="background:var(--ae-danger-soft);color:var(--ae-danger);border:1px solid transparent;">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                                 </svg>
                             </button>
                         </form>
 
+                        <!-- Mobile Drawer Trigger -->
                         <button type="button" onclick="toggleMobileDrawer()"
-                                class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
+                                class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-[9px] cursor-pointer"
+                                style="background:var(--ae-surface-2);border:1px solid var(--ae-border-strong);color:var(--ae-text);">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                         </button>
                     </div>
@@ -875,8 +1108,8 @@
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-sky-400 to-emerald-400 ring-2 ring-sky-400/30 shrink-0"></span>
                                     <div class="min-w-0">
-                                        <div class="text-xs font-bold text-white leading-tight">Aero Glass Executive</div>
-                                        <div class="text-[10px] text-slate-400 truncate">Navigasi atas melayang + kaca cerah</div>
+                                        <div class="text-xs font-bold text-white leading-tight">Executive Command</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Topbar bersih + Gold / Light / Glass</div>
                                     </div>
                                 </div>
                                 <span class="theme-check hidden text-emerald-400 font-extrabold text-xs">✓</span>
@@ -1240,10 +1473,33 @@
             var aeroProjPill = document.getElementById('aero-proj-pill');
             if (aeroProjPill) {
                 aeroProjPill.textContent = isProj ? 'ON' : 'OFF';
-                aeroProjPill.className = isProj
-                    ? 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-indigo-600 text-white'
-                    : 'px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-slate-300 text-slate-700';
+                aeroProjPill.style.background = isProj ? 'var(--ae-accent)' : 'var(--ae-surface-hover)';
+                aeroProjPill.style.color = isProj ? 'var(--ae-accent-text)' : 'var(--ae-text-2)';
             }
+            var curMood = document.documentElement.getAttribute('data-aero-mood') || 'sovereign';
+            document.querySelectorAll('[data-aero-mood-btn]').forEach(function (btn) {
+                var match = btn.getAttribute('data-aero-mood-btn') === curMood;
+                btn.style.background = match ? 'var(--ae-surface)' : 'transparent';
+                btn.style.color = match ? 'var(--ae-text)' : 'var(--ae-text-2)';
+                btn.style.border = match ? '1px solid var(--ae-border-strong)' : '1px solid transparent';
+                btn.style.boxShadow = match ? '0 1px 4px rgba(0,0,0,0.18)' : 'none';
+            });
+        }
+
+        function setAeroMood(mood) {
+            document.documentElement.setAttribute('data-aero-mood', mood);
+            document.documentElement.classList.remove('aero-projector');
+            try {
+                localStorage.setItem('logiscan-aero-mood', mood);
+                localStorage.setItem('logiscan-projector', '0');
+            } catch (e) {}
+            syncThemePickerUI();
+        }
+
+        function toggleAeroMoreMenu(e) {
+            if (e) e.stopPropagation();
+            var m = document.getElementById('aero-more-menu');
+            if (m) m.classList.toggle('hidden');
         }
 
         function toggleAeroSidebar() {
@@ -1280,15 +1536,15 @@
                 .then(function (data) {
                     var rows = (data && data.results) ? data.results : [];
                     if (rows.length === 0) {
-                        box.innerHTML = '<div class="p-3.5 text-xs text-slate-500 font-medium text-center">Tidak ditemukan data untuk "' + q.replace(/</g, '&lt;') + '"</div>';
+                        box.innerHTML = '<div class="p-3.5 text-xs font-medium text-center" style="color:var(--ae-muted)">Tidak ditemukan data untuk "' + q.replace(/</g, '&lt;') + '"</div>';
                     } else {
                         box.innerHTML = rows.map(function (item) {
-                            return '<a href="' + item.url + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors">' +
+                            return '<a href="' + item.url + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-colors" onmouseover="this.style.background=\'var(--ae-surface-hover)\'" onmouseout="this.style.background=\'transparent\'">' +
                                 '<div class="min-w-0">' +
-                                    '<div class="text-xs font-extrabold text-slate-900 truncate">' + item.title + '</div>' +
-                                    '<div class="text-[11px] text-slate-500 truncate mt-0.5">' + item.subtitle + '</div>' +
+                                    '<div class="text-xs font-bold truncate" style="color:var(--ae-text)">' + item.title + '</div>' +
+                                    '<div class="text-[11px] truncate mt-0.5" style="color:var(--ae-text-2)">' + item.subtitle + '</div>' +
                                 '</div>' +
-                                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">' + item.type + ' • ' + item.badge + '</span>' +
+                                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-accent-soft);color:var(--ae-accent);border:1px solid var(--ae-accent-border)">' + item.type + ' • ' + item.badge + '</span>' +
                             '</a>';
                         }).join('');
                     }
@@ -1362,6 +1618,11 @@
             var aeroMenu = document.getElementById('aero-theme-menu');
             if (aeroWrap && aeroMenu && !aeroWrap.contains(e.target)) {
                 aeroMenu.classList.add('hidden');
+            }
+            var moreWrap = document.getElementById('aero-more-wrapper');
+            var moreMenu = document.getElementById('aero-more-menu');
+            if (moreWrap && moreMenu && !moreWrap.contains(e.target)) {
+                moreMenu.classList.add('hidden');
             }
             var searchWrap = document.getElementById('aero-global-search-wrap');
             var searchBox = document.getElementById('aero-global-search-results');

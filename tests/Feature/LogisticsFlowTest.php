@@ -668,13 +668,13 @@ class LogisticsFlowTest extends TestCase
             $item->restore();
         }
 
-        // Dashboard memuat kedua arsitektur (Aero Glass Cockpit Pro & Classic) beserta analitik
+        // Dashboard memuat kedua arsitektur (Executive Command & Classic) beserta analitik
         $resDash = $this->get(route('dashboard'));
         $resDash->assertStatus(200);
-        $resDash->assertSee('Dashboard Informasi &amp; Kendali Logistik', false);
-        $resDash->assertSee('Tren Arus Barang Masuk vs Keluar');
-        $resDash->assertSee('Kondisi Fisik Aset');
-        $resDash->assertSee('Peta Lokasi Rak &amp; Lemari Gudang Interaktif', false);
+        $resDash->assertSee('Kendali Logistik &amp; Kesiapan Aset', false);
+        $resDash->assertSee('Indeks Kesiapan Aset');
+        $resDash->assertSee('Arus Mutasi Masuk &amp; Keluar', false);
+        $resDash->assertSee('Denah Zona Rak Gudang');
 
         // Pencarian Global Instan (Ctrl+K) mengembalikan hasil JSON akurat
         $resSearch = $this->getJson(route('global.search', ['q' => $item->barcode]));
