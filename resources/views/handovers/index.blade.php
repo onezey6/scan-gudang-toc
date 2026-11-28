@@ -45,7 +45,7 @@
         </div>
     </div>
 
-    <!-- Sinkronisasi Status Ketersediaan Barang di Menu BAST & BAP (Tactical Cyber HUD) -->
+    <!-- Sinkronisasi Status Ketersediaan Barang (Aero / Glass / Gold / Light) -->
     @php
         $totalHandoverCount = max(1, ($summary['status_sedia'] ?? 0) + ($summary['status_sedang_keluar'] ?? 0) + ($summary['status_sedang_dipakai'] ?? 0) + ($summary['status_sedang_dipinjam'] ?? 0));
         $pctHSedia = round((($summary['status_sedia'] ?? 0) / $totalHandoverCount) * 100);
@@ -53,7 +53,59 @@
         $pctHDipakai = round((($summary['status_sedang_dipakai'] ?? 0) / $totalHandoverCount) * 100);
         $pctHDipinjam = round((($summary['status_sedang_dipinjam'] ?? 0) / $totalHandoverCount) * 100);
     @endphp
-    <div class="mb-6 rounded-2xl border-2 border-cyan-500/30 bg-[#070D18] shadow-lg overflow-hidden">
+    <div class="aero-only mb-6 ae-panel overflow-hidden">
+        <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="border-bottom:1px solid var(--ae-border);">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="text-sm sm:text-base font-bold" style="color:var(--ae-text);">Sinkronisasi Status Ketersediaan Barang &amp; Pinjam Pakai</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background:var(--ae-ok-soft);color:var(--ae-ok);">Live</span>
+                </div>
+                <p class="text-xs mt-0.5" style="color:var(--ae-text-2);">Pemantauan unit operasional yang terhubung langsung dengan BAST &amp; BAP</p>
+            </div>
+            <a href="{{ route('items.index') }}" class="text-xs font-semibold flex items-center gap-1 self-start sm:self-auto" style="color:var(--ae-accent);">
+                <span>Lihat Master Inventory</span>
+                <span>&rarr;</span>
+            </a>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4">
+            @php
+                $aeroStatusCards = [
+                    ['status' => 'sedia', 'label' => 'Sedia', 'sub' => 'Siap di Gudang', 'val' => $summary['status_sedia'] ?? 0, 'pct' => $pctHSedia, 'color' => 'var(--ae-ok)', 'soft' => 'var(--ae-ok-soft)'],
+                    ['status' => 'sedang_keluar', 'label' => 'Sedang Keluar', 'sub' => 'Mutasi Keluar', 'val' => $summary['status_sedang_keluar'] ?? 0, 'pct' => $pctHKeluar, 'color' => 'var(--ae-warn)', 'soft' => 'var(--ae-warn-soft)'],
+                    ['status' => 'sedang_dipakai', 'label' => 'Sedang Dipakai', 'sub' => 'Giat Operasional', 'val' => $summary['status_sedang_dipakai'] ?? 0, 'pct' => $pctHDipakai, 'color' => 'var(--ae-info)', 'soft' => 'var(--ae-info-soft)'],
+                    ['status' => 'sedang_dipinjam', 'label' => 'Sedang Dipinjam', 'sub' => 'Pinjam Pakai BAST', 'val' => $summary['status_sedang_dipinjam'] ?? 0, 'pct' => $pctHDipinjam, 'color' => 'var(--ae-accent)', 'soft' => 'var(--ae-accent-soft)'],
+                ];
+            @endphp
+            @foreach ($aeroStatusCards as $idx => $ac)
+                <a href="{{ route('items.index', ['availability_status' => $ac['status']]) }}"
+                   class="p-4 sm:p-5 flex flex-col justify-between gap-2.5 transition-colors"
+                   style="{{ $idx < 3 ? 'border-right:1px solid var(--ae-border);' : '' }}border-bottom:1px solid var(--ae-border);"
+                   onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:{{ $ac['soft'] }};color:{{ $ac['color'] }};">
+                            {{ $ac['label'] }}
+                        </span>
+                        <span class="text-[11px] font-mono-code font-semibold" style="color:var(--ae-muted);">{{ $ac['pct'] }}%</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="ae-num text-3xl font-bold" style="color:{{ $ac['color'] }};">{{ $ac['val'] }}</span>
+                        <span class="text-xs font-medium" style="color:var(--ae-muted);">unit</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs" style="color:var(--ae-text-2);">
+                        <span>{{ $ac['sub'] }}</span>
+                        <span style="color:{{ $ac['color'] }};">&rarr;</span>
+                    </div>
+                    <div class="w-full h-1 rounded-full overflow-hidden" style="background:var(--ae-surface-2);">
+                        <div class="h-full rounded-full" style="width:{{ $ac['pct'] }}%;background:{{ $ac['color'] }};"></div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+
+    <!-- Sinkronisasi Status Ketersediaan Barang di Menu BAST & BAP (Tactical Cyber HUD) -->
+    <div class="classic-only mb-6 rounded-2xl border-2 border-cyan-500/30 bg-[#070D18] shadow-lg overflow-hidden">
         <!-- Header Panel -->
         <div class="p-3.5 sm:p-4 bg-gradient-to-r from-[#070D18] via-[#0B1528] to-[#070D18] border-b border-cyan-500/20 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div class="flex items-center gap-2.5">
