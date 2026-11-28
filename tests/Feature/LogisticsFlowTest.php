@@ -657,4 +657,31 @@ class LogisticsFlowTest extends TestCase
             'event_type' => 'activity',
         ]);
     }
+
+    public function test_aero_glass_dashboard_and_global_search_work(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        $item = Item::withTrashed()->firstOrFail();
+        if ($item->trashed()) {
+            $item->restore();
+        }
+
+        // Dashboard memuat kedua arsitektur (Aero Glass Cockpit Pro & Classic) beserta analitik
+        $resDash = $this->get(route('dashboard'));
+        $resDash->assertStatus(200);
+        $resDash->assertSee('Dashboard Informasi &amp; Kendali Logistik', false);
+        $resDash->assertSee('Tren Arus Barang Masuk vs Keluar');
+        $resDash->assertSee('Kondisi Fisik Aset');
+        $resDash->assertSee('Peta Lokasi Rak &amp; Lemari Gudang Interaktif', false);
+
+        // Pencarian Global Instan (Ctrl+K) mengembalikan hasil JSON akurat
+        $resSearch = $this->getJson(route('global.search', ['q' => $item->barcode]));
+        $resSearch->assertStatus(200)
+            ->assertJsonFragment([
+                'type' => 'BARANG',
+                'title' => $item->name,
+            ]);
+    }
 }

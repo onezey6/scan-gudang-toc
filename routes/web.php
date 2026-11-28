@@ -46,8 +46,9 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Dashboard
+    // Dashboard & Global Instant Search
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/global-search', [DashboardController::class, 'globalSearch'])->name('global.search');
 
     // 1 & 6. Master Barang & Mode Pembuat Barcode (beserta pencatatan user pembuat)
     Route::get('/items', [ItemController::class, 'index'])->name('items.index');

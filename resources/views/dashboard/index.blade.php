@@ -5,6 +5,9 @@
 @section('page_subtitle', 'Visualisasi real-time stok gudang, mutasi scan barcode masuk/keluar, berita acara, dan aktivitas petugas')
 
 @section('content')
+    @include('dashboard._aero')
+
+    <div class="classic-only">
     <!-- Hero Bento Grid Modern (UI/UX Pro Max) -->
     <div class="mb-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Main Hero Card (Col-Span-8) -->
@@ -967,10 +970,97 @@
             </div>
         </div>
     </div>
+    </div>
 @endsection
 
 @push('scripts')
 <script>
+    // Aero Glass Cockpit Pro: Dual Bar Chart (7 Hari / 30 Hari) & Interactive Rack Inspector
+    var aeroTrendData = {
+        '7d': @json($trend7Days),
+        '30d': @json($trend30Days)
+    };
+
+    function renderAeroTrendChart(range) {
+        var rows = aeroTrendData[range] || aeroTrendData['7d'] || [];
+        var wrap = document.getElementById('aero-trend-bars');
+        if (!wrap) return;
+
+        var btn7 = document.getElementById('aero-btn-7d');
+        var btn30 = document.getElementById('aero-btn-30d');
+        if (btn7 && btn30) {
+            if (range === '7d') {
+                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition-all cursor-pointer';
+                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
+            } else {
+                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition-all cursor-pointer';
+                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
+            }
+        }
+
+        wrap.style.gridTemplateColumns = 'repeat(' + Math.max(1, rows.length) + ', minmax(0, 1fr))';
+
+        var maxVal = 1;
+        var sumIn = 0;
+        var sumOut = 0;
+        rows.forEach(function (r) {
+            sumIn += Number(r.inVal || 0);
+            sumOut += Number(r.outVal || 0);
+            if (r.inVal > maxVal) maxVal = r.inVal;
+            if (r.outVal > maxVal) maxVal = r.outVal;
+        });
+
+        var net = sumIn - sumOut;
+        var netEl = document.getElementById('aero-trend-net');
+        if (netEl) {
+            netEl.textContent = (net >= 0 ? '+' : '') + net + ' Unit (Masuk +' + sumIn + ' / Keluar -' + sumOut + ')';
+            netEl.className = net >= 0 ? 'text-emerald-300 font-mono-code' : 'text-amber-300 font-mono-code';
+        }
+
+        wrap.innerHTML = rows.map(function (r) {
+            var hIn = r.inVal > 0 ? Math.max(12, Math.round((r.inVal / maxVal) * 116)) : 4;
+            var hOut = r.outVal > 0 ? Math.max(12, Math.round((r.outVal / maxVal) * 116)) : 4;
+            return '<div class="text-center">' +
+                '<div class="flex items-end justify-center gap-1.5 h-32">' +
+                    '<div title="Masuk: +' + r.inVal + '" style="height:' + hIn + 'px" class="w-3.5 rounded-t-md bg-gradient-to-b from-emerald-400 to-emerald-600 relative">' +
+                        (r.inVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-mono-code font-bold text-emerald-300">' + r.inVal + '</span>' : '') +
+                    '</div>' +
+                    '<div title="Keluar: -' + r.outVal + '" style="height:' + hOut + 'px" class="w-3.5 rounded-t-md bg-gradient-to-b from-amber-400 to-amber-600 relative">' +
+                        (r.outVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-mono-code font-bold text-amber-300">' + r.outVal + '</span>' : '') +
+                    '</div>' +
+                '</div>' +
+                '<div class="text-[10.5px] font-bold text-slate-300 py-1.5 truncate">' + r.lbl + '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function selectAeroRack(rack, btn) {
+        document.querySelectorAll('.aero-rack-tile').forEach(function (el) {
+            el.classList.remove('ring-2', 'ring-sky-400');
+        });
+        if (btn) btn.classList.add('ring-2', 'ring-sky-400');
+        var map = {
+            'aero-insp-loc': rack.location,
+            'aero-insp-name': rack.primary_name,
+            'aero-insp-bc': rack.primary_barcode,
+            'aero-insp-brand': rack.primary_brand,
+            'aero-insp-stock': rack.total_stock + ' ' + rack.primary_unit,
+            'aero-insp-status': rack.primary_status
+        };
+        Object.keys(map).forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) el.textContent = map[id];
+        });
+        var scanBtn = document.getElementById('aero-insp-scan');
+        if (scanBtn && rack.scan_url) scanBtn.href = rack.scan_url;
+        var cardBtn = document.getElementById('aero-insp-card');
+        if (cardBtn && rack.stock_card_url) cardBtn.href = rack.stock_card_url;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        renderAeroTrendChart('7d');
+    });
+
     var currentActiveStatus = 'all';
 
     function filterStatusTable(status) {
