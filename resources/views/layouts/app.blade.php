@@ -350,61 +350,67 @@
         html.theme-aero,
         html.theme-aero[data-aero-mood="sovereign"] {
             color-scheme: dark;
-            --ae-canvas: #0A0C10;
-            --ae-canvas-glow: radial-gradient(ellipse 75% 45% at 50% -10%, rgba(212, 175, 99, 0.10), transparent 65%);
-            --ae-surface: #12151C;
-            --ae-surface-2: #181C26;
-            --ae-surface-hover: #1E2330;
-            --ae-topbar: rgba(10, 12, 16, 0.88);
-            --ae-border: rgba(255, 255, 255, 0.085);
-            --ae-border-strong: rgba(255, 255, 255, 0.16);
-            --ae-text: #F1F4F9;
-            --ae-text-2: #98A2B3;
-            --ae-muted: #6E7A8F;
-            --ae-accent: #D4AF63;
-            --ae-accent-soft: rgba(212, 175, 99, 0.14);
-            --ae-accent-border: rgba(212, 175, 99, 0.38);
+            --ae-canvas: #090B10;
+            --ae-canvas-glow:
+                radial-gradient(ellipse 75% 48% at 20% -5%, rgba(212, 175, 99, 0.20), transparent 60%),
+                radial-gradient(ellipse 55% 42% at 88% 12%, rgba(245, 158, 11, 0.11), transparent 55%),
+                radial-gradient(ellipse 60% 45% at 50% 98%, rgba(212, 175, 99, 0.10), transparent 60%);
+            --ae-surface: linear-gradient(145deg, rgba(28, 32, 44, 0.88) 0%, rgba(16, 19, 27, 0.92) 100%);
+            --ae-surface-2: rgba(255, 255, 255, 0.055);
+            --ae-surface-hover: rgba(212, 175, 99, 0.10);
+            --ae-topbar: rgba(10, 12, 18, 0.82);
+            --ae-border: rgba(212, 175, 99, 0.16);
+            --ae-border-strong: rgba(212, 175, 99, 0.32);
+            --ae-text: #F5F7FA;
+            --ae-text-2: #B0B9C8;
+            --ae-muted: #7B869B;
+            --ae-accent: #E2BE70;
+            --ae-accent-soft: rgba(212, 175, 99, 0.16);
+            --ae-accent-border: rgba(212, 175, 99, 0.42);
             --ae-accent-text: #0A0C10;
             --ae-ok: #2DD4A8;
-            --ae-ok-soft: rgba(45, 212, 168, 0.13);
+            --ae-ok-soft: rgba(45, 212, 168, 0.15);
             --ae-warn: #F0B44C;
-            --ae-warn-soft: rgba(240, 180, 76, 0.14);
+            --ae-warn-soft: rgba(240, 180, 76, 0.16);
             --ae-danger: #F06A6A;
-            --ae-danger-soft: rgba(240, 106, 106, 0.14);
+            --ae-danger-soft: rgba(240, 106, 106, 0.16);
             --ae-info: #6CA6F8;
-            --ae-info-soft: rgba(108, 166, 248, 0.13);
-            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 18px 40px -24px rgba(0, 0, 0, 0.72);
-            --ae-blur: none;
+            --ae-info-soft: rgba(108, 166, 248, 0.15);
+            --ae-shadow: 0 1px 0 rgba(255, 232, 179, 0.10) inset, 0 20px 44px -22px rgba(0, 0, 0, 0.78);
+            --ae-blur: blur(18px) saturate(140%);
             background-color: var(--ae-canvas) !important;
         }
         html.theme-aero[data-aero-mood="daylight"],
         html.theme-aero.aero-projector {
             color-scheme: light;
-            --ae-canvas: #F4F6F9;
-            --ae-canvas-glow: radial-gradient(ellipse 70% 40% at 85% 0%, rgba(13, 122, 99, 0.07), transparent 60%);
-            --ae-surface: #FFFFFF;
-            --ae-surface-2: #F8FAFC;
-            --ae-surface-hover: #F1F5F9;
-            --ae-topbar: rgba(255, 255, 255, 0.92);
-            --ae-border: #E4E8F0;
-            --ae-border-strong: #CBD4E1;
+            --ae-canvas: #EEF2F7;
+            --ae-canvas-glow:
+                radial-gradient(ellipse 65% 45% at 15% 5%, rgba(16, 185, 129, 0.13), transparent 58%),
+                radial-gradient(ellipse 60% 42% at 88% 10%, rgba(56, 189, 248, 0.13), transparent 55%),
+                radial-gradient(ellipse 55% 45% at 50% 95%, rgba(99, 102, 241, 0.08), transparent 60%);
+            --ae-surface: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 251, 255, 0.90) 100%);
+            --ae-surface-2: rgba(241, 245, 249, 0.85);
+            --ae-surface-hover: rgba(13, 122, 99, 0.06);
+            --ae-topbar: rgba(255, 255, 255, 0.84);
+            --ae-border: rgba(15, 23, 42, 0.08);
+            --ae-border-strong: rgba(13, 122, 99, 0.22);
             --ae-text: #0F172A;
             --ae-text-2: #475569;
-            --ae-muted: #7B879A;
+            --ae-muted: #64748B;
             --ae-accent: #0D7A63;
-            --ae-accent-soft: rgba(13, 122, 99, 0.10);
-            --ae-accent-border: rgba(13, 122, 99, 0.30);
+            --ae-accent-soft: rgba(13, 122, 99, 0.11);
+            --ae-accent-border: rgba(13, 122, 99, 0.32);
             --ae-accent-text: #FFFFFF;
-            --ae-ok: #0D7A63;
-            --ae-ok-soft: rgba(13, 122, 99, 0.10);
-            --ae-warn: #B87414;
-            --ae-warn-soft: rgba(184, 116, 20, 0.11);
-            --ae-danger: #C93B43;
-            --ae-danger-soft: rgba(201, 59, 67, 0.10);
-            --ae-info: #1D5EC4;
-            --ae-info-soft: rgba(29, 94, 196, 0.10);
-            --ae-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 12px 28px -18px rgba(15, 23, 42, 0.08);
-            --ae-blur: none;
+            --ae-ok: #059669;
+            --ae-ok-soft: rgba(16, 185, 129, 0.12);
+            --ae-warn: #D97706;
+            --ae-warn-soft: rgba(245, 158, 11, 0.13);
+            --ae-danger: #DC2626;
+            --ae-danger-soft: rgba(239, 68, 68, 0.11);
+            --ae-info: #2563EB;
+            --ae-info-soft: rgba(37, 99, 235, 0.11);
+            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 12px 30px -14px rgba(15, 23, 42, 0.12);
+            --ae-blur: blur(16px) saturate(140%);
             background-color: var(--ae-canvas) !important;
         }
         html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) {
@@ -507,16 +513,31 @@
             box-shadow: var(--ae-shadow);
             backdrop-filter: var(--ae-blur);
             -webkit-backdrop-filter: var(--ae-blur);
-            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+            transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+        }
+        .ae-panel:hover {
+            border-color: var(--ae-border-strong);
         }
         .ae-btn-primary {
-            background: var(--ae-accent) !important;
+            background: linear-gradient(135deg, var(--ae-accent) 0%, color-mix(in srgb, var(--ae-accent) 78%, #ffffff) 100%) !important;
             color: var(--ae-accent-text) !important;
             border: 1px solid transparent !important;
             font-weight: 700 !important;
-            transition: filter 0.16s ease, transform 0.14s ease;
+            box-shadow: 0 6px 18px -6px var(--ae-accent-border) !important;
+            transition: filter 0.18s ease, transform 0.16s ease, box-shadow 0.18s ease;
         }
-        .ae-btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
+        .ae-btn-primary:hover { filter: brightness(1.09); transform: translateY(-1.5px); box-shadow: 0 10px 24px -6px var(--ae-accent-border) !important; }
+        /* Mode Terang Klasik agar lebih hidup dan modern */
+        html:not(.theme-cyber):not(.theme-aero) body {
+            background-color: #EEF3F9 !important;
+            background-image:
+                radial-gradient(ellipse 65% 45% at 10% 0%, rgba(16, 185, 129, 0.12), transparent 55%),
+                radial-gradient(ellipse 60% 45% at 92% 8%, rgba(56, 189, 248, 0.12), transparent 55%) !important;
+        }
+        html:not(.theme-cyber):not(.theme-aero) .bg-white {
+            box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 10px 26px -14px rgba(15, 23, 42, 0.10);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
         .ae-btn-secondary {
             background: var(--ae-surface-2) !important;
             color: var(--ae-text) !important;
