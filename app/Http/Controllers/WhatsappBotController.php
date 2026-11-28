@@ -26,7 +26,7 @@ class WhatsappBotController extends Controller
             'message' => ['nullable', 'string', 'max:500'],
         ]);
 
-        $msg = trim((string) ($validated['message'] ?? '')) ?: "✅ *Tes Koneksi Bot Pengingat LOGISTIK.TOC*\nBot WhatsApp 1-arah khusus pengingat jatuh tempo BAST telah aktif dan siap digunakan.";
+        $msg = trim((string) ($validated['message'] ?? '')) ?: "✅ *Tes Koneksi logistiktocbot (LOGISTIK.TOC)*\nBot WhatsApp 1-arah khusus pengingat jatuh tempo BAST telah aktif dan siap digunakan.";
 
         $res = $waBot->sendRawMessage($validated['phone'], $msg);
 

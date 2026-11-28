@@ -233,7 +233,7 @@ class ForgotPasswordController extends Controller
             : $this->maskEmail((string) $user->email);
 
         if ($channel === 'phone') {
-            $waMessage = "🔐 *KODE VERIFIKASI RESET PASSWORD — LOGISTIK.TOC*\n\n"
+            $waMessage = "🔐 *KODE VERIFIKASI RESET PASSWORD — logistiktocbot*\n\n"
                 . "Halo *{$user->name}*,\n"
                 . "Anda mengajukan permintaan reset kata sandi.\n\n"
                 . "Kode Verifikasi (OTP): *{$otp}*\n"

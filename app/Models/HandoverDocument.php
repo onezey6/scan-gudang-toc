@@ -148,7 +148,7 @@ class HandoverDocument extends Model
             . "- Barang: {$itemNames}\n"
             . "{$statusLine}\n\n"
             . "{$actionLine}\n\n"
-            . "Terima kasih atas perhatian dan kerjasamanya.\n_Bot Pengingat Otomatis LOGISTIK.TOC_";
+            . "Terima kasih atas perhatian dan kerjasamanya.\n_logistiktocbot — Pengingat Otomatis LOGISTIK.TOC_";
     }
 
     public function getWhatsappReminderUrlAttribute(): ?string

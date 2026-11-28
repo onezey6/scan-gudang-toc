@@ -232,7 +232,7 @@ class WhatsappReminderService
 
         $ccPhone = (string) config('services.whatsapp_bot.admin_cc_phone', '');
         if ($summary['sent'] > 0 && $ccPhone !== '') {
-            $rekap = "📋 *Rekap Pengingat Bot WA LOGISTIK.TOC*\n"
+            $rekap = "📋 *Rekap Pengingat logistiktocbot (LOGISTIK.TOC)*\n"
                 . "Berhasil mengirim *{$summary['sent']}* pengingat pengembalian BAST:\n"
                 . implode("\n", $sentLines);
             $this->sendRawMessage($ccPhone, $rekap);
