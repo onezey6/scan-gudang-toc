@@ -359,6 +359,7 @@
             --ae-surface-2: rgba(255, 255, 255, 0.055);
             --ae-surface-hover: rgba(212, 175, 99, 0.10);
             --ae-topbar: rgba(10, 12, 18, 0.82);
+            --ae-popover: rgba(16, 20, 29, 0.96);
             --ae-border: rgba(212, 175, 99, 0.16);
             --ae-border-strong: rgba(212, 175, 99, 0.32);
             --ae-text: #F5F7FA;
@@ -392,6 +393,7 @@
             --ae-surface-2: rgba(241, 245, 249, 0.85);
             --ae-surface-hover: rgba(13, 122, 99, 0.06);
             --ae-topbar: rgba(255, 255, 255, 0.84);
+            --ae-popover: rgba(255, 255, 255, 0.98);
             --ae-border: rgba(15, 23, 42, 0.08);
             --ae-border-strong: rgba(13, 122, 99, 0.22);
             --ae-text: #0F172A;
@@ -424,6 +426,7 @@
             --ae-surface-2: rgba(255, 255, 255, 0.095);
             --ae-surface-hover: rgba(255, 255, 255, 0.15);
             --ae-topbar: rgba(10, 17, 32, 0.72);
+            --ae-popover: rgba(12, 20, 38, 0.93);
             --ae-border: rgba(255, 255, 255, 0.16);
             --ae-border-strong: rgba(255, 255, 255, 0.28);
             --ae-text: #F8FAFC;
@@ -944,18 +947,18 @@
                                 <svg class="w-3.5 h-3.5 opacity-75" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                             </button>
                             <div id="aero-more-menu"
-                                 class="hidden absolute left-0 top-14 w-56 rounded-2xl p-2 z-50 shadow-2xl"
-                                 style="background:var(--ae-surface);border:1px solid var(--ae-border-strong);backdrop-filter:blur(22px);">
-                                <a href="{{ route('items.barcode-studio') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                 class="hidden absolute left-0 top-14 w-60 rounded-2xl p-2 z-[60] shadow-2xl space-y-0.5"
+                                 style="background:var(--ae-popover);border:1px solid var(--ae-border-strong);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);box-shadow:0 24px 48px -12px rgba(0,0,0,0.65);">
+                                <a href="{{ route('items.barcode-studio') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);" onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <span>Studio Cetak Barcode</span>
                                 </a>
-                                <a href="{{ route('access-logs.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                <a href="{{ route('access-logs.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);" onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <span>History Akses Web</span>
                                 </a>
-                                <a href="{{ route('profile.edit') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                <a href="{{ route('profile.edit') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);" onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <span>Profil &amp; Manajemen User</span>
                                 </a>
-                                <a href="{{ route('trash.index') }}" class="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);">
+                                <a href="{{ route('trash.index') }}" class="flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors" style="color:var(--ae-text);" onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
                                     <span>Menu Sampah (Trash)</span>
                                     @if ($globalTrashCount > 0)
                                         <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-danger-soft);color:var(--ae-danger);">{{ $globalTrashCount }}</span>
@@ -1007,8 +1010,8 @@
                             </button>
 
                             <div id="aero-theme-menu"
-                                 class="hidden absolute right-0 mt-2 w-64 rounded-2xl p-2 z-50 shadow-2xl"
-                                 style="background:var(--ae-surface);border:1px solid var(--ae-border-strong);color:var(--ae-text);backdrop-filter:blur(22px);">
+                                 class="hidden absolute right-0 mt-2 w-64 rounded-2xl p-2 z-[60] shadow-2xl"
+                                 style="background:var(--ae-popover);border:1px solid var(--ae-border-strong);color:var(--ae-text);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);">
                                 <div class="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider" style="color:var(--ae-muted);">
                                     Pilih Arsitektur Tampilan
                                 </div>

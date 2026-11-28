@@ -49,8 +49,8 @@
                          style="background:var(--ae-surface-2);border:1px solid var(--ae-border);color:var(--ae-muted);">Ctrl K</kbd>
                 </div>
                 <div id="aero-global-search-results"
-                     class="hidden absolute left-0 right-0 mt-2 rounded-2xl shadow-2xl p-2 z-50 max-h-80 overflow-y-auto"
-                     style="background:var(--ae-surface);border:1px solid var(--ae-border-strong);backdrop-filter:blur(22px);">
+                     class="hidden absolute left-0 right-0 mt-2 rounded-2xl shadow-2xl p-2 z-[60] max-h-80 overflow-y-auto"
+                     style="background:var(--ae-popover);border:1px solid var(--ae-border-strong);backdrop-filter:blur(28px) saturate(180%);">
                 </div>
             </div>
 
