@@ -448,6 +448,10 @@ ZONA BAWAH: MASTER CONTEXT & LOGIKA SISTEM TERKINI (LIVING CONTEXT)
   3. **Proteksi Anti-Self Delete & Integritas Basis Data:** Super Admin dicegah menghapus akun miliknya sendiri yang sedang aktif dan dicegah menghapus Super Admin terakhir pada sistem. Seluruh penghapusan akun menggunakan mekanisme *Soft Deletes* (`deleted_at`) pada tabel `users` sehingga relasi riwayat barang, scan barcode, dan dokumen berita acara lampau tetap utuh dan sah secara hukum kedinasan.
   4. **Antarmuka Manajemen Akun & Badge Multi-Role:** Menambahkan opsi pembuatan Super Admin pada formulir pendaftaran akun (hanya terlihat oleh Super Admin), memperbarui badge identitas peran di tabel profil (Ungu Emas untuk Super Admin, Slate Navy untuk Admin, Emerald untuk Staff), serta tombol merah berikon tempat sampah dengan dialog konfirmasi keamanan interaktif.
   5. **Penyelarasan Tampilan Navigasi:** Memperbarui kartu identitas operator di Sidebar Desktop dan Drawer Ponsel (`resources/views/layouts/app.blade.php`) agar menampilkan gelar kehormatan `👑 Super Admin` secara proporsional.
+- **2026-11-28 (Penambahan Sistem Pemilih Tema Multi-Mode: Aero Glass Opsi A, Cyber HUD Asli & Mode Terang):**
+  1. **Tema Baru Aero Glass Cockpit (`html.theme-aero`):** Menambahkan tema modern berbasis *Liquid Glass* (`backdrop-filter: blur`), latar gradien *Deep Oceanic Aurora*, tipografi `Outfit`, kartu kaca berkilau specular, dan tombol gradien *Sky → Emerald* tanpa menghapus sedikit pun tema lama.
+  2. **Theme Switcher 3-Mode Interaktif:** Meng-upgrade tombol tema di Header Desktop (dropdown menu `Pilih Tema Tampilan`) dan Mobile Drawer (3 tombol cepat `Aero Glass`, `Cyber HUD`, `Terang`) sehingga pengguna bebas berpindah antara tema baru dan tampilan lama kapan saja.
+  3. **Persistensi & Keamanan Cetak:** Pilihan tema tersimpan otomatis di `localStorage` (`logiscan-theme`: `'aero' | 'cyber' | 'light'`) dengan skrip anti-kedip di `<head>`, serta otomatis kembali sementara ke Mode Terang saat mencetak PDF/Stiker Barcode (`beforeprint` / `afterprint`).
 
 
 
