@@ -288,16 +288,19 @@
                                 {{ $oDoc->second_party_name }} • Terlambat {{ $oDoc->days_overdue }} hari
                             </div>
                         </div>
-                        <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                            @if ($oDoc->second_party_phone)
+                                <form action="{{ route('handovers.remind-wa', $oDoc) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit" class="ae-btn-primary px-3 py-1.5 rounded-lg text-[11.5px] whitespace-nowrap cursor-pointer">
+                                        {{ $oDoc->was_reminded_today ? 'Kirim Lagi Bot WA' : 'Kirim Bot WA' }}
+                                    </button>
+                                </form>
+                            @endif
                             @if ($oDoc->whatsapp_reminder_url)
                                 <a href="{{ $oDoc->whatsapp_reminder_url }}" target="_blank"
-                                   class="ae-btn-primary px-3 py-1.5 rounded-lg text-[11.5px] whitespace-nowrap">
-                                    Ingatkan WA
-                                </a>
-                            @else
-                                <a href="{{ route('handovers.create', ['type' => 'bap', 'bast_id' => $oDoc->id]) }}"
-                                   class="ae-btn-primary px-3 py-1.5 rounded-lg text-[11.5px] whitespace-nowrap">
-                                    Buat BAP
+                                   class="ae-btn-secondary px-2.5 py-1.5 rounded-lg text-[11px] whitespace-nowrap">
+                                    WA Manual
                                 </a>
                             @endif
                         </div>

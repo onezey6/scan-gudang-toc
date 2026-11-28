@@ -1,0 +1,267 @@
+'use strict';
+
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const pino = require('pino');
+const QRCode = require('qrcode');
+const {
+  default: makeWASocket,
+  useMultiFileAuthState,
+  DisconnectReason,
+  fetchLatestBaileysVersion,
+  Browsers,
+} = require('@whiskeysockets/baileys');
+
+const PORT = parseInt(process.env.WA_BOT_PORT || '3001', 10);
+const HOST = process.env.WA_BOT_HOST || '127.0.0.1';
+const SECRET = process.env.WA_BOT_SECRET || '';
+const AUTH_DIR = path.join(__dirname, 'auth_info');
+
+let sock = null;
+let state = {
+  connected: false,
+  status: 'connecting', // connecting | qr | ready | disconnected
+  qr_data_url: null,
+  phone: null,
+  name: null,
+  last_error: null,
+  updated_at: new Date().toISOString(),
+};
+
+function setState(patch) {
+  state = {
+    ...state,
+    ...patch,
+    updated_at: new Date().toISOString(),
+  };
+}
+
+function normalizePhone(raw) {
+  let digits = String(raw || '').replace(/[^0-9]/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('0')) {
+    digits = '62' + digits.slice(1);
+  } else if (digits.startsWith('8')) {
+    digits = '62' + digits;
+  }
+  return digits;
+}
+
+function clearAuthFolder() {
+  try {
+    if (fs.existsSync(AUTH_DIR)) {
+      fs.rmSync(AUTH_DIR, { recursive: true, force: true });
+    }
+  } catch (err) {
+    console.error('[WA-BOT] Gagal membersihkan folder sesi:', err.message);
+  }
+}
+
+let reconnectTimer = null;
+async function startWhatsApp() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+
+  setState({ status: 'connecting', connected: false, last_error: null });
+
+  try {
+    const { state: authState, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+    let version;
+    try {
+      const latest = await fetchLatestBaileysVersion();
+      version = latest.version;
+    } catch {
+      version = undefined;
+    }
+
+    sock = makeWASocket({
+      version,
+      auth: authState,
+      logger: pino({ level: 'silent' }),
+      printQRInTerminal: true,
+      browser: Browsers.ubuntu('LOGISTIK.TOC Reminder Bot'),
+      syncFullHistory: false,
+      markOnlineOnConnect: false,
+    });
+
+    sock.ev.on('creds.update', saveCreds);
+
+    // Sengaja TIDAK memproses/membalas messages.upsert karena bot ini 1-arah khusus pengingat jatuh tempo BAST.
+    sock.ev.on('connection.update', async (update) => {
+      const { connection, lastDisconnect, qr } = update;
+
+      if (qr) {
+        try {
+          const qrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 2 });
+          setState({
+            connected: false,
+            status: 'qr',
+            qr_data_url: qrDataUrl,
+            phone: null,
+            name: null,
+            last_error: null,
+          });
+          console.log('[WA-BOT] QR siap dipindai di halaman Pengaturan Web LOGISTIK.TOC.');
+        } catch (err) {
+          setState({ last_error: 'Gagal membuat gambar QR: ' + err.message });
+        }
+      }
+
+      if (connection === 'open') {
+        const rawId = sock.user?.id || '';
+        const phone = rawId.split(':')[0].split('@')[0] || null;
+        setState({
+          connected: true,
+          status: 'ready',
+          qr_data_url: null,
+          phone,
+          name: sock.user?.name || 'Bot Gudang TOC',
+          last_error: null,
+        });
+        console.log(`[WA-BOT] Terhubung sebagai +${phone} (Mode Khusus Pengingat 1-Arah).`);
+      }
+
+      if (connection === 'close') {
+        const statusCode = lastDisconnect?.error?.output?.statusCode;
+        const shouldClear = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+        const errMsg = lastDisconnect?.error?.message || 'Koneksi terputus';
+
+        setState({
+          connected: false,
+          status: 'disconnected',
+          qr_data_url: null,
+          last_error: shouldClear ? 'Sesi WhatsApp keluar. Menyiapkan QR baru...' : errMsg,
+        });
+
+        if (shouldClear) {
+          clearAuthFolder();
+          reconnectTimer = setTimeout(startWhatsApp, 1500);
+        } else {
+          reconnectTimer = setTimeout(startWhatsApp, 5000);
+        }
+      }
+    });
+  } catch (err) {
+    console.error('[WA-BOT] Error inisialisasi:', err.message);
+    setState({
+      connected: false,
+      status: 'disconnected',
+      last_error: err.message,
+    });
+    reconnectTimer = setTimeout(startWhatsApp, 7000);
+  }
+}
+
+function readJsonBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', (chunk) => {
+      raw += chunk;
+      if (raw.length > 1024 * 1024) {
+        reject(new Error('Payload terlalu besar'));
+        req.destroy();
+      }
+    });
+    req.on('end', () => {
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error('Format JSON tidak valid'));
+      }
+    });
+    req.on('error', reject);
+  });
+}
+
+function sendJson(res, statusCode, data) {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json; charset=utf-8' });
+  res.end(JSON.stringify(data));
+}
+
+const server = http.createServer(async (req, res) => {
+  if (SECRET && req.headers['x-bot-secret'] !== SECRET) {
+    return sendJson(res, 401, { success: false, message: 'Bot secret tidak valid.' });
+  }
+
+  const reqPath = (req.url || '/').split('?')[0];
+
+  if (req.method === 'GET' && reqPath === '/status') {
+    return sendJson(res, 200, {
+      success: true,
+      mode: 'reminder_only',
+      ...state,
+    });
+  }
+
+  if (req.method === 'POST' && reqPath === '/send') {
+    try {
+      const body = await readJsonBody(req);
+      const phone = normalizePhone(body.phone);
+      const message = String(body.message || '').trim();
+
+      if (!phone || phone.length < 9) {
+        return sendJson(res, 422, { success: false, message: 'Nomor WhatsApp tujuan tidak valid.' });
+      }
+      if (!message) {
+        return sendJson(res, 422, { success: false, message: 'Isi pesan pengingat tidak boleh kosong.' });
+      }
+      if (!sock || !state.connected) {
+        return sendJson(res, 503, { success: false, message: 'Bot WhatsApp belum terhubung. Silakan scan QR terlebih dahulu.' });
+      }
+
+      let jid = `${phone}@s.whatsapp.net`;
+      try {
+        const [checked] = await sock.onWhatsApp(phone);
+        if (checked && checked.exists === false) {
+          return sendJson(res, 422, { success: false, message: `Nomor +${phone} tidak terdaftar di WhatsApp.` });
+        }
+        if (checked?.jid) {
+          jid = checked.jid;
+        }
+      } catch {
+        // Lanjutkan dengan JID standar jika pengecekan cepat gagal
+      }
+
+      const result = await sock.sendMessage(jid, { text: message });
+      console.log(`[WA-BOT] Pengingat terkirim ke +${phone} (ID: ${result?.key?.id || '-'})`);
+
+      return sendJson(res, 200, {
+        success: true,
+        phone,
+        message_id: result?.key?.id || null,
+        message: `Pesan pengingat berhasil dikirim ke +${phone}.`,
+      });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, message: 'Gagal mengirim pesan WA: ' + err.message });
+    }
+  }
+
+  if (req.method === 'POST' && reqPath === '/logout') {
+    try {
+      if (sock) {
+        try {
+          await sock.logout();
+        } catch {}
+      }
+      clearAuthFolder();
+      setState({ connected: false, status: 'connecting', qr_data_url: null, phone: null, name: null });
+      setTimeout(startWhatsApp, 800);
+      return sendJson(res, 200, { success: true, message: 'Sesi WhatsApp diputus. QR baru sedang disiapkan.' });
+    } catch (err) {
+      return sendJson(res, 500, { success: false, message: err.message });
+    }
+  }
+
+  return sendJson(res, 404, { success: false, message: 'Endpoint tidak ditemukan.' });
+});
+
+server.listen(PORT, HOST, () => {
+  console.log('====================================================');
+  console.log('🤖 LOGISTIK.TOC — WA BOT KHUSUS PENGINGAT BAST (1-ARAH)');
+  console.log(`📡 Local API aktif di http://${HOST}:${PORT}`);
+  console.log('====================================================');
+  startWhatsApp();
+});

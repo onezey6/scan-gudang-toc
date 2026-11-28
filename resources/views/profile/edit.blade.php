@@ -501,6 +501,73 @@
 
                     <div id="telegram-test-feedback" class="hidden mt-3 p-2.5 rounded-xl text-xs font-mono"></div>
                 </div>
+
+                <!-- Kartu Integrasi Bot WhatsApp Khusus Pengingat BAST (1-Arah) -->
+                <div class="bg-gradient-to-br from-[#061812] to-[#0B241D] text-white rounded-2xl border-2 border-emerald-500/40 p-5 shadow-lg relative overflow-hidden">
+                    <div class="pointer-events-none absolute -right-8 -bottom-8 w-32 h-32 rounded-full bg-emerald-500/15 blur-xl"></div>
+                    <div class="flex items-center justify-between gap-3 flex-wrap">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-300 shrink-0 text-xl">
+                                💬
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="text-sm font-extrabold uppercase tracking-wide text-white">Bot WA Pengingat BAST</h4>
+                                    <span id="wa-bot-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                                        MENGECEK...
+                                    </span>
+                                </div>
+                                <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah khusus pengingat jatuh tempo</strong> (tidak membalas chat masuk). Terjadwal otomatis tiap 08:00 WIB.</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="refreshWaBotStatus()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-emerald-200 cursor-pointer">
+                            Segarkan Status
+                        </button>
+                    </div>
+
+                    <!-- Info Nomor Terhubung atau Kotak QR Code -->
+                    <div id="wa-bot-qr-box" class="hidden mt-4 p-4 rounded-xl bg-white text-slate-900 flex flex-col sm:flex-row items-center gap-4">
+                        <img id="wa-bot-qr-img" src="" alt="QR WhatsApp Bot" class="w-40 h-40 rounded-lg border border-slate-200 shrink-0">
+                        <div class="text-xs space-y-1.5">
+                            <div class="font-extrabold text-sm text-emerald-800">Scan QR dengan WhatsApp Khusus Gudang</div>
+                            <p class="text-slate-600 leading-relaxed">Buka WhatsApp di HP &rarr; <strong>Perangkat Tertaut (Linked Devices)</strong> &rarr; <strong>Tautkan Perangkat</strong> &rarr; arahkan kamera ke QR ini. Bot hanya akan dipakai untuk mengirim pengingat BAST.</p>
+                        </div>
+                    </div>
+
+                    <div id="wa-bot-connected-box" class="hidden mt-3.5 p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/30 flex items-center justify-between gap-2 flex-wrap text-xs">
+                        <div>
+                            <span class="text-emerald-300 font-bold">Nomor Bot Aktif:</span>
+                            <strong id="wa-bot-phone-label" class="font-mono text-white ml-1">-</strong>
+                        </div>
+                        <button type="button" onclick="logoutWaBot()" class="px-2.5 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-600 text-rose-200 hover:text-white border border-rose-500/40 text-[11px] font-bold cursor-pointer">
+                            Putuskan Sesi WA
+                        </button>
+                    </div>
+
+                    <div id="wa-bot-offline-note" class="mt-3 text-[11px] font-mono text-slate-300 bg-slate-900/70 border border-slate-700/70 rounded-xl p-2.5">
+                        Jalankan service lokal: <code class="text-emerald-300">wa-bot\start-wa-bot.bat</code> (Node.js) untuk memunculkan QR.
+                    </div>
+
+                    <!-- Tes Kirim & Eksekusi Pengingat Massal -->
+                    <div class="mt-3.5 pt-3 border-t border-emerald-500/20 space-y-2.5">
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" id="wa-test-phone" placeholder="Nomor WA tujuan tes (misal: 081234567890)"
+                                   class="flex-1 px-3 py-2 rounded-xl bg-slate-950/80 border border-emerald-500/30 text-xs text-white placeholder-slate-400">
+                            <button type="button" onclick="testWaBotSend()" id="btn-test-wa-bot"
+                                    class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer shrink-0">
+                                Tes Kirim Bot WA
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <span class="text-[11px] text-slate-400">Atau kirim langsung ke semua BAST H-1 / Jatuh Tempo:</span>
+                            <button type="button" onclick="runWaDueReminders()" id="btn-run-wa-due"
+                                    class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold cursor-pointer">
+                                Kirim Pengingat BAST Sekarang
+                            </button>
+                        </div>
+                        <div id="wa-bot-feedback" class="hidden p-2.5 rounded-xl text-xs font-mono"></div>
+                    </div>
+                </div>
             @endif
 
             <!-- Riwayat Akses Pribadi -->
@@ -576,6 +643,126 @@
                 feedback.innerHTML = '⚠ Terjadi kesalahan jaringan saat menghubungi server.';
             });
         }
+
+        function refreshWaBotStatus() {
+            var badge = document.getElementById('wa-bot-badge');
+            var qrBox = document.getElementById('wa-bot-qr-box');
+            var qrImg = document.getElementById('wa-bot-qr-img');
+            var connBox = document.getElementById('wa-bot-connected-box');
+            var phoneLbl = document.getElementById('wa-bot-phone-label');
+            var offNote = document.getElementById('wa-bot-offline-note');
+            if (!badge) return;
+
+            fetch('{{ route('wa-bot.status') }}', { headers: { 'Accept': 'application/json' } })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.connected) {
+                        badge.textContent = 'TERHUBUNG';
+                        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+                        if (qrBox) qrBox.classList.add('hidden');
+                        if (offNote) offNote.classList.add('hidden');
+                        if (connBox) connBox.classList.remove('hidden');
+                        if (phoneLbl) phoneLbl.textContent = '+' + (data.phone || '-') + (data.name ? ' (' + data.name + ')' : '');
+                    } else if (data.online && data.qr_data_url) {
+                        badge.textContent = 'SCAN QR';
+                        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40';
+                        if (qrImg) qrImg.src = data.qr_data_url;
+                        if (qrBox) qrBox.classList.remove('hidden');
+                        if (connBox) connBox.classList.add('hidden');
+                        if (offNote) offNote.classList.add('hidden');
+                    } else {
+                        badge.textContent = data.online ? 'MENYIAPKAN QR...' : 'SERVICE OFFLINE';
+                        badge.className = 'px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700';
+                        if (qrBox) qrBox.classList.add('hidden');
+                        if (connBox) connBox.classList.add('hidden');
+                        if (offNote) {
+                            offNote.classList.remove('hidden');
+                            offNote.textContent = data.message || 'Service Bot WA belum menyala.';
+                        }
+                    }
+                })
+                .catch(() => {
+                    if (badge) badge.textContent = 'OFFLINE';
+                });
+        }
+
+        function showWaFeedback(ok, msg) {
+            var el = document.getElementById('wa-bot-feedback');
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.className = ok
+                ? 'p-2.5 rounded-xl text-xs font-mono bg-emerald-950/80 border border-emerald-500/50 text-emerald-300'
+                : 'p-2.5 rounded-xl text-xs font-mono bg-rose-950/80 border border-rose-500/50 text-rose-300';
+            el.textContent = (ok ? '✓ ' : '⚠ ') + msg;
+        }
+
+        function testWaBotSend() {
+            var phone = (document.getElementById('wa-test-phone')?.value || '').trim();
+            var btn = document.getElementById('btn-test-wa-bot');
+            if (!phone) {
+                showWaFeedback(false, 'Isi nomor WhatsApp tujuan tes terlebih dahulu.');
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+            fetch('{{ route('wa-bot.test') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                body: JSON.stringify({ phone: phone })
+            })
+            .then(r => r.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.textContent = 'Tes Kirim Bot WA';
+                showWaFeedback(!!data.success, data.message || 'Selesai.');
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.textContent = 'Tes Kirim Bot WA';
+                showWaFeedback(false, 'Gagal menghubungi server.');
+            });
+        }
+
+        function runWaDueReminders() {
+            var btn = document.getElementById('btn-run-wa-due');
+            btn.disabled = true;
+            btn.textContent = 'Mengirim...';
+            fetch('{{ route('wa-bot.run-reminders') }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
+                body: JSON.stringify({})
+            })
+            .then(r => r.json())
+            .then(data => {
+                btn.disabled = false;
+                btn.textContent = 'Kirim Pengingat BAST Sekarang';
+                showWaFeedback(!!data.success, data.message || 'Selesai.');
+            })
+            .catch(() => {
+                btn.disabled = false;
+                btn.textContent = 'Kirim Pengingat BAST Sekarang';
+                showWaFeedback(false, 'Gagal menghubungi server.');
+            });
+        }
+
+        function logoutWaBot() {
+            fetch('{{ route('wa-bot.logout') }}', {
+                method: 'POST',
+                headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
+            })
+            .then(r => r.json())
+            .then(data => {
+                showWaFeedback(!!data.success, data.message || 'Sesi diputus.');
+                setTimeout(refreshWaBotStatus, 1200);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            if (document.getElementById('wa-bot-badge')) {
+                refreshWaBotStatus();
+                setInterval(refreshWaBotStatus, 6000);
+            }
+        });
 
         function toggleAddUserForm() {
             var container = document.getElementById('container-add-user');

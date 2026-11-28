@@ -40,4 +40,12 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
     ],
 
+    'whatsapp_bot' => [
+        'enabled' => env('WA_BOT_ENABLED', true),
+        'url' => env('WA_BOT_URL', 'http://127.0.0.1:3001'),
+        'secret' => env('WA_BOT_SECRET', ''),
+        'admin_cc_phone' => env('WA_BOT_ADMIN_CC', ''),
+        'remind_h1' => env('WA_BOT_REMIND_H1', true),
+    ],
+
 ];

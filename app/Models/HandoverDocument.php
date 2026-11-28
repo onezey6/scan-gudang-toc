@@ -33,6 +33,9 @@ class HandoverDocument extends Model
         'second_party_unit',
         'second_party_phone',
         'status',
+        'last_wa_reminder_at',
+        'wa_reminder_count',
+        'last_wa_reminder_status',
         'sync_stock',
         'first_party_signature',
         'second_party_signature',
@@ -48,6 +51,7 @@ class HandoverDocument extends Model
         return [
             'document_date' => 'date',
             'expected_return_date' => 'date',
+            'last_wa_reminder_at' => 'datetime',
             'sync_stock' => 'boolean',
         ];
     }
@@ -109,6 +113,44 @@ class HandoverDocument extends Model
         return max(1, (int) $this->expected_return_date->startOfDay()->diffInDays(now()->startOfDay()));
     }
 
+    public function getWasRemindedTodayAttribute(): bool
+    {
+        return $this->last_wa_reminder_at !== null && $this->last_wa_reminder_at->isToday();
+    }
+
+    /**
+     * Susun teks pesan pengingat WA kedinasan untuk BAST (H-1, Hari-H, atau Terlambat).
+     */
+    public function buildWhatsappReminderMessage(): string
+    {
+        $this->loadMissing('items.item');
+
+        $itemNames = $this->items->map(function ($it) {
+            return ($it->item->name ?? 'Barang') . ' (' . $it->quantity . ' ' . ($it->item->unit ?? 'Unit') . ')';
+        })->implode(', ');
+
+        $tglKembali = $this->expected_return_date ? $this->expected_return_date->format('d/m/Y') : '-';
+        $daysOverdue = $this->days_overdue;
+
+        if ($daysOverdue > 0) {
+            $statusLine = "- Batas Waktu: {$tglKembali} (*Terlambat {$daysOverdue} Hari*)";
+            $actionLine = "Mohon untuk *segera* menyerahkan kembali barang tersebut ke Gudang Logistik TOC untuk pemeriksaan fisik dan penerbitan Berita Acara Pengembalian (BAP) resmi.";
+        } elseif ($this->expected_return_date && $this->expected_return_date->isToday()) {
+            $statusLine = "- Batas Waktu: *Hari Ini ({$tglKembali})*";
+            $actionLine = "Hari ini merupakan batas waktu pengembalian barang tersebut. Mohon untuk mengembalikan barang ke Gudang Logistik TOC guna penerbitan Berita Acara Pengembalian (BAP).";
+        } else {
+            $statusLine = "- Batas Waktu: *Besok / {$tglKembali}*";
+            $actionLine = "Ini adalah pengingat awal agar barang dapat dipersiapkan untuk dikembalikan tepat waktu ke Gudang Logistik TOC sesuai jadwal.";
+        }
+
+        return "Yth. Bpk/Ibu *{$this->second_party_name}*,\n\n"
+            . "Kami dari *Tim Logistik TOC* menginformasikan status peminjaman barang inventaris kedinasan berdasarkan dokumen *{$this->document_no}*:\n"
+            . "- Barang: {$itemNames}\n"
+            . "{$statusLine}\n\n"
+            . "{$actionLine}\n\n"
+            . "Terima kasih atas perhatian dan kerjasamanya.\n_Bot Pengingat Otomatis LOGISTIK.TOC_";
+    }
+
     public function getWhatsappReminderUrlAttribute(): ?string
     {
         if (empty($this->second_party_phone)) {
@@ -120,21 +162,7 @@ class HandoverDocument extends Model
             $phone = '62' . substr($phone, 1);
         }
 
-        $itemNames = $this->items->map(function ($it) {
-            return ($it->item->name ?? 'Barang') . ' (' . $it->quantity . ' Unit)';
-        })->implode(', ');
-
-        $tglKembali = $this->expected_return_date ? $this->expected_return_date->format('d/m/Y') : '-';
-        $days = $this->days_overdue;
-
-        $msg = "Yth. Bpk/Ibu *{$this->second_party_name}*,\n\n"
-            . "Kami dari *Tim Logistik TOC* menginformasikan bahwa peminjaman barang inventaris kedinasan berdasarkan dokumen *{$this->document_no}*:\n"
-            . "- Barang: {$itemNames}\n"
-            . "- Batas Waktu: {$tglKembali} (*Terlambat {$days} Hari*)\n\n"
-            . "Mohon untuk segera menyerahkan kembali barang tersebut ke Gudang Logistik TOC untuk pemeriksaan fisik dan penerbitan Berita Acara Pengembalian (BAP) resmi.\n\n"
-            . "Terima kasih atas perhatian dan kerjasamanya.\n_Logistik TOC System_";
-
-        return "https://wa.me/{$phone}?text=" . rawurlencode($msg);
+        return "https://wa.me/{$phone}?text=" . rawurlencode($this->buildWhatsappReminderMessage());
     }
 
     public function user(): BelongsTo

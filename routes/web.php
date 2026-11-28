@@ -12,6 +12,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\TelegramWebhookController;
 use App\Http\Controllers\TrashController;
+use App\Http\Controllers\WhatsappBotController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -108,4 +109,11 @@ Route::middleware('auth')->group(function () {
 
     // Pengujian Koneksi Telegram Bot
     Route::post('/telegram/test', [TelegramWebhookController::class, 'sendTest'])->name('telegram.test');
+
+    // Bot WhatsApp Khusus Pengingat BAST (1-Arah)
+    Route::get('/whatsapp-bot/status', [WhatsappBotController::class, 'status'])->name('wa-bot.status');
+    Route::post('/whatsapp-bot/test', [WhatsappBotController::class, 'sendTest'])->name('wa-bot.test');
+    Route::post('/whatsapp-bot/run-reminders', [WhatsappBotController::class, 'runDueReminders'])->name('wa-bot.run-reminders');
+    Route::post('/whatsapp-bot/logout', [WhatsappBotController::class, 'logout'])->name('wa-bot.logout');
+    Route::post('/handovers/{handover}/remind-wa', [WhatsappBotController::class, 'remindDocument'])->name('handovers.remind-wa');
 });

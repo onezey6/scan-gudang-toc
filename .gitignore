@@ -13,6 +13,8 @@
 /.zed
 /auth.json
 /node_modules
+/wa-bot/node_modules
+/wa-bot/auth_info
 /public/build
 /public/hot
 /public/storage

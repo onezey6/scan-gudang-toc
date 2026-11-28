@@ -11,6 +11,15 @@
         </a>
         <div class="flex flex-wrap items-center gap-2">
             @if ($handover->document_type === 'bast' && $handover->status === 'active')
+                @if ($handover->second_party_phone)
+                    <form action="{{ route('handovers.remind-wa', $handover) }}" method="POST" class="inline">
+                        @csrf
+                        <button type="submit"
+                                class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-semibold cursor-pointer">
+                            🤖 Kirim Pengingat Bot WA
+                        </button>
+                    </form>
+                @endif
                 <a href="{{ route('handovers.create', ['type' => 'bap', 'bast_id' => $handover->id]) }}"
                    class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold">
                     + Buat Berita Acara Pengembalian (BAP) atas BAST Ini
