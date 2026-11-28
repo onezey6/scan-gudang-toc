@@ -172,7 +172,7 @@ if [ -d "$APP_DIR/wa-bot" ]; then
 
     cat <<EOF > /etc/systemd/system/logistik-wa-bot.service
 [Unit]
-Description=LOGISTIK.TOC WhatsApp Reminder Bot (1-Way Outbound)
+Description=logistiktocbot - LOGISTIK.TOC WhatsApp Reminder Bot (1-Way Outbound)
 After=network.target
 
 [Service]

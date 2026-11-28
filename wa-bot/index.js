@@ -82,7 +82,7 @@ async function startWhatsApp() {
       auth: authState,
       logger: pino({ level: 'silent' }),
       printQRInTerminal: true,
-      browser: Browsers.ubuntu('LOGISTIK.TOC Reminder Bot'),
+      browser: Browsers.ubuntu('logistiktocbot'),
       syncFullHistory: false,
       markOnlineOnConnect: false,
     });

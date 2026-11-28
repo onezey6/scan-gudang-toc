@@ -1,5 +1,5 @@
 {
-  "name": "logistik-toc-wa-reminder-bot",
+  "name": "logistiktocbot",
   "version": "1.0.0",
   "description": "Bot WhatsApp 1-arah khusus pengingat jatuh tempo BAST LOGISTIK.TOC (Outbound Only)",
   "main": "index.js",

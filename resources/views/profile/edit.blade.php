@@ -517,7 +517,7 @@
                             </div>
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <h4 class="text-sm font-extrabold uppercase tracking-wide text-white">Bot WA Pengingat BAST</h4>
+                                    <h4 class="text-sm font-extrabold uppercase tracking-wide text-white">logistiktocbot <span class="text-emerald-300 font-normal normal-case">(Bot WA Pengingat BAST)</span></h4>
                                     <span id="wa-bot-badge" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold {{ $waConnected ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : ($waHasQr ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-300 border border-slate-700') }}">
                                         {{ $waConnected ? 'TERHUBUNG' : ($waHasQr ? 'SCAN QR' : (!empty($waInit['online']) ? 'MENYIAPKAN QR...' : 'SERVICE OFFLINE')) }}
                                     </span>
