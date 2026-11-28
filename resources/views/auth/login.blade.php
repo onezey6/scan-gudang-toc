@@ -170,39 +170,86 @@
             transform: translateY(0);
         }
 
-        /* ═══ TEMA GLASS (AERO GLASS) KHUSUS HALAMAN LOGIN — TANPA CYBER NEON/LASER ═══ */
+        /* Fix browser autofill agar tidak berubah menjadi kotak putih menyilaukan */
+        .toc-input:-webkit-autofill,
+        .toc-input:-webkit-autofill:hover,
+        .toc-input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #152132 inset !important;
+            -webkit-text-fill-color: #f1f5f9 !important;
+            caret-color: #f1f5f9 !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-input:-webkit-autofill,
+        html.theme-aero[data-aero-mood="daylight"] .toc-input:-webkit-autofill:hover,
+        html.theme-aero[data-aero-mood="daylight"] .toc-input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px #f8fafc inset !important;
+            -webkit-text-fill-color: #0f172a !important;
+            caret-color: #0f172a !important;
+        }
+
+        /* ═══ TEMA GLASS (AERO GLASS / GOLD / LIGHT) KHUSUS HALAMAN LOGIN ═══ */
+        .aero-aurora-bg { display: none; }
+        html.theme-aero .aero-aurora-bg { display: block; }
+        @keyframes aeroOrbFloat {
+            0% { transform: translate(0px, 0px) scale(1); }
+            50% { transform: translate(24px, -18px) scale(1.06); }
+            100% { transform: translate(-12px, 14px) scale(0.97); }
+        }
+        .aero-orb-1 { animation: aeroOrbFloat 16s ease-in-out infinite alternate; }
+        .aero-orb-2 { animation: aeroOrbFloat 21s ease-in-out infinite alternate-reverse; }
+
         html.theme-aero body {
             font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
-            background: #0b1220 !important;
-            background-image:
-                radial-gradient(ellipse 65% 55% at 15% 10%, rgba(96, 165, 250, 0.24), transparent 60%),
-                radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.18), transparent 58%),
-                radial-gradient(ellipse 60% 50% at 50% 95%, rgba(129, 140, 248, 0.16), transparent 60%) !important;
+            background: #080f1d !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] body {
+            background: #090b10 !important;
         }
         html.theme-aero[data-aero-mood="daylight"] body {
-            background: #eef2f7 !important;
-            background-image: radial-gradient(ellipse 70% 45% at 85% 0%, rgba(13, 122, 99, 0.10), transparent 60%) !important;
+            background: #eef3f9 !important;
             color: #0f172a !important;
         }
         html.theme-aero .laser-sweep-beam,
         html.theme-aero #cyber-particles-canvas,
         html.theme-aero .cyber-bg-motion { display: none !important; }
         html.theme-aero .toc-card {
-            background: rgba(255, 255, 255, 0.08) !important;
-            backdrop-filter: blur(26px) saturate(150%) !important;
-            -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.18) !important;
-            box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 28px 60px -20px rgba(2, 6, 23, 0.75) !important;
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.045) 100%) !important;
+            backdrop-filter: blur(28px) saturate(165%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(165%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.20) !important;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 28px 64px -20px rgba(2, 6, 23, 0.82) !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-card {
+            background: linear-gradient(145deg, rgba(28, 32, 44, 0.90) 0%, rgba(14, 17, 24, 0.94) 100%) !important;
+            border-color: rgba(212, 175, 99, 0.28) !important;
+            box-shadow: 0 1px 0 rgba(255, 232, 179, 0.14) inset, 0 28px 64px -20px rgba(0, 0, 0, 0.85) !important;
         }
         html.theme-aero[data-aero-mood="daylight"] .toc-card {
-            background: rgba(255, 255, 255, 0.85) !important;
-            border-color: #cbd5e1 !important;
+            background: rgba(255, 255, 255, 0.90) !important;
+            border-color: rgba(15, 23, 42, 0.10) !important;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.95) inset, 0 24px 50px -18px rgba(15, 23, 42, 0.16) !important;
             color: #0f172a !important;
         }
         html.theme-aero[data-aero-mood="daylight"] .toc-card h1,
         html.theme-aero[data-aero-mood="daylight"] .toc-card label { color: #0f172a !important; }
+        html.theme-aero .toc-logo-ring {
+            background: linear-gradient(135deg, #7dd3fc, #38bdf8, #818cf8) !important;
+            box-shadow: 0 0 28px -4px rgba(125, 211, 252, 0.45) !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-logo-ring {
+            background: linear-gradient(135deg, #f3d78a, #d4af63, #a67c2e) !important;
+            box-shadow: 0 0 28px -4px rgba(212, 175, 99, 0.45) !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-logo-ring {
+            background: linear-gradient(135deg, #10b981, #0d7a63) !important;
+            box-shadow: 0 8px 20px -6px rgba(13, 122, 99, 0.35) !important;
+        }
+        html.theme-aero .toc-title-glow { color: #7dd3fc !important; text-shadow: none !important; }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-title-glow { color: #e2be70 !important; }
+        html.theme-aero[data-aero-mood="daylight"] .toc-title-glow { color: #0d7a63 !important; }
+        html.theme-aero .blink-xzeyy { animation: none !important; color: #94a3b8 !important; text-shadow: none !important; }
         html.theme-aero .toc-input {
-            background: rgba(255, 255, 255, 0.09) !important;
+            background: rgba(15, 23, 42, 0.55) !important;
             border-color: rgba(255, 255, 255, 0.18) !important;
             box-shadow: none !important;
         }
@@ -215,20 +262,24 @@
             border-color: #7dd3fc !important;
             box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.22) !important;
         }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-input:focus {
+            border-color: #e2be70 !important;
+            box-shadow: 0 0 0 3px rgba(212, 175, 99, 0.22) !important;
+        }
         html.theme-aero .toc-btn-submit {
-            background: #7dd3fc !important;
+            background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%) !important;
             color: #061426 !important;
-            box-shadow: 0 8px 24px -6px rgba(125, 211, 252, 0.45) !important;
+            box-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.45) !important;
         }
         html.theme-aero[data-aero-mood="sovereign"] .toc-btn-submit {
-            background: #D4AF63 !important;
+            background: linear-gradient(135deg, #ebd089 0%, #c99c43 100%) !important;
             color: #0A0C10 !important;
-            box-shadow: 0 8px 24px -6px rgba(212, 175, 99, 0.4) !important;
+            box-shadow: 0 10px 26px -6px rgba(212, 175, 99, 0.45) !important;
         }
         html.theme-aero[data-aero-mood="daylight"] .toc-btn-submit {
-            background: #0D7A63 !important;
+            background: linear-gradient(135deg, #10b981 0%, #0d7a63 100%) !important;
             color: #ffffff !important;
-            box-shadow: none !important;
+            box-shadow: 0 10px 24px -6px rgba(13, 122, 99, 0.35) !important;
         }
     </style>
 </head>
@@ -251,13 +302,39 @@
         <canvas id="cyber-particles-canvas" class="absolute inset-0 w-full h-full"></canvas>
 
         <!-- 5. Ambient Center Cyan Glow -->
-        <div class="absolute inset-0 flex items-center justify-center">
+        <div class="cyber-bg-motion absolute inset-0 flex items-center justify-center">
             <div class="w-[580px] h-[580px] rounded-full bg-cyan-500/10 blur-[130px]"></div>
+        </div>
+
+        <!-- 6. Aero Aurora Orbs (Khusus Mode Glass / Gold / Light) -->
+        <div class="aero-aurora-bg absolute inset-0">
+            <div class="aero-orb-1 absolute -top-28 -left-24 w-[480px] h-[480px] rounded-full bg-sky-500/25 blur-[120px]"></div>
+            <div class="aero-orb-2 absolute -bottom-32 -right-24 w-[520px] h-[520px] rounded-full bg-indigo-500/20 blur-[130px]"></div>
+            <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[380px] h-[380px] rounded-full bg-emerald-400/10 blur-[120px]"></div>
         </div>
     </div>
 
-    <!-- Top Spacer -->
-    <div class="h-6"></div>
+    <!-- Top Quick Theme Switcher -->
+    <div class="relative z-20 flex items-center justify-end px-4 sm:px-6 pt-4">
+        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold">
+            <button type="button" onclick="setLoginTheme('cyber','spatial')" class="px-2.5 py-1 rounded-lg text-cyan-300 hover:bg-white/10 transition cursor-pointer">Cyber</button>
+            <button type="button" onclick="setLoginTheme('aero','sovereign')" class="px-2.5 py-1 rounded-lg text-amber-300 hover:bg-white/10 transition cursor-pointer">Gold</button>
+            <button type="button" onclick="setLoginTheme('aero','daylight')" class="px-2.5 py-1 rounded-lg text-emerald-300 hover:bg-white/10 transition cursor-pointer">Light</button>
+            <button type="button" onclick="setLoginTheme('aero','spatial')" class="px-2.5 py-1 rounded-lg text-sky-300 hover:bg-white/10 transition cursor-pointer">Glass</button>
+        </div>
+    </div>
+    <script>
+        function setLoginTheme(t, m) {
+            try { localStorage.setItem('logiscan-theme', t); localStorage.setItem('logiscan-aero-mood', m); } catch(e) {}
+            document.documentElement.classList.remove('theme-aero', 'theme-cyber');
+            if (t === 'aero') {
+                document.documentElement.classList.add('theme-aero');
+                document.documentElement.setAttribute('data-aero-mood', m);
+            } else {
+                document.documentElement.classList.add('theme-cyber');
+            }
+        }
+    </script>
 
     <!-- Main Centered Login Container -->
     <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
