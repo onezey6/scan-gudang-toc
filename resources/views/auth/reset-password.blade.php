@@ -80,7 +80,7 @@
             <div class="mt-4 p-3 rounded-2xl border {{ session('reset_delivery_status') === 'sent' ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-cyan-500/40 bg-cyan-950/30' }} text-xs">
                 <div class="flex items-center justify-between gap-2">
                     <span class="font-bold {{ session('reset_delivery_status') === 'sent' ? 'text-emerald-300' : 'text-cyan-300' }}">
-                        {{ session('reset_channel') === 'phone' ? '📱 Terkonfirmasi via WhatsApp' : '📧 Terkonfirmasi via Gmail' }}
+                        📱 Terkonfirmasi via WhatsApp (logistiktocbot)
                     </span>
                     <span class="font-mono-code text-[11px] font-bold text-white">{{ session('reset_masked_contact') }}</span>
                 </div>
@@ -192,7 +192,7 @@
                     </button>
                 </form>
                 <a href="{{ route('password.request') }}" class="text-[#22d3ee]/80 hover:text-[#22d3ee] underline font-semibold">
-                    &larr; Ganti Nomor WA / Gmail
+                    &larr; Ganti Nomor WhatsApp
                 </a>
             </div>
 
