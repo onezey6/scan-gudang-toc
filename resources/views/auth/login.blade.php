@@ -322,10 +322,10 @@
             inset: 0;
             pointer-events: none;
             z-index: 30;
-            background: linear-gradient(145deg, rgba(6, 18, 32, 0.96), rgba(3, 9, 18, 0.98));
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            transition: transform 0.52s cubic-bezier(0.77, 0, 0.175, 1);
+            background: linear-gradient(145deg, rgba(6, 18, 32, 0.97), rgba(3, 9, 18, 0.99));
+            will-change: transform;
+            backface-visibility: hidden;
+            transition: transform 0.50s cubic-bezier(0.22, 1, 0.36, 1);
         }
         html.theme-aero[data-aero-mood="daylight"] .corner-door {
             background: linear-gradient(145deg, rgba(241, 245, 249, 0.96), rgba(226, 232, 240, 0.98));
@@ -666,10 +666,13 @@
                     if (p.alpha > 0.85) p.alpha = 0.85;
 
                     ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color + (p.alpha * 0.22) + ')';
+                    ctx.fill();
+
+                    ctx.beginPath();
                     ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
                     ctx.fillStyle = p.color + p.alpha + ')';
-                    ctx.shadowColor = '#22d3ee';
-                    ctx.shadowBlur = p.radius * 3.5;
                     ctx.fill();
 
                     // Reset jika partikel keluar layar
@@ -701,10 +704,19 @@
             if (card && !reduced) {
                 var maxTilt = 7.5, tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0;
                 var entranceDone = false;
+                var rafRunning = false;
+
                 setTimeout(function () {
                     entranceDone = true;
                     card.classList.remove('spring-card-enter');
                 }, 760);
+
+                function startTick() {
+                    if (!rafRunning && entranceDone && !card.classList.contains('is-vault-closing')) {
+                        rafRunning = true;
+                        requestAnimationFrame(tick);
+                    }
+                }
 
                 card.addEventListener('mousemove', function (e) {
                     if (!entranceDone || card.classList.contains('is-vault-closing')) return;
@@ -716,27 +728,31 @@
                     card.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
                     card.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
                     card.classList.add('is-tilting');
-                });
+                    startTick();
+                }, { passive: true });
 
                 card.addEventListener('mouseleave', function () {
                     tx = 0; ty = 0;
                     card.classList.remove('is-tilting');
+                    startTick();
                 });
 
                 function tick() {
-                    if (entranceDone) {
-                        vx = (vx + (tx - cx) * 0.14) * 0.74;
-                        vy = (vy + (ty - cy) * 0.14) * 0.74;
-                        cx += vx; cy += vy;
-                        if (Math.abs(cx) > 0.01 || Math.abs(cy) > 0.01 || Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
-                            card.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg)';
-                        } else if (tx === 0 && ty === 0) {
-                            card.style.transform = '';
-                        }
+                    if (card.classList.contains('is-vault-closing')) {
+                        rafRunning = false;
+                        return;
                     }
-                    requestAnimationFrame(tick);
+                    vx = (vx + (tx - cx) * 0.16) * 0.72;
+                    vy = (vy + (ty - cy) * 0.16) * 0.72;
+                    cx += vx; cy += vy;
+                    if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02 || Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) {
+                        card.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg) translateZ(0)';
+                        requestAnimationFrame(tick);
+                    } else {
+                        if (tx === 0 && ty === 0) card.style.transform = '';
+                        rafRunning = false;
+                    }
                 }
-                requestAnimationFrame(tick);
             }
 
             if (form && card) {
