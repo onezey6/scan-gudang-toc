@@ -130,6 +130,31 @@ class TelegramBotTest extends TestCase
             'from' => ['first_name' => 'Budi'],
         ]);
         $this->assertTrue($btnRekap);
+
+        // Test /minim & /bast <nomor>
+        $minimHandled = $service->handleIncomingMessage([
+            'chat' => ['id' => 123456],
+            'text' => '/minim',
+            'from' => ['first_name' => 'Budi'],
+        ]);
+        $this->assertTrue($minimHandled);
+
+        $bastDetailHandled = $service->handleIncomingMessage([
+            'chat' => ['id' => 123456],
+            'text' => '/bast BAST-TEST-001',
+            'from' => ['first_name' => 'Budi'],
+        ]);
+        $this->assertTrue($bastDetailHandled);
+
+        // Test Whitelist Chat ID
+        config(['services.telegram.allowed_chat_ids' => '999888777']);
+        $deniedHandled = $service->handleIncomingMessage([
+            'chat' => ['id' => 123456],
+            'text' => '/stok',
+            'from' => ['first_name' => 'OrangAsing'],
+        ]);
+        $this->assertFalse($deniedHandled);
+        config(['services.telegram.allowed_chat_ids' => '']);
     }
 
     public function test_telegram_webhook_endpoint_returns_200_ok(): void

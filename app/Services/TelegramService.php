@@ -36,6 +36,21 @@ class TelegramService
     }
 
     /**
+     * Cek apakah Chat ID diizinkan mengakses bot (Whitelist via TELEGRAM_ALLOWED_CHAT_IDS).
+     * Jika TELEGRAM_ALLOWED_CHAT_IDS kosong, akses tetap terbuka (mode kompatibel).
+     */
+    public function isAuthorizedChat(string|int $chatId): bool
+    {
+        $raw = trim((string) config('services.telegram.allowed_chat_ids', ''));
+        if ($raw === '') {
+            return true;
+        }
+
+        $allowed = array_filter(array_map('trim', explode(',', $raw)), fn($v) => $v !== '');
+        return in_array((string) $chatId, $allowed, true);
+    }
+
+    /**
      * Keyboard Menu Tombol Bawah (Persistent Reply Keyboard)
      */
     public function getDefaultKeyboard(): array
@@ -47,12 +62,15 @@ class TelegramService
                     ['text' => '📦 5 Barang Teratas']
                 ],
                 [
-                    ['text' => '🚨 Radar BAST Terlambat'],
-                    ['text' => '📊 Rekap Scan Hari Ini']
+                    ['text' => '⚠️ Stok Menipis'],
+                    ['text' => '🚨 Radar BAST Terlambat']
                 ],
                 [
-                    ['text' => '📋 Menu Bantuan'],
+                    ['text' => '📊 Rekap Scan Hari Ini'],
                     ['text' => '🆔 Info Chat ID']
+                ],
+                [
+                    ['text' => '📋 Menu Bantuan']
                 ]
             ],
             'resize_keyboard' => true,
@@ -97,8 +115,9 @@ class TelegramService
         $commands = [
             ['command' => 'menu', 'description' => 'Tampilkan tombol menu pilihan utama'],
             ['command' => 'stok', 'description' => 'Pilih & cari stok barang gudang'],
+            ['command' => 'minim', 'description' => 'Daftar barang dengan stok menipis'],
             ['command' => 'katalog', 'description' => 'Lihat daftar 5 barang teratas'],
-            ['command' => 'bast', 'description' => 'Radar dokumen BAST yang jatuh tempo'],
+            ['command' => 'bast', 'description' => 'Radar BAST terlambat atau cek /bast NOMOR'],
             ['command' => 'rekap', 'description' => 'Rekapitulasi scan hari ini'],
             ['command' => 'id', 'description' => 'Lihat Chat ID Telegram Anda'],
             ['command' => 'bantuan', 'description' => 'Panduan penggunaan bot'],
@@ -257,7 +276,7 @@ class TelegramService
             $due = Carbon::parse($doc->expected_return_date);
             $diffDays = $due->diffInDays(Carbon::today());
             $penerima = $doc->second_party_name ?: 'Tidak tercatat';
-            $itemsList = $doc->items->map(fn($i) => ($i->item ? $i->item->name : 'Item') . " (" . $i->qty . ")")->implode(', ');
+            $itemsList = $doc->items->map(fn($i) => ($i->item ? $i->item->name : 'Item') . " (" . ($i->quantity ?? $i->qty ?? 1) . ")")->implode(', ');
 
             $msg .= "<b>{$num}. " . e($doc->document_no) . "</b>\n";
             $msg .= "👤 Penerima: <b>" . e($penerima) . "</b>\n";
@@ -295,6 +314,74 @@ class TelegramService
     }
 
     /**
+     * Dapatkan daftar barang yang stoknya menipis (<= min_stock)
+     */
+    public function getLowStockItems(): string
+    {
+        $items = Item::with('category')
+            ->whereColumn('stock', '<=', 'min_stock')
+            ->orderBy('stock', 'asc')
+            ->limit(10)
+            ->get();
+
+        if ($items->isEmpty()) {
+            return "🟢 <b>STOK GUDANG AMAN!</b>\nSeluruh barang berada di atas batas minimum stok.";
+        }
+
+        $msg = "⚠️ <b>DAFTAR BARANG STOK MENIPIS (" . $items->count() . " ITEM):</b>\n";
+        $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
+
+        foreach ($items as $idx => $item) {
+            $num = $idx + 1;
+            $msg .= "{$num}. <b>" . e($item->name) . "</b>\n";
+            $msg .= "   Sisa: <b>{$item->stock} " . e($item->unit) . "</b> (Min: {$item->min_stock}) • Rak: " . e($item->storage_location ?: 'Gudang') . "\n";
+        }
+
+        $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
+        $msg .= "<i>Segera lakukan restock / scan masuk barang terkait.</i>";
+
+        return $msg;
+    }
+
+    /**
+     * Cari detail dokumen BAST/BAP berdasarkan nomor dokumen
+     */
+    public function getHandoverDetail(string $docNo): string
+    {
+        $clean = trim($docNo);
+        $doc = HandoverDocument::with(['items.item', 'user'])
+            ->where('document_no', 'like', "%{$clean}%")
+            ->latest('document_date')
+            ->first();
+
+        if (!$doc) {
+            return "❌ Dokumen BAST/BAP dengan nomor <code>" . e($clean) . "</code> tidak ditemukan.";
+        }
+
+        $statusLabel = $doc->status === 'returned'
+            ? '🟢 SUDAH DIKEMBALIKAN'
+            : ($doc->is_overdue ? "🔴 TERLAMBAT {$doc->days_overdue} HARI" : '🟡 AKTIF / DIPINJAM');
+
+        $msg = "📄 <b>DETAIL DOKUMEN " . strtoupper($doc->document_type) . "</b>\n";
+        $msg .= "━━━━━━━━━━━━━━━━━━━━\n";
+        $msg .= "🏷️ Nomor: <code>" . e($doc->document_no) . "</code>\n";
+        $msg .= "📌 Status: <b>{$statusLabel}</b>\n";
+        $msg .= "👤 Penerima: <b>" . e($doc->second_party_name) . "</b>\n";
+        $msg .= "📱 No WA: <code>" . e($doc->second_party_phone ?: '-') . "</code>\n";
+        $msg .= "📅 Tgl Dokumen: " . ($doc->document_date?->format('d/m/Y') ?? '-') . "\n";
+        if ($doc->expected_return_date) {
+            $msg .= "⏰ Batas Kembali: " . $doc->expected_return_date->format('d/m/Y') . "\n";
+        }
+        $msg .= "📦 <b>Daftar Barang:</b>\n";
+        foreach ($doc->items as $hi) {
+            $name = $hi->item?->name ?? 'Barang';
+            $msg .= "   • " . e($name) . " (<b>{$hi->quantity} " . e($hi->unit) . "</b>)\n";
+        }
+
+        return $msg;
+    }
+
+    /**
      * Tangani pesan masuk dari Telegram (Webhook atau Polling)
      */
     public function handleIncomingMessage(array $message): bool
@@ -304,6 +391,15 @@ class TelegramService
         $senderName = $message['from']['first_name'] ?? 'Petugas';
 
         if (!$chatId || empty($text)) {
+            return false;
+        }
+
+        // Proteksi Whitelist Chat ID Admin (bila TELEGRAM_ALLOWED_CHAT_IDS diisi)
+        if (!$this->isAuthorizedChat($chatId)) {
+            $denied = "⛔ <b>Akses Ditolak.</b>\n"
+                . "Chat ID Anda (<code>{$chatId}</code>) belum terdaftar dalam daftar Admin Logistik.\n\n"
+                . "<i>Hubungi Super Admin untuk menambahkan ID ini ke TELEGRAM_ALLOWED_CHAT_IDS.</i>";
+            $this->sendMessage($chatId, $denied, 'HTML');
             return false;
         }
 
@@ -330,6 +426,16 @@ class TelegramService
         // Tombol: 📦 5 Barang Teratas atau /katalog
         if ($text === '📦 5 Barang Teratas' || $text === '/katalog') {
             return (bool) $this->sendMessage($chatId, $this->getTopItems(), 'HTML', $this->getDefaultKeyboard());
+        }
+
+        // Tombol: ⚠️ Stok Menipis atau /minim
+        if ($text === '⚠️ Stok Menipis' || $text === '/minim' || $text === '/lowstock') {
+            return (bool) $this->sendMessage($chatId, $this->getLowStockItems(), 'HTML', $this->getDefaultKeyboard());
+        }
+
+        // Perintah spesifik: /bast <NOMOR_DOKUMEN>
+        if (preg_match('/^\/bast\s+(.+)$/i', $text, $matches)) {
+            return (bool) $this->sendMessage($chatId, $this->getHandoverDetail($matches[1]), 'HTML', $this->getDefaultKeyboard());
         }
 
         // Tombol: 🚨 Radar BAST Terlambat atau /bast

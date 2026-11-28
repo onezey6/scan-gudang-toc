@@ -13,3 +13,9 @@ Schedule::command('bast:remind-wa')
     ->dailyAt('08:00')
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
+
+// Jadwal Rekap Harian Scan & Radar BAST ke Telegram Admin pukul 17:00 WIB
+Schedule::command('telegram:daily-recap')
+    ->dailyAt('17:00')
+    ->timezone('Asia/Jakarta')
+    ->withoutOverlapping();

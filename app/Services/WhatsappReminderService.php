@@ -172,11 +172,30 @@ class WhatsappReminderService
         $result = $this->sendRawMessage($handover->second_party_phone, $handover->buildWhatsappReminderMessage());
 
         if ($result['success']) {
+            $newCount = (int) $handover->wa_reminder_count + 1;
             $handover->update([
                 'last_wa_reminder_at' => now(),
-                'wa_reminder_count' => (int) $handover->wa_reminder_count + 1,
+                'wa_reminder_count' => $newCount,
                 'last_wa_reminder_status' => 'Terkirim ke +' . ($result['phone'] ?? ''),
             ]);
+
+            // Eskalasi otomatis ke Telegram Admin jika sudah diingatkan >= 3x dan masih menunggak
+            if ($newCount >= 3 && $handover->is_overdue) {
+                try {
+                    $tg = app(TelegramService::class);
+                    if ($tg->isConfigured() && !empty($tg->getDefaultChatId())) {
+                        $esc = "🚨 <b>ESKALASI BAST MENUNGGAK (Reminder WA ke-{$newCount})</b>\n"
+                            . "━━━━━━━━━━━━━━━━━━━━\n"
+                            . "📄 Dokumen: <code>" . e($handover->document_no) . "</code>\n"
+                            . "👤 Peminjam: <b>" . e($handover->second_party_name) . "</b> (" . e($handover->second_party_phone) . ")\n"
+                            . "⏰ Terlambat: <b>{$handover->days_overdue} hari</b>\n"
+                            . "<i>Sudah diingatkan {$newCount}x via logistiktocbot namun belum ada pengembalian. Mohon tindak lanjut atasan/admin.</i>";
+                        $tg->sendNotification($esc);
+                    }
+                } catch (\Throwable $e) {
+                    // Jangan gagalkan proses WA bila Telegram belum siap
+                }
+            }
         } else {
             $handover->update([
                 'last_wa_reminder_status' => mb_substr($result['message'] ?? 'Gagal kirim', 0, 145),
