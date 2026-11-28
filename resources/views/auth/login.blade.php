@@ -10,8 +10,14 @@
             try {
                 var savedTheme = localStorage.getItem('logiscan-theme') || 'cyber';
                 if (savedTheme === 'aero') {
+                    var mood = localStorage.getItem('logiscan-aero-mood') || 'spatial';
                     document.documentElement.classList.add('theme-aero');
-                    document.documentElement.setAttribute('data-aero-mood', localStorage.getItem('logiscan-aero-mood') || 'spatial');
+                    document.documentElement.setAttribute('data-aero-mood', mood);
+                    if (mood === 'sovereign') {
+                        document.documentElement.classList.add('gold-lamp-off');
+                    } else if (mood === 'spatial') {
+                        document.documentElement.classList.add('glass-unplugged');
+                    }
                 }
             } catch (e) {}
         })();
@@ -220,9 +226,32 @@
             box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 28px 64px -20px rgba(2, 6, 23, 0.82) !important;
         }
         html.theme-aero[data-aero-mood="sovereign"] .toc-card {
-            background: linear-gradient(145deg, rgba(28, 32, 44, 0.90) 0%, rgba(14, 17, 24, 0.94) 100%) !important;
-            border-color: rgba(212, 175, 99, 0.28) !important;
-            box-shadow: 0 1px 0 rgba(255, 232, 179, 0.14) inset, 0 28px 64px -20px rgba(0, 0, 0, 0.85) !important;
+            background: linear-gradient(155deg, rgba(24, 19, 14, 0.92) 0%, rgba(12, 10, 8, 0.96) 100%) !important;
+            border-color: rgba(212, 175, 99, 0.34) !important;
+            box-shadow: 0 1px 0 rgba(255, 232, 179, 0.16) inset, 0 0 60px -18px rgba(244, 168, 72, 0.22), 0 28px 64px -20px rgba(0, 0, 0, 0.88) !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-card label {
+            color: rgba(226, 190, 112, 0.92) !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-card svg,
+        html.theme-aero[data-aero-mood="sovereign"] #btn-toggle-pass,
+        html.theme-aero[data-aero-mood="sovereign"] .toc-card a {
+            color: #e2be70 !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-btn-submit svg {
+            color: #0A0C10 !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-input {
+            background: rgba(16, 13, 10, 0.72) !important;
+            border-color: rgba(212, 175, 99, 0.22) !important;
+            color: #fef3c7 !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .blink-xzeyy {
+            color: #d4af63 !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] main > div:last-child,
+        html.theme-aero[data-aero-mood="sovereign"] footer .text-\[\#22d3ee\]\/85 {
+            color: rgba(226, 190, 112, 0.82) !important;
         }
         html.theme-aero[data-aero-mood="daylight"] .toc-card {
             background: rgba(255, 255, 255, 0.90) !important;
@@ -373,6 +402,260 @@
         @media (prefers-reduced-motion: reduce) {
             .spring-card-enter { animation: none !important; }
         }
+
+        /* ═══ LAMP LOGIN ANIMATION (KHUSUS TEMA GOLD / SOVEREIGN) ═══ */
+        .gold-lamp-stage,
+        .gold-lamp-room-glow { display: none; }
+
+        html.theme-aero[data-aero-mood="sovereign"] body {
+            background: #100c08 !important;
+            transition: background-color 0.55s ease;
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off body {
+            background: #080605 !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .aero-aurora-bg {
+            display: none !important;
+        }
+
+        html.theme-aero[data-aero-mood="sovereign"] .gold-lamp-room-glow {
+            display: block;
+            opacity: 1;
+            transition: opacity 0.6s ease;
+            background:
+                radial-gradient(ellipse 68% 78% at 28% 42%, rgba(245, 166, 66, 0.24) 0%, rgba(180, 105, 30, 0.09) 46%, transparent 74%),
+                radial-gradient(ellipse 50% 55% at 72% 52%, rgba(212, 175, 99, 0.08) 0%, transparent 70%);
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off .gold-lamp-room-glow {
+            opacity: 0;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .gold-lamp-stage {
+            display: none;
+        }
+        @media (min-width: 768px) {
+            html.theme-aero[data-aero-mood="sovereign"] .gold-lamp-stage {
+                display: flex;
+            }
+            html.theme-aero[data-aero-mood="sovereign"] .gold-split-wrap {
+                justify-content: space-between;
+                gap: 5rem;
+                padding-inline: 1.5rem;
+            }
+        }
+        .gold-lamp-cone {
+            position: absolute;
+            top: 122px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 540px;
+            height: 440px;
+            clip-path: polygon(36% 0%, 64% 0%, 100% 100%, 0% 100%);
+            background: linear-gradient(180deg, rgba(255, 214, 145, 0.34) 0%, rgba(244, 168, 72, 0.14) 45%, rgba(244, 168, 72, 0.02) 85%, transparent 100%);
+            pointer-events: none;
+            opacity: 1;
+            transition: opacity 0.45s ease;
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off .gold-lamp-cone {
+            opacity: 0;
+        }
+        .gold-lamp-shade {
+            fill: url(#goldLampLit);
+            filter: drop-shadow(0 0 28px rgba(251, 189, 98, 0.55));
+            transition: fill 0.4s ease, filter 0.4s ease;
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off .gold-lamp-shade {
+            fill: #2c241d;
+            filter: none;
+        }
+        .gold-lamp-bulb {
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off .gold-lamp-bulb {
+            opacity: 0.15;
+        }
+        .gold-pull-cord {
+            cursor: grab;
+            touch-action: none;
+            transform-origin: 146px 138px;
+            transition: transform 0.42s cubic-bezier(0.34, 1.85, 0.64, 1);
+        }
+        .gold-pull-cord.is-dragging {
+            cursor: grabbing;
+            transition: none !important;
+        }
+        .gold-pull-cord.is-pulled {
+            transform: translateY(18px) scaleY(1.10);
+        }
+        .gold-mobile-lamp-btn { display: none; }
+        @media (max-width: 767px) {
+            html.theme-aero[data-aero-mood="sovereign"] .gold-mobile-lamp-btn {
+                display: inline-flex;
+            }
+        }
+        html.theme-aero[data-aero-mood="sovereign"] #toc-login-card {
+            transition: opacity 0.5s ease, filter 0.5s ease, transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+        html.theme-aero[data-aero-mood="sovereign"].gold-lamp-off #toc-login-card {
+            opacity: 0.22 !important;
+            filter: brightness(0.42) !important;
+            transform: translateY(14px) scale(0.97) !important;
+            pointer-events: none !important;
+            user-select: none !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .corner-door.tl { border-bottom-color: #e2be70; box-shadow: 0 0 24px rgba(212, 175, 99, 0.55); }
+        html.theme-aero[data-aero-mood="sovereign"] .corner-door.br { border-top-color: #e2be70; box-shadow: 0 0 24px rgba(212, 175, 99, 0.55); }
+
+        /* ═══ POWER-PLUG GLASS LOGIN ANIMATION (KHUSUS TEMA GLASS / SPATIAL) ═══ */
+        .glass-plug-stage,
+        .glass-mobile-plug-btn { display: none; }
+
+        @media (min-width: 768px) {
+            html.theme-aero[data-aero-mood="spatial"] .glass-plug-stage {
+                display: flex;
+                flex: 1;
+                max-width: 440px;
+                margin-right: -2px;
+            }
+            html.theme-aero[data-aero-mood="spatial"] .gold-split-wrap {
+                justify-content: center;
+                gap: 0;
+                padding-inline: 1rem;
+            }
+        }
+        /* Efek Shockwave & Percikan Listrik saat Steker Tercolok */
+        .glass-shockwave {
+            transform-origin: 58px 110px;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .glass-plug-stage.is-sparking .glass-shockwave {
+            animation: powerShockwave 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes powerShockwave {
+            0%   { opacity: 0.95; transform: scale(0.35); stroke-width: 4; }
+            100% { opacity: 0; transform: scale(2.1); stroke-width: 0.5; }
+        }
+        .glass-spark-dot {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .glass-plug-stage.is-sparking .glass-spark-dot {
+            animation: sparkBurst 0.55s ease-out forwards;
+        }
+        @keyframes sparkBurst {
+            0%   { opacity: 1; transform: translate(0, 0) scale(1.2); }
+            100% { opacity: 0; transform: translate(var(--sx, 18px), var(--sy, -18px)) scale(0.2); }
+        }
+        @keyframes cardPowerSurge {
+            0%   { box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 28px 64px -20px rgba(2, 6, 23, 0.82); }
+            45%  { box-shadow: 0 0 0 2px rgba(125, 211, 252, 0.85), 0 0 55px rgba(56, 189, 248, 0.55), 0 28px 64px -20px rgba(2, 6, 23, 0.85); }
+            100% { box-shadow: 0 1px 0 rgba(255,255,255,0.26) inset, 0 28px 64px -20px rgba(2, 6, 23, 0.82); }
+        }
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card.is-power-surge {
+            animation: cardPowerSurge 0.75s ease-out;
+        }
+        @media (max-width: 767px) {
+            html.theme-aero[data-aero-mood="spatial"] .glass-mobile-plug-btn {
+                display: inline-flex;
+            }
+        }
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card {
+            transition: opacity 0.5s ease, filter 0.5s ease, transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1);
+        }
+        html.theme-aero[data-aero-mood="spatial"].glass-unplugged #toc-login-card {
+            opacity: 0.24 !important;
+            filter: brightness(0.48) saturate(0.5) !important;
+            transform: translateY(12px) scale(0.97) !important;
+            pointer-events: none !important;
+            user-select: none !important;
+        }
+        .glass-socket-glow {
+            opacity: 0.95;
+            transition: opacity 0.4s ease, filter 0.4s ease;
+        }
+        html.theme-aero[data-aero-mood="spatial"].glass-unplugged .glass-socket-glow {
+            opacity: 0.28;
+        }
+        .glass-plug-group {
+            cursor: grab;
+            touch-action: none;
+            transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .glass-plug-group.is-dragging {
+            cursor: grabbing;
+            transition: none !important;
+        }
+        .glass-cable-energy {
+            stroke-dasharray: 22 68;
+            animation: cableFlow 1.05s linear infinite;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+        .glass-cable-photon {
+            stroke-dasharray: 8 82;
+            animation: cableFlow 0.72s linear infinite;
+            opacity: 1;
+            transition: opacity 0.35s ease;
+        }
+        html.theme-aero[data-aero-mood="spatial"].glass-unplugged .glass-cable-energy,
+        html.theme-aero[data-aero-mood="spatial"].glass-unplugged .glass-cable-photon {
+            opacity: 0;
+            animation: none;
+        }
+        @keyframes cableFlow {
+            from { stroke-dashoffset: 90; }
+            to   { stroke-dashoffset: 0; }
+        }
+
+        /* Prism Bloom & Glass Dissolve (Khusus Tema Glass) */
+        .glass-prism-bloom {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 1;
+            background: conic-gradient(
+                from 140deg at 50% 50%,
+                rgba(56, 189, 248, 0.34),
+                rgba(129, 140, 248, 0.28),
+                rgba(192, 132, 252, 0.26),
+                rgba(45, 212, 191, 0.28),
+                rgba(56, 189, 248, 0.34)
+            );
+            filter: blur(22px);
+            transform: scale(0.92);
+            transition: opacity 0.55s ease, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card.is-power-surge .glass-prism-bloom,
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card.is-glass-dissolve .glass-prism-bloom {
+            opacity: 1;
+            transform: scale(1.12);
+        }
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card.is-glass-dissolve > *:not(.glass-prism-bloom):not(.glass-dissolve-badge) {
+            opacity: 0 !important;
+            filter: blur(12px) !important;
+            transform: scale(1.04) translateY(-8px) !important;
+            transition: opacity 0.55s ease, filter 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+        .glass-dissolve-badge {
+            position: absolute;
+            inset: 0;
+            z-index: 40;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.85);
+            transition: opacity 0.35s 0.2s ease, transform 0.45s 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        html.theme-aero[data-aero-mood="spatial"] #toc-login-card.is-glass-dissolve .glass-dissolve-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 relative overflow-x-hidden select-none bg-[#03080e]">
@@ -404,6 +687,9 @@
             <div class="aero-orb-2 absolute -bottom-32 -right-24 w-[520px] h-[520px] rounded-full bg-indigo-500/20 blur-[130px]"></div>
             <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[380px] h-[380px] rounded-full bg-emerald-400/10 blur-[120px]"></div>
         </div>
+
+        <!-- 7. Warm Room Glow (Khusus Tema Gold) -->
+        <div class="gold-lamp-room-glow absolute inset-0"></div>
     </div>
 
     <!-- Top Quick Theme Switcher -->
@@ -418,19 +704,141 @@
     <script>
         function setLoginTheme(t, m) {
             try { localStorage.setItem('logiscan-theme', t); localStorage.setItem('logiscan-aero-mood', m); } catch(e) {}
-            document.documentElement.classList.remove('theme-aero', 'theme-cyber');
+            document.documentElement.classList.remove('theme-aero', 'theme-cyber', 'gold-lamp-off', 'glass-unplugged');
             if (t === 'aero') {
                 document.documentElement.classList.add('theme-aero');
                 document.documentElement.setAttribute('data-aero-mood', m);
+                if (m === 'sovereign') {
+                    document.documentElement.classList.add('gold-lamp-off');
+                } else if (m === 'spatial') {
+                    document.documentElement.classList.add('glass-unplugged');
+                }
             } else {
                 document.documentElement.classList.add('theme-cyber');
+            }
+            if (typeof syncGoldLampHint === 'function') syncGoldLampHint();
+            if (typeof syncGlassPlugUI === 'function') syncGlassPlugUI();
+            var card = document.getElementById('toc-login-card');
+            if (card) {
+                card.style.transform = '';
+                card.classList.remove('spring-card-enter');
+                void card.offsetWidth;
+                card.classList.add('spring-card-enter');
             }
         }
     </script>
 
     <!-- Main Centered Login Container -->
     <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 tilt-stage">
+        <div class="gold-split-wrap w-full max-w-5xl flex items-center justify-center gap-10 lg:gap-16">
+            <!-- Interactive Floor Lamp (KHUSUS TEMA GOLD — sesuai analisa pertama) -->
+            <div class="gold-lamp-stage relative flex-col items-center justify-center w-[280px] min-h-[400px]">
+                <div class="gold-lamp-cone"></div>
+                <svg viewBox="0 0 220 390" class="w-[220px] h-auto relative z-10 overflow-visible">
+                    <defs>
+                        <linearGradient id="goldLampLit" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#fff4d6"/>
+                            <stop offset="55%" stop-color="#f7c878"/>
+                            <stop offset="100%" stop-color="#d98932"/>
+                        </linearGradient>
+                        <linearGradient id="goldPoleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#3a3026"/>
+                            <stop offset="45%" stop-color="#8b7355"/>
+                            <stop offset="100%" stop-color="#2a221b"/>
+                        </linearGradient>
+                    </defs>
+                    <ellipse cx="110" cy="372" rx="68" ry="10" fill="rgba(0,0,0,0.65)"/>
+                    <ellipse cx="110" cy="368" rx="46" ry="7" fill="#4b3d30" stroke="#7c6650" stroke-width="1"/>
+                    <rect x="104" y="138" width="12" height="230" rx="3" fill="url(#goldPoleGrad)"/>
+                    <rect x="101" y="235" width="18" height="8" rx="2" fill="#c8a064"/>
+                    <ellipse cx="110" cy="142" rx="16" ry="9" fill="#f7cf86" class="gold-lamp-bulb"/>
+                    <g id="gold-pull-cord" class="gold-pull-cord" title="Tarik ke bawah atau klik untuk menyalakan/mematikan">
+                        <rect x="130" y="132" width="32" height="96" fill="transparent"/>
+                        <line x1="146" y1="136" x2="146" y2="206" stroke="#d4b895" stroke-width="2" stroke-dasharray="2 2"/>
+                        <circle cx="146" cy="210" r="5.5" fill="#f3a642"/>
+                    </g>
+                    <path d="M 62 42 Q 110 34 158 42 L 182 132 Q 110 144 38 132 Z" class="gold-lamp-shade" stroke="rgba(255, 224, 178, 0.28)" stroke-width="1.2"/>
+                    <ellipse cx="110" cy="41" rx="48" ry="5" fill="rgba(255, 240, 210, 0.25)"/>
+                </svg>
+                <span id="gold-lamp-hint" class="mt-2 text-[10px] tracking-widest uppercase text-amber-300/80 text-center">Tarik tali lampu untuk menyalakan</span>
+            </div>
+
+            <!-- Interactive Power-Plug Glass Stage (KHUSUS TEMA GLASS) -->
+            <div id="glass-plug-stage" class="glass-plug-stage relative flex-col items-center justify-center min-h-[340px]">
+                <svg viewBox="0 0 420 220" class="w-full h-auto overflow-visible">
+                    <defs>
+                        <radialGradient id="powerGlowGrad" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="rgba(125, 211, 252, 0.90)"/>
+                            <stop offset="50%" stop-color="rgba(56, 189, 248, 0.30)"/>
+                            <stop offset="100%" stop-color="rgba(56, 189, 248, 0)"/>
+                        </radialGradient>
+                        <linearGradient id="glassPlateGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="rgba(255,255,255,0.22)"/>
+                            <stop offset="100%" stop-color="rgba(255,255,255,0.05)"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Socket Aura Burst + Shockwave + Sparks -->
+                    <circle cx="58" cy="110" r="68" fill="url(#powerGlowGrad)" class="glass-socket-glow"/>
+                    <circle cx="58" cy="110" r="34" fill="none" stroke="#7dd3fc" class="glass-shockwave"/>
+                    <circle cx="58" cy="110" r="2.5" fill="#e0f2fe" class="glass-spark-dot" style="--sx:24px;--sy:-26px;"/>
+                    <circle cx="58" cy="110" r="2" fill="#38bdf8" class="glass-spark-dot" style="--sx:32px;--sy:18px;"/>
+                    <circle cx="58" cy="110" r="2.5" fill="#7dd3fc" class="glass-spark-dot" style="--sx:-22px;--sy:-22px;"/>
+                    <circle cx="58" cy="110" r="2" fill="#bae6fd" class="glass-spark-dot" style="--sx:-26px;--sy:20px;"/>
+                    <circle cx="58" cy="110" r="2" fill="#38bdf8" class="glass-spark-dot" style="--sx:14px;--sy:32px;"/>
+                    <circle cx="58" cy="110" r="2.5" fill="#e0f2fe" class="glass-spark-dot" style="--sx:16px;--sy:-34px;"/>
+
+                    <!-- Glass POWER Wall Socket -->
+                    <rect x="18" y="64" width="76" height="92" rx="14" fill="url(#glassPlateGrad)" stroke="rgba(186, 230, 253, 0.45)" stroke-width="1.5"/>
+                    <text x="56" y="84" text-anchor="middle" fill="#bae6fd" font-size="9.5" font-weight="700" letter-spacing="1.6">POWER</text>
+                    <!-- Socket Holes -->
+                    <rect x="44" y="102" width="10" height="5" rx="2" fill="#0c192c" stroke="rgba(125,211,252,0.55)" stroke-width="1"/>
+                    <rect x="44" y="117" width="10" height="5" rx="2" fill="#0c192c" stroke="rgba(125,211,252,0.55)" stroke-width="1"/>
+
+                    <!-- Flexible Cable with Fiber-Optic Light Pulses Connected to Login Card Port (x=420) -->
+                    <path id="glass-cable-base" d="M 420 124 C 325 124, 255 152, 174 112" fill="none" stroke="rgba(186, 230, 253, 0.34)" stroke-width="6" stroke-linecap="round"/>
+                    <path id="glass-cable-energy" d="M 420 124 C 325 124, 255 152, 174 112" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round" class="glass-cable-energy"/>
+                    <path id="glass-cable-photon" d="M 420 124 C 325 124, 255 152, 174 112" fill="none" stroke="#f0f9ff" stroke-width="2.2" stroke-linecap="round" class="glass-cable-photon"/>
+                    <!-- Card Entry Port -->
+                    <rect x="412" y="114" width="10" height="20" rx="3" fill="rgba(125, 211, 252, 0.45)" stroke="rgba(186, 230, 253, 0.75)" stroke-width="1.2"/>
+
+                    <!-- Interactive Glass Plug -->
+                    <g id="glass-plug-handle" class="glass-plug-group" title="Geser ke kiri atau klik untuk mencolok ke POWER">
+                        <rect x="75" y="76" width="115" height="72" fill="transparent"/>
+                        <!-- Prongs -->
+                        <rect x="108" y="102" width="18" height="5" rx="1.5" fill="#bae6fd"/>
+                        <rect x="108" y="117" width="18" height="5" rx="1.5" fill="#bae6fd"/>
+                        <!-- Plug Body -->
+                        <rect x="126" y="92" width="38" height="40" rx="9" fill="url(#glassPlateGrad)" stroke="rgba(186, 230, 253, 0.65)" stroke-width="1.4"/>
+                        <rect x="164" y="104" width="14" height="16" rx="4" fill="rgba(125, 211, 252, 0.45)"/>
+                        <circle cx="145" cy="112" r="4" fill="#7dd3fc" class="glass-socket-glow"/>
+                    </g>
+                </svg>
+                <span id="glass-plug-hint" class="mt-1 text-[10px] tracking-widest uppercase text-sky-300/85 text-center">Geser atau klik colokan ke soket POWER</span>
+            </div>
+
+        <div class="w-full max-w-[400px] flex flex-col items-center">
+            <button type="button" onclick="pullGoldLamp()" id="gold-mobile-lamp-btn"
+                    class="gold-mobile-lamp-btn mb-4 items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/20 border border-amber-400/45 text-xs font-bold text-amber-200 cursor-pointer">
+                <span>💡</span>
+                <span id="gold-mobile-lamp-label">Tarik Tali Lampu (Nyalakan)</span>
+            </button>
+            <button type="button" onclick="toggleGlassPlug()" id="glass-mobile-plug-btn"
+                    class="glass-mobile-plug-btn mb-4 items-center gap-2 px-4 py-2 rounded-xl bg-sky-500/20 border border-sky-400/45 text-xs font-bold text-sky-200 cursor-pointer">
+                <span>🔌</span>
+                <span id="glass-mobile-plug-label">Colokkan Daya POWER</span>
+            </button>
+
         <div id="toc-login-card" class="w-full max-w-[400px] toc-card rounded-[26px] px-8 pt-8 pb-8 spring-card-enter">
+            <div class="glass-prism-bloom"></div>
+            <div class="glass-dissolve-badge">
+                <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr from-sky-300 via-indigo-400 to-teal-300 shadow-[0_0_32px_rgba(125,211,252,0.7)] mb-3 animate-pulse">
+                    <div class="w-full h-full rounded-full bg-[#071324] p-[3px] overflow-hidden">
+                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="TOC" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+                <span class="text-[11px] font-extrabold tracking-[0.24em] text-sky-200 uppercase">PRISM AUTH • MEMBUKA...</span>
+            </div>
             <div class="card-glare"></div>
             <!-- Diagonal Corner Doors (menutup saat submit login) -->
             <div class="corner-door tl"></div>
@@ -567,6 +975,8 @@
                 </div>
             </form>
         </div>
+        </div>
+        </div>
 
         <!-- Caption Below Card -->
         <div class="mt-5 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22d3ee]/75">
@@ -603,6 +1013,169 @@
                 });
             }
         });
+
+        function syncGlassPlugUI(customOffset) {
+            var isUnplugged = document.documentElement.classList.contains('glass-unplugged');
+            var plug = document.getElementById('glass-plug-handle');
+            var cBase = document.getElementById('glass-cable-base');
+            var cEnergy = document.getElementById('glass-cable-energy');
+            var cPhoton = document.getElementById('glass-cable-photon');
+            var hint = document.getElementById('glass-plug-hint');
+            var mobLabel = document.getElementById('glass-mobile-plug-label');
+
+            var tx = (typeof customOffset === 'number') ? customOffset : (isUnplugged ? 0 : -56);
+            if (plug && typeof customOffset !== 'number') {
+                plug.style.transform = 'translateX(' + tx + 'px)';
+            }
+            var endX = 174 + tx;
+            var d = 'M 420 124 C 325 124, ' + (endX + 78) + ' 152, ' + endX + ' 112';
+            if (cBase) cBase.setAttribute('d', d);
+            if (cEnergy) cEnergy.setAttribute('d', d);
+            if (cPhoton) cPhoton.setAttribute('d', d);
+
+            if (hint) {
+                hint.textContent = isUnplugged ? 'Geser atau klik colokan ke soket POWER' : 'Daya tersambung — klik untuk mencabut';
+            }
+            if (mobLabel) {
+                mobLabel.textContent = isUnplugged ? 'Colokkan Daya POWER' : 'Cabut Daya POWER';
+            }
+        }
+
+        function triggerGlassPlugEffects() {
+            var stage = document.getElementById('glass-plug-stage');
+            var card = document.getElementById('toc-login-card');
+            if (stage) {
+                stage.classList.remove('is-sparking');
+                void stage.offsetWidth;
+                stage.classList.add('is-sparking');
+            }
+            if (card) {
+                card.classList.remove('is-power-surge');
+                void card.offsetWidth;
+                card.classList.add('is-power-surge');
+            }
+        }
+
+        function toggleGlassPlug() {
+            var wasUnplugged = document.documentElement.classList.contains('glass-unplugged');
+            document.documentElement.classList.toggle('glass-unplugged');
+            syncGlassPlugUI();
+            if (wasUnplugged) triggerGlassPlugEffects();
+        }
+
+        (function initGlassPlugDrag() {
+            var plug = document.getElementById('glass-plug-handle');
+            if (!plug) return;
+            var dragging = false, startX = 0, baseOffset = 0, curOffset = 0, moved = false;
+
+            plug.addEventListener('pointerdown', function (e) {
+                dragging = true;
+                moved = false;
+                startX = e.clientX;
+                baseOffset = document.documentElement.classList.contains('glass-unplugged') ? 0 : -56;
+                curOffset = baseOffset;
+                plug.classList.add('is-dragging');
+                if (plug.setPointerCapture) {
+                    try { plug.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+            });
+
+            window.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                var dx = e.clientX - startX;
+                if (Math.abs(dx) > 4) moved = true;
+                curOffset = Math.max(-62, Math.min(10, baseOffset + dx));
+                plug.style.transform = 'translateX(' + curOffset.toFixed(1) + 'px)';
+                syncGlassPlugUI(curOffset);
+            }, { passive: true });
+
+            function finishPlug() {
+                if (!dragging) return;
+                dragging = false;
+                plug.classList.remove('is-dragging');
+                var wasUnplugged = document.documentElement.classList.contains('glass-unplugged');
+                if (!moved) {
+                    document.documentElement.classList.toggle('glass-unplugged');
+                } else if (curOffset <= -28) {
+                    document.documentElement.classList.remove('glass-unplugged');
+                } else {
+                    document.documentElement.classList.add('glass-unplugged');
+                }
+                syncGlassPlugUI();
+                if (wasUnplugged && !document.documentElement.classList.contains('glass-unplugged')) {
+                    triggerGlassPlugEffects();
+                }
+            }
+            window.addEventListener('pointerup', finishPlug);
+            window.addEventListener('pointercancel', finishPlug);
+            syncGlassPlugUI();
+        })();
+
+        function syncGoldLampHint() {
+            var isOff = document.documentElement.classList.contains('gold-lamp-off');
+            var hint = document.getElementById('gold-lamp-hint');
+            var mob = document.getElementById('gold-mobile-lamp-label');
+            if (hint) {
+                hint.textContent = isOff ? 'Tarik tali lampu untuk menyalakan' : 'Lampu menyala — tarik lagi untuk mematikan';
+            }
+            if (mob) {
+                mob.textContent = isOff ? 'Tarik Tali Lampu (Nyalakan)' : 'Matikan Lampu';
+            }
+        }
+
+        function pullGoldLamp() {
+            var cord = document.getElementById('gold-pull-cord');
+            if (cord) {
+                cord.classList.add('is-pulled');
+                setTimeout(function () { cord.classList.remove('is-pulled'); }, 220);
+            }
+            document.documentElement.classList.toggle('gold-lamp-off');
+            syncGoldLampHint();
+        }
+
+        // Drag-to-pull cord physics (bisa ditarik ke bawah dengan mouse / sentuhan!)
+        (function initGoldCordDrag() {
+            var cord = document.getElementById('gold-pull-cord');
+            if (!cord) return;
+            var dragging = false, startY = 0, pullDist = 0;
+
+            cord.addEventListener('pointerdown', function (e) {
+                dragging = true;
+                startY = e.clientY;
+                pullDist = 0;
+                cord.classList.add('is-dragging');
+                if (cord.setPointerCapture) {
+                    try { cord.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+            });
+
+            window.addEventListener('pointermove', function (e) {
+                if (!dragging) return;
+                pullDist = Math.max(0, Math.min(34, e.clientY - startY));
+                var scaleY = 1 + (pullDist / 90);
+                cord.style.transform = 'translateY(' + pullDist.toFixed(1) + 'px) scaleY(' + scaleY.toFixed(3) + ')';
+            }, { passive: true });
+
+            function finishPull() {
+                if (!dragging) return;
+                dragging = false;
+                cord.classList.remove('is-dragging');
+                cord.style.transform = '';
+                // Trigger toggle baik saat ditarik ke bawah (>= 10px) maupun klik cepat (< 5px)
+                if (pullDist >= 10 || pullDist < 5) {
+                    document.documentElement.classList.toggle('gold-lamp-off');
+                    syncGoldLampHint();
+                    if (pullDist < 5) {
+                        cord.classList.add('is-pulled');
+                        setTimeout(function () { cord.classList.remove('is-pulled'); }, 220);
+                    }
+                }
+                pullDist = 0;
+            }
+            window.addEventListener('pointerup', finishPull);
+            window.addEventListener('pointercancel', finishPull);
+            syncGoldLampHint();
+        })();
 
         function togglePassVisibility() {
             var passInput = document.getElementById('password');
@@ -758,6 +1331,16 @@
             if (form && card) {
                 var submitted = false;
                 form.addEventListener('submit', function (e) {
+                    var htmlEl = document.documentElement;
+                    var mood = htmlEl.getAttribute('data-aero-mood');
+                    if (htmlEl.classList.contains('theme-aero') && mood === 'sovereign' && htmlEl.classList.contains('gold-lamp-off')) {
+                        e.preventDefault();
+                        return;
+                    }
+                    if (htmlEl.classList.contains('theme-aero') && mood === 'spatial' && htmlEl.classList.contains('glass-unplugged')) {
+                        e.preventDefault();
+                        return;
+                    }
                     if (submitted || reduced) return;
                     if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
                     e.preventDefault();
@@ -765,10 +1348,17 @@
                     try { sessionStorage.setItem('logiscan-just-logged-in', '1'); } catch (err) {}
                     card.classList.remove('is-tilting');
                     card.style.transform = '';
-                    card.classList.add('is-vault-closing');
-                    setTimeout(function () {
-                        form.submit();
-                    }, 1050);
+                    if (htmlEl.classList.contains('theme-aero') && mood === 'spatial') {
+                        card.classList.add('is-glass-dissolve');
+                        setTimeout(function () {
+                            form.submit();
+                        }, 780);
+                    } else {
+                        card.classList.add('is-vault-closing');
+                        setTimeout(function () {
+                            form.submit();
+                        }, 1050);
+                    }
                 });
             }
         })();
