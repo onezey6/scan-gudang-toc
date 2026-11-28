@@ -409,34 +409,34 @@
         }
         html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) {
             color-scheme: dark;
-            --ae-canvas: #0B1220;
+            --ae-canvas: #09101D;
             --ae-canvas-glow:
-                radial-gradient(ellipse 65% 55% at 15% 10%, rgba(96, 165, 250, 0.22), transparent 60%),
-                radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.16), transparent 58%),
-                radial-gradient(ellipse 60% 50% at 50% 95%, rgba(129, 140, 248, 0.15), transparent 60%);
-            --ae-surface: rgba(255, 255, 255, 0.068);
-            --ae-surface-2: rgba(255, 255, 255, 0.10);
-            --ae-surface-hover: rgba(255, 255, 255, 0.14);
-            --ae-topbar: rgba(11, 18, 32, 0.72);
-            --ae-border: rgba(255, 255, 255, 0.13);
-            --ae-border-strong: rgba(255, 255, 255, 0.24);
+                radial-gradient(ellipse 65% 55% at 12% 8%, rgba(56, 189, 248, 0.28), transparent 58%),
+                radial-gradient(ellipse 55% 48% at 88% 14%, rgba(16, 185, 129, 0.20), transparent 55%),
+                radial-gradient(ellipse 65% 55% at 50% 96%, rgba(129, 140, 248, 0.22), transparent 60%);
+            --ae-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.115) 0%, rgba(255, 255, 255, 0.045) 100%);
+            --ae-surface-2: rgba(255, 255, 255, 0.095);
+            --ae-surface-hover: rgba(255, 255, 255, 0.15);
+            --ae-topbar: rgba(10, 17, 32, 0.72);
+            --ae-border: rgba(255, 255, 255, 0.16);
+            --ae-border-strong: rgba(255, 255, 255, 0.28);
             --ae-text: #F8FAFC;
-            --ae-text-2: #C5D0E0;
-            --ae-muted: #8B9BB2;
+            --ae-text-2: #CBD5E1;
+            --ae-muted: #94A3B8;
             --ae-accent: #7DD3FC;
-            --ae-accent-soft: rgba(125, 211, 252, 0.16);
-            --ae-accent-border: rgba(125, 211, 252, 0.42);
+            --ae-accent-soft: rgba(125, 211, 252, 0.18);
+            --ae-accent-border: rgba(125, 211, 252, 0.45);
             --ae-accent-text: #061426;
             --ae-ok: #34D399;
-            --ae-ok-soft: rgba(52, 211, 153, 0.16);
+            --ae-ok-soft: rgba(52, 211, 153, 0.18);
             --ae-warn: #FBBF24;
-            --ae-warn-soft: rgba(251, 191, 36, 0.16);
+            --ae-warn-soft: rgba(251, 191, 36, 0.18);
             --ae-danger: #FB7185;
-            --ae-danger-soft: rgba(251, 113, 133, 0.16);
+            --ae-danger-soft: rgba(251, 113, 133, 0.18);
             --ae-info: #93C5FD;
-            --ae-info-soft: rgba(147, 197, 253, 0.16);
-            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.18) inset, 0 24px 54px -26px rgba(2, 6, 23, 0.74);
-            --ae-blur: blur(22px) saturate(145%);
+            --ae-info-soft: rgba(147, 197, 253, 0.18);
+            --ae-shadow: 0 1px 0 rgba(255, 255, 255, 0.24) inset, 0 20px 50px -22px rgba(2, 6, 23, 0.78);
+            --ae-blur: blur(24px) saturate(160%);
             background-color: var(--ae-canvas) !important;
         }
 
@@ -507,6 +507,7 @@
             box-shadow: var(--ae-shadow);
             backdrop-filter: var(--ae-blur);
             -webkit-backdrop-filter: var(--ae-blur);
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
         }
         .ae-btn-primary {
             background: var(--ae-accent) !important;

@@ -55,49 +55,60 @@
     @endphp
     <div class="aero-only mb-6 ae-panel overflow-hidden">
         <div class="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5" style="border-bottom:1px solid var(--ae-border);">
-            <div>
-                <div class="flex items-center gap-2">
-                    <span class="text-sm sm:text-base font-bold" style="color:var(--ae-text);">Sinkronisasi Status Ketersediaan Barang &amp; Pinjam Pakai</span>
-                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background:var(--ae-ok-soft);color:var(--ae-ok);">Live</span>
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0" style="background:var(--ae-accent-soft);color:var(--ae-accent);border:1px solid var(--ae-accent-border);">
+                    <svg class="w-4.5 h-4.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
                 </div>
-                <p class="text-xs mt-0.5" style="color:var(--ae-text-2);">Pemantauan unit operasional yang terhubung langsung dengan BAST &amp; BAP</p>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm sm:text-base font-bold" style="color:var(--ae-text);">Sinkronisasi Status Ketersediaan Barang &amp; Pinjam Pakai</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider" style="background:var(--ae-ok-soft);color:var(--ae-ok);">
+                            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background:var(--ae-ok);"></span>
+                            Live
+                        </span>
+                    </div>
+                    <p class="text-xs mt-0.5" style="color:var(--ae-text-2);">Pemantauan unit operasional yang terhubung langsung dengan BAST &amp; BAP</p>
+                </div>
             </div>
-            <a href="{{ route('items.index') }}" class="text-xs font-semibold flex items-center gap-1 self-start sm:self-auto" style="color:var(--ae-accent);">
+            <a href="{{ route('items.index') }}" class="text-xs font-semibold flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all self-start sm:self-auto" style="background:var(--ae-accent-soft);color:var(--ae-accent);border:1px solid var(--ae-accent-border);">
                 <span>Lihat Master Inventory</span>
                 <span>&rarr;</span>
             </a>
         </div>
 
-        <div class="grid grid-cols-2 lg:grid-cols-4">
+        <div class="p-4 grid grid-cols-2 lg:grid-cols-4 gap-3.5">
             @php
                 $aeroStatusCards = [
-                    ['status' => 'sedia', 'label' => 'Sedia', 'sub' => 'Siap di Gudang', 'val' => $summary['status_sedia'] ?? 0, 'pct' => $pctHSedia, 'color' => 'var(--ae-ok)', 'soft' => 'var(--ae-ok-soft)'],
-                    ['status' => 'sedang_keluar', 'label' => 'Sedang Keluar', 'sub' => 'Mutasi Keluar', 'val' => $summary['status_sedang_keluar'] ?? 0, 'pct' => $pctHKeluar, 'color' => 'var(--ae-warn)', 'soft' => 'var(--ae-warn-soft)'],
-                    ['status' => 'sedang_dipakai', 'label' => 'Sedang Dipakai', 'sub' => 'Giat Operasional', 'val' => $summary['status_sedang_dipakai'] ?? 0, 'pct' => $pctHDipakai, 'color' => 'var(--ae-info)', 'soft' => 'var(--ae-info-soft)'],
-                    ['status' => 'sedang_dipinjam', 'label' => 'Sedang Dipinjam', 'sub' => 'Pinjam Pakai BAST', 'val' => $summary['status_sedang_dipinjam'] ?? 0, 'pct' => $pctHDipinjam, 'color' => 'var(--ae-accent)', 'soft' => 'var(--ae-accent-soft)'],
+                    ['status' => 'sedia', 'label' => 'Sedia', 'sub' => 'Siap di Gudang', 'val' => $summary['status_sedia'] ?? 0, 'pct' => $pctHSedia, 'color' => 'var(--ae-ok)', 'soft' => 'var(--ae-ok-soft)', 'icon' => 'M5 13l4 4L19 7'],
+                    ['status' => 'sedang_keluar', 'label' => 'Sedang Keluar', 'sub' => 'Mutasi Keluar', 'val' => $summary['status_sedang_keluar'] ?? 0, 'pct' => $pctHKeluar, 'color' => 'var(--ae-warn)', 'soft' => 'var(--ae-warn-soft)', 'icon' => 'M17 8l4 4m0 0l-4 4m4-4H3'],
+                    ['status' => 'sedang_dipakai', 'label' => 'Sedang Dipakai', 'sub' => 'Giat Operasional', 'val' => $summary['status_sedang_dipakai'] ?? 0, 'pct' => $pctHDipakai, 'color' => 'var(--ae-info)', 'soft' => 'var(--ae-info-soft)', 'icon' => 'M13 10V3L4 14h7v7l9-11h-7z'],
+                    ['status' => 'sedang_dipinjam', 'label' => 'Sedang Dipinjam', 'sub' => 'Pinjam Pakai BAST', 'val' => $summary['status_sedang_dipinjam'] ?? 0, 'pct' => $pctHDipinjam, 'color' => 'var(--ae-accent)', 'soft' => 'var(--ae-accent-soft)', 'icon' => 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'],
                 ];
             @endphp
-            @foreach ($aeroStatusCards as $idx => $ac)
+            @foreach ($aeroStatusCards as $ac)
                 <a href="{{ route('items.index', ['availability_status' => $ac['status']]) }}"
-                   class="p-4 sm:p-5 flex flex-col justify-between gap-2.5 transition-colors"
-                   style="{{ $idx < 3 ? 'border-right:1px solid var(--ae-border);' : '' }}border-bottom:1px solid var(--ae-border);"
-                   onmouseover="this.style.background='var(--ae-surface-hover)'" onmouseout="this.style.background='transparent'">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold" style="background:{{ $ac['soft'] }};color:{{ $ac['color'] }};">
+                   class="group relative overflow-hidden p-4 rounded-2xl flex flex-col justify-between gap-2.5 transition-all duration-200 hover:-translate-y-1"
+                   style="background:var(--ae-surface-2);border:1px solid var(--ae-border-strong);box-shadow:0 1px 0 rgba(255,255,255,0.14) inset, 0 12px 24px -16px rgba(0,0,0,0.5);">
+                    <div class="pointer-events-none absolute -right-6 -top-6 w-20 h-20 rounded-full opacity-35 blur-xl transition-opacity group-hover:opacity-70" style="background:{{ $ac['color'] }};"></div>
+                    <div class="flex items-center justify-between gap-2 relative">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:{{ $ac['soft'] }};color:{{ $ac['color'] }};">
+                            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="{{ $ac['icon'] }}"/></svg>
                             {{ $ac['label'] }}
                         </span>
-                        <span class="text-[11px] font-mono-code font-semibold" style="color:var(--ae-muted);">{{ $ac['pct'] }}%</span>
+                        <span class="text-[11px] font-mono-code font-bold" style="color:var(--ae-muted);">{{ $ac['pct'] }}%</span>
                     </div>
-                    <div class="flex items-baseline gap-1.5">
+                    <div class="flex items-baseline gap-1.5 relative">
                         <span class="ae-num text-3xl font-bold" style="color:{{ $ac['color'] }};">{{ $ac['val'] }}</span>
                         <span class="text-xs font-medium" style="color:var(--ae-muted);">unit</span>
                     </div>
-                    <div class="flex items-center justify-between text-xs" style="color:var(--ae-text-2);">
+                    <div class="flex items-center justify-between text-xs relative" style="color:var(--ae-text-2);">
                         <span>{{ $ac['sub'] }}</span>
-                        <span style="color:{{ $ac['color'] }};">&rarr;</span>
+                        <span class="transition-transform group-hover:translate-x-1" style="color:{{ $ac['color'] }};">&rarr;</span>
                     </div>
-                    <div class="w-full h-1 rounded-full overflow-hidden" style="background:var(--ae-surface-2);">
-                        <div class="h-full rounded-full" style="width:{{ $ac['pct'] }}%;background:{{ $ac['color'] }};"></div>
+                    <div class="w-full h-1.5 rounded-full overflow-hidden relative" style="background:rgba(255,255,255,0.08);">
+                        <div class="h-full rounded-full transition-all duration-500" style="width:{{ max(4, $ac['pct']) }}%;background:{{ $ac['color'] }};"></div>
                     </div>
                 </a>
             @endforeach
