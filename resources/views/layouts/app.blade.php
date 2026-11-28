@@ -857,7 +857,42 @@
             z-index: 60;
         }
         html:not(.v20-expanded) .v20-item:hover::after { opacity: 1; transform: translateX(0) scale(1); }
+
+        /* ═══ STAGGERED ENTRANCE SETELAH LOGIN ═══ */
+        @keyframes postLoginStaggerIn {
+            0%   { opacity: 0; transform: translateY(22px) scale(0.97); }
+            65%  { opacity: 1; transform: translateY(-2px) scale(1.008); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        html.just-logged-in main > div > *,
+        html.just-logged-in main > section > * {
+            opacity: 0;
+            animation: postLoginStaggerIn 0.56s cubic-bezier(0.22, 1.32, 0.36, 1) both;
+        }
+        html.just-logged-in main > div > *:nth-child(1),
+        html.just-logged-in main > section > *:nth-child(1) { animation-delay: 60ms; }
+        html.just-logged-in main > div > *:nth-child(2),
+        html.just-logged-in main > section > *:nth-child(2) { animation-delay: 140ms; }
+        html.just-logged-in main > div > *:nth-child(3),
+        html.just-logged-in main > section > *:nth-child(3) { animation-delay: 220ms; }
+        html.just-logged-in main > div > *:nth-child(4),
+        html.just-logged-in main > section > *:nth-child(4) { animation-delay: 300ms; }
+        html.just-logged-in main > div > *:nth-child(5),
+        html.just-logged-in main > section > *:nth-child(5) { animation-delay: 380ms; }
     </style>
+    <script>
+        (function () {
+            try {
+                if (sessionStorage.getItem('logiscan-just-logged-in') === '1') {
+                    sessionStorage.removeItem('logiscan-just-logged-in');
+                    document.documentElement.classList.add('just-logged-in');
+                    setTimeout(function () {
+                        document.documentElement.classList.remove('just-logged-in');
+                    }, 1200);
+                }
+            } catch (e) {}
+        })();
+    </script>
     @stack('styles')
 </head>
 <body class="h-full text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">

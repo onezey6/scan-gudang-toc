@@ -281,6 +281,98 @@
             color: #ffffff !important;
             box-shadow: 0 10px 24px -6px rgba(13, 122, 99, 0.35) !important;
         }
+
+        /* ═══ 3D TILT, SPRING ENTRANCE & VAULT CORNER-CLOSE ANIMATION ═══ */
+        .tilt-stage { perspective: 1100px; }
+        .toc-card {
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            will-change: transform;
+        }
+        .card-glare {
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            background: radial-gradient(
+                circle 240px at var(--glare-x, 50%) var(--glare-y, 50%),
+                rgba(255, 255, 255, 0.12) 0%,
+                rgba(34, 211, 238, 0.06) 35%,
+                transparent 70%
+            );
+            z-index: 2;
+        }
+        .toc-card.is-tilting .card-glare { opacity: 1; }
+
+        @keyframes springCardIn {
+            0%   { opacity: 0; transform: translateY(30px) scale(0.92) rotateX(6deg); }
+            62%  { opacity: 1; transform: translateY(-4px) scale(1.015) rotateX(-1deg); }
+            100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+        }
+        .spring-card-enter {
+            animation: springCardIn 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+        }
+
+        /* Dua pintu diagonal (ujung atas-kiri & bawah-kanan) menutup saat submit login */
+        .corner-door {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 30;
+            background: linear-gradient(145deg, rgba(6, 18, 32, 0.96), rgba(3, 9, 18, 0.98));
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            transition: transform 0.52s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+        html.theme-aero[data-aero-mood="daylight"] .corner-door {
+            background: linear-gradient(145deg, rgba(241, 245, 249, 0.96), rgba(226, 232, 240, 0.98));
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .corner-door {
+            background: linear-gradient(145deg, rgba(20, 22, 30, 0.96), rgba(10, 12, 18, 0.98));
+        }
+        .corner-door.tl {
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+            border-bottom: 2px solid #22d3ee;
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.65);
+            transform: translate(-102%, -102%);
+        }
+        .corner-door.br {
+            clip-path: polygon(100% 0, 100% 100%, 0 100%);
+            border-top: 2px solid #22d3ee;
+            box-shadow: 0 0 24px rgba(34, 211, 238, 0.65);
+            transform: translate(102%, 102%);
+        }
+        .toc-card.is-vault-closing {
+            transform: scale(0.95) !important;
+            transition: transform 0.55s cubic-bezier(0.34, 1.35, 0.64, 1) !important;
+        }
+        .toc-card.is-vault-closing .corner-door.tl,
+        .toc-card.is-vault-closing .corner-door.br {
+            transform: translate(0, 0);
+        }
+        .vault-seal-badge {
+            position: absolute;
+            inset: 0;
+            z-index: 35;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0.8);
+            transition: opacity 0.28s 0.28s ease, transform 0.36s 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .toc-card.is-vault-closing .vault-seal-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .spring-card-enter { animation: none !important; }
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 relative overflow-x-hidden select-none bg-[#03080e]">
@@ -337,8 +429,20 @@
     </script>
 
     <!-- Main Centered Login Container -->
-    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
-        <div class="w-full max-w-[400px] toc-card rounded-[26px] px-8 pt-8 pb-8">
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8 tilt-stage">
+        <div id="toc-login-card" class="w-full max-w-[400px] toc-card rounded-[26px] px-8 pt-8 pb-8 spring-card-enter">
+            <div class="card-glare"></div>
+            <!-- Diagonal Corner Doors (menutup saat submit login) -->
+            <div class="corner-door tl"></div>
+            <div class="corner-door br"></div>
+            <div class="vault-seal-badge">
+                <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 toc-logo-ring mb-3 animate-pulse">
+                    <div class="w-full h-full rounded-full bg-[#06121a] p-[3px] overflow-hidden">
+                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="TOC" class="w-full h-full rounded-full object-cover">
+                    </div>
+                </div>
+                <span class="text-[11px] font-extrabold tracking-[0.25em] text-[#22d3ee] uppercase">MEMBUKA_AKSES...</span>
+            </div>
 
             <!-- Circular Logo Badge with Green Online Indicator -->
             <div class="relative mx-auto w-[96px] h-[96px] flex items-center justify-center">
@@ -382,7 +486,7 @@
             @endif
 
             <!-- Login Form (Username & Password Dikosongkan) -->
-            <form action="{{ route('login.submit') }}" method="POST" class="mt-7 space-y-5" autocomplete="off">
+            <form id="toc-login-form" action="{{ route('login.submit') }}" method="POST" class="mt-7 space-y-5" autocomplete="off">
                 @csrf
 
                 <!-- IDENTITAS_USERNAME -->
@@ -586,6 +690,71 @@
             });
 
             render();
+        })();
+
+        // 3D Spring Tilt + Specular Glare + Vault Corner-Close Submit Animation
+        (function initLoginMotion() {
+            var card = document.getElementById('toc-login-card');
+            var form = document.getElementById('toc-login-form');
+            var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (card && !reduced) {
+                var maxTilt = 7.5, tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0;
+                var entranceDone = false;
+                setTimeout(function () {
+                    entranceDone = true;
+                    card.classList.remove('spring-card-enter');
+                }, 760);
+
+                card.addEventListener('mousemove', function (e) {
+                    if (!entranceDone || card.classList.contains('is-vault-closing')) return;
+                    var r = card.getBoundingClientRect();
+                    var px = (e.clientX - r.left) / r.width;
+                    var py = (e.clientY - r.top) / r.height;
+                    ty = (px - 0.5) * 2 * maxTilt;
+                    tx = -(py - 0.5) * 2 * maxTilt;
+                    card.style.setProperty('--glare-x', (px * 100).toFixed(1) + '%');
+                    card.style.setProperty('--glare-y', (py * 100).toFixed(1) + '%');
+                    card.classList.add('is-tilting');
+                });
+
+                card.addEventListener('mouseleave', function () {
+                    tx = 0; ty = 0;
+                    card.classList.remove('is-tilting');
+                });
+
+                function tick() {
+                    if (entranceDone) {
+                        vx = (vx + (tx - cx) * 0.14) * 0.74;
+                        vy = (vy + (ty - cy) * 0.14) * 0.74;
+                        cx += vx; cy += vy;
+                        if (Math.abs(cx) > 0.01 || Math.abs(cy) > 0.01 || Math.abs(vx) > 0.01 || Math.abs(vy) > 0.01) {
+                            card.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg)';
+                        } else if (tx === 0 && ty === 0) {
+                            card.style.transform = '';
+                        }
+                    }
+                    requestAnimationFrame(tick);
+                }
+                requestAnimationFrame(tick);
+            }
+
+            if (form && card) {
+                var submitted = false;
+                form.addEventListener('submit', function (e) {
+                    if (submitted || reduced) return;
+                    if (typeof form.checkValidity === 'function' && !form.checkValidity()) return;
+                    e.preventDefault();
+                    submitted = true;
+                    try { sessionStorage.setItem('logiscan-just-logged-in', '1'); } catch (err) {}
+                    card.classList.remove('is-tilting');
+                    card.style.transform = '';
+                    card.classList.add('is-vault-closing');
+                    setTimeout(function () {
+                        form.submit();
+                    }, 1050);
+                });
+            }
         })();
     </script>
 </body>
