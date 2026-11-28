@@ -55,6 +55,7 @@ class TelegramBotTest extends TestCase
 
     public function test_telegram_service_handles_commands_and_returns_responses(): void
     {
+        config(['services.telegram.allowed_chat_ids' => '']);
         Http::fake([
             'https://api.telegram.org/bot*' => Http::response(['ok' => true, 'result' => []], 200),
         ]);
@@ -159,6 +160,7 @@ class TelegramBotTest extends TestCase
 
     public function test_telegram_webhook_endpoint_returns_200_ok(): void
     {
+        config(['services.telegram.allowed_chat_ids' => '']);
         $response = $this->postJson('/api/telegram/webhook', [
             'update_id' => 9999,
             'message' => [
