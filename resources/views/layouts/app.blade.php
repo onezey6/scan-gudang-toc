@@ -594,17 +594,38 @@
             color: var(--ae-accent-text) !important;
             box-shadow: none !important;
         }
-        /* Pastikan kartu-kartu gelap bergaya Cyber di halaman lain ikut berubah jadi Frosted Glass */
-        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) [class*="from-[#0"]:not(.keep-light),
-        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) [class*="bg-[#0"]:not(.keep-light),
-        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-900:not(.keep-light) {
+        /* Pastikan SEMUA kartu bergaya Cyber HUD di seluruh halaman (BAST, Scan, Profil, Laporan) berubah total ke gaya Aero / Glass */
+        html.theme-aero [class*="from-[#"]:not(.keep-light),
+        html.theme-aero [class*="bg-[#"]:not(.keep-light),
+        html.theme-aero .bg-slate-900:not(.keep-light) {
             background-image: none !important;
             background: var(--ae-surface) !important;
-            border-color: var(--ae-border-strong) !important;
+            border: 1px solid var(--ae-border) !important;
             backdrop-filter: var(--ae-blur) !important;
             -webkit-backdrop-filter: var(--ae-blur) !important;
             box-shadow: var(--ae-shadow) !important;
+            color: var(--ae-text) !important;
         }
+        html.theme-aero [class*="from-[#"] [class*="from-[#"]:not(.keep-light),
+        html.theme-aero [class*="bg-[#"] [class*="from-[#"]:not(.keep-light) {
+            background: var(--ae-surface-2) !important;
+            border: 1px solid var(--ae-border-strong) !important;
+            box-shadow: none !important;
+        }
+        /* Hilangkan efek neon glow & border tebal Cyber di mode Aero / Glass */
+        html.theme-aero [class*="shadow-[0_0_"] { box-shadow: var(--ae-shadow) !important; }
+        html.theme-aero [class*="drop-shadow-[0_0_"] { filter: none !important; }
+        html.theme-aero [class*="border-cyan-"],
+        html.theme-aero [class*="border-emerald-400"],
+        html.theme-aero [class*="border-amber-400"],
+        html.theme-aero [class*="border-purple-400"] {
+            border-color: var(--ae-border-strong) !important;
+            border-width: 1px !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] [class*="bg-[#"] .text-white,
+        html.theme-aero[data-aero-mood="daylight"] [class*="from-[#"] .text-white { color: var(--ae-text) !important; }
+        html.theme-aero[data-aero-mood="daylight"] [class*="bg-[#"] .text-slate-300,
+        html.theme-aero[data-aero-mood="daylight"] [class*="from-[#"] .text-slate-300 { color: var(--ae-text-2) !important; }
         /* Pill/Badge lembut kaca agar tidak pakai gaya neon Cyber */
         html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-emerald-50,
         html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-emerald-50\/70 { background-color: var(--ae-ok-soft) !important; color: var(--ae-ok) !important; border-color: rgba(52, 211, 153, 0.25) !important; }
