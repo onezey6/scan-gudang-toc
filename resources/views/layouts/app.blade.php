@@ -489,28 +489,55 @@
         }
         .ae-nav-tab {
             position: relative;
-            height: 64px;
+            height: 40px;
+            margin: 12px 1px;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 0 11px;
+            padding: 0 13px;
+            border-radius: 11px;
+            border: 1px solid transparent;
             color: var(--ae-text-2);
             font-size: 13px;
             font-weight: 600;
             white-space: nowrap;
-            transition: color 0.16s ease;
+            transition: all 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
         }
-        .ae-nav-tab:hover { color: var(--ae-text); }
-        .ae-nav-tab.ae-active { color: var(--ae-text); font-weight: 700; }
-        .ae-nav-tab.ae-active::after {
+        .ae-nav-tab::after {
             content: '';
             position: absolute;
-            left: 11px;
-            right: 11px;
-            bottom: 0;
+            left: 14px;
+            right: 14px;
+            bottom: -12px;
             height: 2px;
             background: var(--ae-accent);
             border-radius: 2px 2px 0 0;
+            transform: scaleX(0);
+            opacity: 0;
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+        }
+        .ae-nav-tab:hover {
+            color: var(--ae-text);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, var(--ae-accent-soft) 100%);
+            border-color: var(--ae-border-strong);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 18px -6px var(--ae-accent-border);
+            transform: translateY(-2px) scale(1.05);
+        }
+        .ae-nav-tab:hover::after {
+            transform: scaleX(0.65);
+            opacity: 0.7;
+        }
+        .ae-nav-tab.ae-active {
+            color: var(--ae-text);
+            font-weight: 700;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15) 0%, var(--ae-accent-soft) 100%);
+            border-color: var(--ae-accent-border);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 6px 16px -8px var(--ae-accent-border);
+        }
+        .ae-nav-tab.ae-active::after {
+            transform: scaleX(1);
+            opacity: 1;
+            box-shadow: 0 0 10px var(--ae-accent);
         }
         .ae-panel {
             background: var(--ae-surface);
@@ -719,14 +746,8 @@
         /* =====================================================================
            GLASSY SIDE BAR V20 + WAVE AURORA (KHUSUS TEMA GLASS / SPATIAL)
            ===================================================================== */
-        .v20-only { display: none !important; }
-        html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .v20-only { display: block !important; }
-        @media (min-width: 1024px) {
-            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) aside.v20-sidebar-wrap { display: flex !important; }
-            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .app-main-wrapper { padding-left: 96px !important; }
-            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector).v20-expanded .app-main-wrapper { padding-left: 248px !important; }
-            html.theme-aero[data-aero-mood="spatial"]:not(.aero-projector) .ae-topbar-tabs { display: none !important; }
-        }
+        /* Tetap pertahankan layout Topbar horizontal untuk semua nuansa Aero (Gold / Light / Glass) */
+        .v20-only, aside.v20-sidebar-wrap { display: none !important; }
         .v20-wave-stage {
             position: fixed;
             inset: 0;
