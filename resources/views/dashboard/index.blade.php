@@ -990,11 +990,11 @@
         var btn30 = document.getElementById('aero-btn-30d');
         if (btn7 && btn30) {
             if (range === '7d') {
-                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition-all cursor-pointer';
-                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
+                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
+                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
             } else {
-                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-white text-slate-950 transition-all cursor-pointer';
-                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-300 hover:text-white transition-all cursor-pointer';
+                btn30.className = 'px-3 py-1 rounded-full text-[11px] font-bold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer';
+                btn7.className = 'px-3 py-1 rounded-full text-[11px] font-bold text-slate-600 hover:text-slate-900 transition-all cursor-pointer';
             }
         }
 
@@ -1014,7 +1014,7 @@
         var netEl = document.getElementById('aero-trend-net');
         if (netEl) {
             netEl.textContent = (net >= 0 ? '+' : '') + net + ' Unit (Masuk +' + sumIn + ' / Keluar -' + sumOut + ')';
-            netEl.className = net >= 0 ? 'text-emerald-300 font-mono-code' : 'text-amber-300 font-mono-code';
+            netEl.className = net >= 0 ? 'text-emerald-700 font-mono-code' : 'text-amber-700 font-mono-code';
         }
 
         wrap.innerHTML = rows.map(function (r) {
@@ -1022,14 +1022,14 @@
             var hOut = r.outVal > 0 ? Math.max(12, Math.round((r.outVal / maxVal) * 116)) : 4;
             return '<div class="text-center">' +
                 '<div class="flex items-end justify-center gap-1.5 h-32">' +
-                    '<div title="Masuk: +' + r.inVal + '" style="height:' + hIn + 'px" class="w-3.5 rounded-t-md bg-gradient-to-b from-emerald-400 to-emerald-600 relative">' +
-                        (r.inVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-mono-code font-bold text-emerald-300">' + r.inVal + '</span>' : '') +
+                    '<div title="Masuk: +' + r.inVal + '" style="height:' + hIn + 'px" class="w-4 rounded-t-lg bg-gradient-to-b from-emerald-500 to-teal-600 relative shadow-xs">' +
+                        (r.inVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9.5px] font-mono-code font-bold text-emerald-700">' + r.inVal + '</span>' : '') +
                     '</div>' +
-                    '<div title="Keluar: -' + r.outVal + '" style="height:' + hOut + 'px" class="w-3.5 rounded-t-md bg-gradient-to-b from-amber-400 to-amber-600 relative">' +
-                        (r.outVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9px] font-mono-code font-bold text-amber-300">' + r.outVal + '</span>' : '') +
+                    '<div title="Keluar: -' + r.outVal + '" style="height:' + hOut + 'px" class="w-4 rounded-t-lg bg-gradient-to-b from-amber-400 to-orange-500 relative shadow-xs">' +
+                        (r.outVal > 0 ? '<span class="absolute -top-4 left-1/2 -translate-x-1/2 text-[9.5px] font-mono-code font-bold text-amber-700">' + r.outVal + '</span>' : '') +
                     '</div>' +
                 '</div>' +
-                '<div class="text-[10.5px] font-bold text-slate-300 py-1.5 truncate">' + r.lbl + '</div>' +
+                '<div class="text-[11px] font-bold text-slate-600 py-1.5 truncate">' + r.lbl + '</div>' +
             '</div>';
         }).join('');
     }

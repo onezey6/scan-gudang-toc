@@ -339,222 +339,136 @@
         html.theme-cyber .keep-light::before, html.theme-cyber .keep-light::after { display: none !important; }
 
         /* =====================================================================
-           TEMA AERO GLASS COCKPIT (OPSI A) — Liquid Glass & Deep Oceanic Aurora
+           TEMA AERO GLASS EXECUTIVE (ROMBAK TOTAL — PEARL AURORA + FLOATING TOPBAR)
+           100% BERBEDA ARSITEKTUR DARI CYBER HUD (TANPA SIDEBAR KIRI, KACA CERAH!)
            ===================================================================== */
-        html.theme-aero { color-scheme: dark; background-color: #040B17 !important; }
+        html.theme-aero { color-scheme: light; background-color: #E8F0FC !important; }
         html.theme-aero body {
             font-family: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-            background-color: #040B17 !important;
-            color: #E2E8F0;
+            background-color: #E8F0FC !important;
+            color: #0F172A;
             background-image:
-                radial-gradient(ellipse 65% 55% at 12% 8%, rgba(14, 165, 233, 0.28), transparent 60%),
-                radial-gradient(ellipse 55% 50% at 88% 16%, rgba(16, 185, 129, 0.22), transparent 58%),
-                radial-gradient(ellipse 60% 50% at 50% 95%, rgba(99, 102, 241, 0.20), transparent 62%),
-                linear-gradient(150deg, #040B17 0%, #09182E 52%, #061221 100%) !important;
+                radial-gradient(ellipse 65% 50% at 8% 4%, rgba(56, 189, 248, 0.34), transparent 58%),
+                radial-gradient(ellipse 55% 48% at 92% 10%, rgba(167, 139, 250, 0.28), transparent 56%),
+                radial-gradient(ellipse 60% 50% at 50% 98%, rgba(52, 211, 153, 0.24), transparent 62%),
+                linear-gradient(160deg, #EEF4FF 0%, #E7EEF9 50%, #EDF7F4 100%) !important;
             background-attachment: fixed !important;
+        }
+        html.theme-aero.aero-projector body {
+            background-image: none !important;
+            background-color: #F1F5F9 !important;
         }
 
         html.theme-aero h1, html.theme-aero h2, html.theme-aero h3, html.theme-aero h4 {
             font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
-            letter-spacing: -0.015em;
+            letter-spacing: -0.02em;
         }
 
-        /* Panel & Kartu Liquid Glass (Saran #3: Projector-Safe High-Contrast) */
+        /* ARSITEKTUR BERBEDA TOTAL: Sembunyikan Sidebar Kiri & Header Klasik di Aero Glass! */
+        html.theme-aero aside.app-sidebar { display: none !important; }
+        html.theme-aero .app-main-wrapper { padding-left: 0 !important; }
+        html.theme-aero header.classic-header { display: none !important; }
+        html.theme-aero main {
+            max-width: 1420px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Kartu Kaca Putih Mutiara Berkilau (Apple VisionOS / macOS Frosted Glass) */
+        html.theme-aero .aero-glass-card,
         html.theme-aero .bg-white,
         html.theme-aero .bg-white\/95,
         html.theme-aero .bg-white\/85,
         html.theme-aero .bg-white\/80 {
-            background: linear-gradient(155deg, rgba(14, 30, 56, 0.80) 0%, rgba(8, 19, 38, 0.72) 100%) !important;
-            backdrop-filter: blur(20px) !important;
-            -webkit-backdrop-filter: blur(20px) !important;
+            background: rgba(255, 255, 255, 0.78) !important;
+            backdrop-filter: blur(22px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+            border: 1.5px solid rgba(255, 255, 255, 0.94) !important;
+            box-shadow: 0 20px 48px -20px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
         }
-        html.theme-aero.aero-projector .bg-white,
-        html.theme-aero.aero-projector .bg-white\/95,
-        html.theme-aero.aero-projector .bg-white\/85,
-        html.theme-aero.aero-projector .bg-white\/80 {
-            background: linear-gradient(155deg, rgba(9, 20, 42, 0.95) 0%, rgba(6, 14, 30, 0.93) 100%) !important;
-            border-color: rgba(125, 211, 252, 0.36) !important;
+        html.theme-aero.aero-projector .aero-glass-card,
+        html.theme-aero.aero-projector .bg-white {
+            background: #FFFFFF !important;
+            border-color: #CBD5E1 !important;
         }
-        html.theme-aero .bg-white.border,
-        html.theme-aero .bg-white.rounded-2xl,
-        html.theme-aero .bg-white.rounded-3xl {
-            border-color: rgba(255, 255, 255, 0.19) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 18px 44px -16px rgba(0, 0, 0, 0.50) !important;
-        }
+        html.theme-aero .aero-glass-card,
         html.theme-aero .bg-white.rounded-2xl {
-            border-radius: 1.4rem !important;
+            border-radius: 1.65rem !important;
+        }
+        html.theme-aero .card-elevated:hover,
+        html.theme-aero .aero-glass-card:hover {
+            box-shadow: 0 26px 54px -20px rgba(79, 70, 229, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1) !important;
         }
 
-        /* Saran #1: Expandable Glass Sidebar (Collapse to 82px Icon Rail) */
-        @media (min-width: 1024px) {
-            html.theme-aero.aero-sidebar-collapsed .app-sidebar { width: 82px !important; }
-            html.theme-aero.aero-sidebar-collapsed .app-main-wrapper { padding-left: 82px !important; }
-            html.theme-aero.aero-sidebar-collapsed .sidebar-hide-on-collapse { display: none !important; }
-            html.theme-aero.aero-sidebar-collapsed .app-sidebar .nav-link { justify-content: center !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; }
-            html.theme-aero.aero-sidebar-collapsed .aero-sidebar-chevron { transform: rotate(180deg); }
+        /* Tombol Utama Aero Glass -> Royal Indigo ke Sky Blue */
+        html.theme-aero .from-emerald-600.to-teal-600 {
+            --tw-gradient-from: #4F46E5 var(--tw-gradient-from-position) !important;
+            --tw-gradient-to: #0284C7 var(--tw-gradient-to-position) !important;
+            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+            box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.45) !important;
         }
 
-        /* Saran #5: Mobile 60fps Lightweight Glass Optimization */
-        @media (max-width: 768px) {
-            html.theme-aero .bg-white,
-            html.theme-aero .bg-white\/95,
-            html.theme-aero .bg-white\/85,
-            html.theme-aero .bg-white\/80 {
-                backdrop-filter: blur(8px) !important;
-                -webkit-backdrop-filter: blur(8px) !important;
-                background: rgba(11, 24, 46, 0.90) !important;
-            }
-        }
-        html.theme-aero header.bg-white\/85 {
-            background: rgba(6, 17, 34, 0.72) !important;
-            border-bottom-color: rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25) !important;
-        }
-        html.theme-aero footer.bg-white\/80 {
-            background: rgba(6, 17, 34, 0.65) !important;
-            border-top-color: rgba(255, 255, 255, 0.12) !important;
-        }
-        html.theme-aero .card-elevated:hover {
-            border-color: rgba(56, 189, 248, 0.42) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 22px 48px -14px rgba(14, 165, 233, 0.25) !important;
-        }
-
-        /* Latar halus di dalam kartu kaca */
-        html.theme-aero .bg-slate-50, html.theme-aero .bg-slate-50\/90, html.theme-aero .bg-slate-50\/80,
-        html.theme-aero .bg-slate-50\/70, html.theme-aero .bg-gray-50 { background-color: rgba(255, 255, 255, 0.05) !important; }
-        html.theme-aero .bg-slate-100, html.theme-aero .bg-slate-100\/90, html.theme-aero .bg-gray-100 { background-color: rgba(255, 255, 255, 0.08) !important; }
-        html.theme-aero .bg-slate-200 { background-color: rgba(255, 255, 255, 0.14) !important; }
-        html.theme-aero .bg-slate-900 { background-color: rgba(8, 22, 42, 0.92) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16); }
-        html.theme-aero .bg-emerald-50, html.theme-aero .bg-emerald-50\/50, html.theme-aero .bg-emerald-50\/70,
-        html.theme-aero .bg-emerald-50\/80 { background-color: rgba(16, 185, 129, 0.14) !important; }
-        html.theme-aero .bg-emerald-100 { background-color: rgba(16, 185, 129, 0.22) !important; }
-        html.theme-aero .bg-amber-50, html.theme-aero .bg-amber-50\/70, html.theme-aero .bg-amber-50\/80 { background-color: rgba(245, 158, 11, 0.14) !important; }
-        html.theme-aero .bg-amber-100 { background-color: rgba(245, 158, 11, 0.22) !important; }
-        html.theme-aero .bg-rose-50, html.theme-aero .bg-rose-50\/70 { background-color: rgba(244, 63, 94, 0.14) !important; }
-        html.theme-aero .bg-rose-100 { background-color: rgba(244, 63, 94, 0.22) !important; }
-        html.theme-aero .bg-indigo-50 { background-color: rgba(129, 140, 248, 0.16) !important; }
-        html.theme-aero .bg-purple-50, html.theme-aero .bg-purple-50\/70, html.theme-aero .bg-purple-50\/80,
-        html.theme-aero .bg-purple-100 { background-color: rgba(168, 85, 247, 0.16) !important; }
-        html.theme-aero .bg-blue-50 { background-color: rgba(56, 189, 248, 0.16) !important; }
-        html.theme-aero .bg-cyan-50, html.theme-aero .bg-cyan-50\/50, html.theme-aero .bg-cyan-100 { background-color: rgba(56, 189, 248, 0.16) !important; }
-        html.theme-aero .from-emerald-50 { background-image: none !important; background-color: rgba(16, 185, 129, 0.14) !important; }
-        html.theme-aero .from-rose-50 { background-image: none !important; background-color: rgba(244, 63, 94, 0.14) !important; }
-        html.theme-aero .from-purple-50 { background-image: none !important; background-color: rgba(168, 85, 247, 0.14) !important; }
-        html.theme-aero .from-slate-50 { background-image: none !important; background-color: rgba(255, 255, 255, 0.06) !important; }
-
-        /* Hover lembut */
-        html.theme-aero .hover\:bg-slate-50:hover, html.theme-aero .hover\:bg-slate-50\/70:hover,
-        html.theme-aero .hover\:bg-slate-50\/80:hover, html.theme-aero .hover\:bg-slate-100:hover,
-        html.theme-aero .hover\:bg-slate-200:hover, html.theme-aero .hover\:bg-emerald-50\/70:hover,
-        html.theme-aero .hover\:bg-emerald-50\/60:hover, html.theme-aero .hover\:bg-emerald-50\/30:hover,
-        html.theme-aero .hover\:bg-purple-50\/70:hover, html.theme-aero .hover\:bg-purple-50:hover,
-        html.theme-aero .hover\:bg-emerald-100:hover { background-color: rgba(255, 255, 255, 0.12) !important; }
-        html.theme-aero tbody tr:hover { background-color: rgba(56, 189, 248, 0.07) !important; }
-
-        /* Teks kontras tinggi di atas kaca gelap */
-        html.theme-aero .text-slate-900, html.theme-aero .text-slate-800,
-        html.theme-aero .text-gray-900, html.theme-aero .text-gray-800 { color: #F8FAFC !important; }
-        html.theme-aero .text-slate-700, html.theme-aero .text-gray-700 { color: #E2E8F0 !important; }
-        html.theme-aero .text-slate-600, html.theme-aero .text-gray-600 { color: #CBD5E1 !important; }
-        html.theme-aero .text-slate-500, html.theme-aero .text-gray-500 { color: #94A3B8 !important; }
-        html.theme-aero .text-slate-400 { color: #94A3B8 !important; }
-        html.theme-aero .text-emerald-600, html.theme-aero .text-emerald-700,
-        html.theme-aero .text-emerald-800, html.theme-aero .text-emerald-900,
-        html.theme-aero .text-emerald-950 { color: #6EE7B7 !important; }
-        html.theme-aero .text-amber-600, html.theme-aero .text-amber-700,
-        html.theme-aero .text-amber-800 { color: #FCD34D !important; }
-        html.theme-aero .text-rose-600, html.theme-aero .text-rose-700,
-        html.theme-aero .text-rose-800, html.theme-aero .text-rose-900 { color: #FDA4AF !important; }
-        html.theme-aero .text-indigo-600, html.theme-aero .text-indigo-700 { color: #C7D2FE !important; }
-        html.theme-aero .text-purple-600, html.theme-aero .text-purple-700,
-        html.theme-aero .text-purple-800, html.theme-aero .text-purple-900 { color: #E9D5FF !important; }
-        html.theme-aero .text-cyan-600, html.theme-aero .text-cyan-700,
-        html.theme-aero .text-cyan-800 { color: #7DD3FC !important; }
-        html.theme-aero .text-blue-600, html.theme-aero .text-blue-700 { color: #7DD3FC !important; }
-        html.theme-aero thead th { color: #BAE6FD !important; letter-spacing: 0.05em; }
-
-        /* Garis tepi kaca */
-        html.theme-aero .border-slate-100, html.theme-aero .border-slate-200, html.theme-aero .border-slate-200\/90,
-        html.theme-aero .border-slate-200\/80, html.theme-aero .border-slate-300, html.theme-aero .border-gray-200,
-        html.theme-aero .border-gray-300 { border-color: rgba(255, 255, 255, 0.14) !important; }
-        html.theme-aero .divide-slate-100 > :not([hidden]) ~ :not([hidden]),
-        html.theme-aero .divide-slate-200 > :not([hidden]) ~ :not([hidden]),
-        html.theme-aero .divide-slate-200\/70 > :not([hidden]) ~ :not([hidden]),
-        html.theme-aero .divide-slate-200\/80 > :not([hidden]) ~ :not([hidden]) { border-color: rgba(255, 255, 255, 0.08) !important; }
-        html.theme-aero .border-emerald-200, html.theme-aero .border-emerald-200\/70, html.theme-aero .border-emerald-300,
-        html.theme-aero .border-emerald-400 { border-color: rgba(52, 211, 153, 0.36) !important; }
-        html.theme-aero .border-amber-200, html.theme-aero .border-amber-200\/70 { border-color: rgba(251, 191, 36, 0.36) !important; }
-        html.theme-aero .border-rose-200, html.theme-aero .border-rose-200\/80 { border-color: rgba(251, 113, 133, 0.40) !important; }
-        html.theme-aero .border-indigo-200, html.theme-aero .border-blue-200,
-        html.theme-aero .border-purple-200, html.theme-aero .border-purple-300 { border-color: rgba(165, 180, 252, 0.35) !important; }
-        html.theme-aero .border-cyan-200, html.theme-aero .border-cyan-300 { border-color: rgba(56, 189, 248, 0.38) !important; }
-        html.theme-aero .ring-white { --tw-ring-color: #061221 !important; }
-
-        /* Formulir frosted glass */
-        html.theme-aero input:not([type=checkbox]):not([type=radio]),
-        html.theme-aero select,
-        html.theme-aero textarea {
-            background-color: rgba(2, 10, 24, 0.55) !important;
-            color: #F8FAFC !important;
-            border-color: rgba(255, 255, 255, 0.18) !important;
-        }
+        /* Tabel & Input Bersih di atas Kaca Mutiara */
+        html.theme-aero thead tr { background-color: rgba(238, 242, 255, 0.78) !important; }
+        html.theme-aero thead th { color: #3730A3 !important; font-weight: 800 !important; }
+        html.theme-aero tbody tr:hover { background-color: rgba(238, 242, 255, 0.55) !important; }
         html.theme-aero input:not([type=checkbox]):not([type=radio]):focus,
         html.theme-aero select:focus,
         html.theme-aero textarea:focus {
-            border-color: #38BDF8 !important;
+            border-color: #4F46E5 !important;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.16) !important;
             outline: none !important;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
         }
-        html.theme-aero ::placeholder { color: #94A3B8 !important; }
-        html.theme-aero option { background-color: #081529; color: #F8FAFC; }
-        html.theme-aero input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) hue-rotate(160deg); }
+        html.theme-aero footer.bg-white\/80 {
+            background: rgba(255, 255, 255, 0.68) !important;
+            border-top-color: rgba(255, 255, 255, 0.9) !important;
+        }
+        /* Mobile Bottom Dock ikut berubah menjadi Pearl Frosted Glass di Mode Aero */
+        html.theme-aero .mobile-bottom-dock {
+            background: rgba(255, 255, 255, 0.88) !important;
+            backdrop-filter: blur(22px) saturate(160%) !important;
+            -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+            border-top: 1.5px solid rgba(255, 255, 255, 0.96) !important;
+            box-shadow: 0 -12px 32px -12px rgba(15, 23, 42, 0.14) !important;
+        }
+        html.theme-aero .mobile-bottom-dock a,
+        html.theme-aero .mobile-bottom-dock button {
+            color: #475569 !important;
+        }
+        html.theme-aero .mobile-bottom-dock .dock-icon-box {
+            background: rgba(241, 245, 249, 0.95) !important;
+            color: #475569 !important;
+            border-color: rgba(226, 232, 240, 0.9) !important;
+        }
+        html.theme-aero .mobile-bottom-dock .dock-active,
+        html.theme-aero .mobile-bottom-dock .dock-active .dock-icon-box {
+            color: #4F46E5 !important;
+        }
+        html.theme-aero .mobile-bottom-dock .dock-active .dock-icon-box {
+            background: rgba(238, 242, 255, 0.95) !important;
+            border-color: rgba(165, 180, 252, 0.9) !important;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.25) !important;
+        }
+        html.theme-aero .mobile-bottom-dock .dock-fab-btn {
+            background: linear-gradient(135deg, #4F46E5, #0284C7) !important;
+            border-color: rgba(255, 255, 255, 0.95) !important;
+            color: #FFFFFF !important;
+            box-shadow: 0 10px 24px -4px rgba(79, 70, 229, 0.55) !important;
+        }
+        html.theme-aero .mobile-bottom-dock .dock-fab-label {
+            color: #4F46E5 !important;
+        }
 
-        /* Tombol utama gradien -> Sky ke Emerald berkilau */
-        html.theme-aero .from-emerald-600.to-teal-600 {
-            --tw-gradient-from: #38BDF8 var(--tw-gradient-from-position) !important;
-            --tw-gradient-to: #10B981 var(--tw-gradient-to-position) !important;
-            --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-            color: #031521 !important;
-            box-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.5) !important;
+        /* Optimasi Ringan HP 60fps */
+        @media (max-width: 768px) {
+            html.theme-aero .aero-glass-card,
+            html.theme-aero .bg-white {
+                backdrop-filter: blur(8px) !important;
+                -webkit-backdrop-filter: blur(8px) !important;
+                background: rgba(255, 255, 255, 0.92) !important;
+            }
         }
-        html.theme-aero .from-emerald-600.to-teal-600 svg { color: #031521 !important; }
-
-        /* Sidebar Kaca Aero */
-        html.theme-aero .app-sidebar {
-            background: linear-gradient(175deg, rgba(10, 24, 46, 0.78) 0%, rgba(5, 14, 28, 0.88) 100%) !important;
-            backdrop-filter: blur(26px) !important;
-            -webkit-backdrop-filter: blur(26px) !important;
-            border-right-color: rgba(255, 255, 255, 0.13) !important;
-        }
-        html.theme-aero .nav-link {
-            font-family: 'Outfit', sans-serif;
-            border-radius: 1rem !important;
-        }
-        html.theme-aero .nav-active {
-            background: linear-gradient(135deg, #38BDF8 0%, #10B981 100%) !important;
-            box-shadow: 0 10px 24px -6px rgba(56, 189, 248, 0.5) !important;
-            color: #031521 !important;
-            font-weight: 800 !important;
-        }
-        html.theme-aero .nav-active span, html.theme-aero .nav-active svg { color: #031521 !important; }
-        html.theme-aero .laser-line {
-            background: linear-gradient(90deg, transparent, #34D399, #38BDF8, transparent);
-            box-shadow: 0 0 14px 2px rgba(56, 189, 248, 0.8);
-        }
-        html.theme-aero ::-webkit-scrollbar-track { background: #040B17; }
-        html.theme-aero ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); }
-
-        /* Elemen yang WAJIB tetap terang (stiker barcode, kanvas tanda tangan) */
-        html.theme-aero .keep-light {
-            background: #ffffff !important;
-            background-color: #ffffff !important;
-            backdrop-filter: none !important;
-            color: #0f172a !important;
-            border-color: #cbd5e1 !important;
-            box-shadow: none !important;
-        }
-        html.theme-aero .keep-light * { color: #0f172a !important; border-color: #e2e8f0 !important; }
-        html.theme-aero .keep-light .bg-slate-100 { background-color: #f1f5f9 !important; }
 
         @media print {
             .no-print { display: none !important; }
@@ -761,8 +675,130 @@
 
         <!-- MAIN CONTENT WRAPPER -->
         <div class="app-main-wrapper flex-1 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
-            <!-- Top Header Bar -->
-            <header class="no-print sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs">
+            <!-- AERO GLASS FLOATING TOP NAVIGATION BAR (TANPA SIDEBAR KIRI!) -->
+            <div class="aero-only no-print sticky top-3 z-30 px-3 sm:px-6 lg:px-8 pt-3">
+                <nav class="max-w-[1420px] mx-auto rounded-full px-3 sm:px-4 h-16 flex items-center justify-between gap-2 bg-white/80 backdrop-blur-2xl border border-white/95 shadow-[0_14px_38px_-14px_rgba(15,23,42,0.18)]">
+                    <!-- Brand Logo -->
+                    <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 pl-1 shrink-0">
+                        <div class="w-10 h-10 rounded-full p-[2px] bg-gradient-to-tr from-indigo-600 via-sky-500 to-emerald-400 shadow-md">
+                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo TOC" class="w-full h-full rounded-full object-cover">
+                        </div>
+                        <div class="hidden sm:block leading-tight">
+                            <div class="text-sm font-extrabold text-slate-900 tracking-tight">LOGISTIK.<span class="text-indigo-600">TOC</span></div>
+                            <div class="text-[10px] font-bold text-slate-500">Aero Glass Executive</div>
+                        </div>
+                    </a>
+
+                    <!-- Horizontal Floating Pill Links (Desktop) -->
+                    <div class="hidden lg:flex items-center gap-1 p-1 rounded-full bg-slate-200/70 border border-white/80 overflow-x-auto">
+                        @foreach ($menuSections as $menus)
+                            @foreach ($menus as $menu)
+                                @php $isActive = request()->routeIs($menu['active']); @endphp
+                                <a href="{{ route($menu['route']) }}"
+                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all {{ $isActive ? 'bg-gradient-to-r from-indigo-600 to-sky-500 text-white shadow-md shadow-indigo-500/30' : 'text-slate-700 hover:bg-white hover:text-indigo-700' }}">
+                                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menu['icon'] }}"/>
+                                    </svg>
+                                    <span>{{ explode(' ', $menu['label'])[0] === 'Data' ? 'Barang' : (explode(' ', $menu['label'])[0] === 'Berita' ? 'BAST/BAP' : (explode(' ', $menu['label'])[0] === 'Studio' ? 'Barcode' : (explode(' ', $menu['label'])[0] === 'Setingan' ? 'Profil' : (explode(' ', $menu['label'])[0] === 'Menu' ? 'Sampah' : (explode(' ', $menu['label'])[0] === 'History' ? 'Audit' : explode(' ', $menu['label'])[0]))))) }}</span>
+                                    @if (($menu['badge'] ?? null) === 'trash' && $globalTrashCount > 0)
+                                        <span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold {{ $isActive ? 'bg-white text-indigo-700' : 'bg-rose-500 text-white' }}">{{ $globalTrashCount }}</span>
+                                    @endif
+                                </a>
+                            @endforeach
+                        @endforeach
+                    </div>
+
+                    <!-- Right Controls -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <div class="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-emerald-100/90 border border-emerald-200 text-[11px] font-mono-code font-bold text-emerald-800">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span id="aero-session-timer">15:00</span>
+                        </div>
+
+                        <!-- Quick Theme Switcher in Aero Bar -->
+                        <div class="relative" id="aero-theme-wrapper">
+                            <button type="button" onclick="toggleAeroThemeMenu(event)"
+                                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-slate-900 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer">
+                                <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-sky-400 to-indigo-400"></span>
+                                <span class="hidden sm:inline">Ganti Tema</span>
+                                <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                            </button>
+
+                            <div id="aero-theme-menu"
+                                 class="hidden absolute right-0 mt-2.5 w-64 rounded-3xl border border-slate-200 bg-white/95 backdrop-blur-2xl text-slate-900 shadow-2xl p-2.5 z-50">
+                                <div class="px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    Pilih Arsitektur Desain
+                                </div>
+                                <button type="button" onclick="setAppTheme('aero')"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left bg-indigo-50 border border-indigo-200 cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-indigo-600 to-sky-400"></span>
+                                        <div>
+                                            <div class="text-xs font-extrabold text-indigo-950">Aero Glass Executive</div>
+                                            <div class="text-[10px] text-indigo-600">Navigasi atas melayang + kaca cerah</div>
+                                        </div>
+                                    </div>
+                                    <span class="text-indigo-600 font-extrabold text-xs">✓</span>
+                                </button>
+                                <button type="button" onclick="setAppTheme('cyber')"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left hover:bg-slate-100 mt-1 transition-all cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-4 h-4 rounded-full bg-slate-900 ring-2 ring-cyan-400"></span>
+                                        <div>
+                                            <div class="text-xs font-extrabold text-slate-900">Cyber HUD (Asli)</div>
+                                            <div class="text-[10px] text-slate-500">Sidebar kiri + neon gelap klasik</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                <button type="button" onclick="setAppTheme('light')"
+                                        class="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-2xl text-left hover:bg-slate-100 mt-1 transition-all cursor-pointer">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="w-4 h-4 rounded-full bg-amber-300 border border-amber-500"></span>
+                                        <div>
+                                            <div class="text-xs font-extrabold text-slate-900">Mode Terang Klasik</div>
+                                            <div class="text-[10px] text-slate-500">Sidebar kiri + putih standar</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                <div class="mt-2 pt-2 border-t border-slate-200">
+                                    <button type="button" onclick="toggleAeroProjector()"
+                                            class="w-full flex items-center justify-between px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer">
+                                        <span>Mode Proyektor Rapat</span>
+                                        <span id="aero-proj-pill" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-slate-300 text-slate-700">OFF</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <a href="{{ route('profile.edit') }}" class="hidden sm:flex items-center gap-2 pl-1 pr-2.5 py-1 rounded-full bg-white/90 border border-slate-200 hover:border-indigo-300 transition-all">
+                            @if (auth()->user()->avatar_url)
+                                <img src="{{ auth()->user()->avatar_url }}" alt="{{ auth()->user()->name }}" class="w-7 h-7 rounded-full object-cover">
+                            @else
+                                <span class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-extrabold text-[11px]">{{ strtoupper(substr(auth()->user()->name, 0, 2)) }}</span>
+                            @endif
+                            <span class="text-xs font-bold text-slate-800 max-w-[90px] truncate">{{ auth()->user()->name }}</span>
+                        </a>
+
+                        <form action="{{ route('logout') }}" method="POST" class="hidden lg:inline-flex">
+                            @csrf
+                            <button type="submit" title="Keluar Sesi (Logout)"
+                                    class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white border border-rose-200 hover:border-rose-600 transition-all cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                                </svg>
+                            </button>
+                        </form>
+
+                        <button type="button" onclick="toggleMobileDrawer()"
+                                class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:bg-slate-100">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                        </button>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Classic Top Header Bar (Cyber HUD & Mode Terang) -->
+            <header class="classic-header no-print sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs">
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <!-- Mobile Brand Icon & Logo TOC -->
                     <a href="{{ route('dashboard') }}" class="lg:hidden flex items-center gap-2 shrink-0">
@@ -839,8 +875,8 @@
                                 <div class="flex items-center gap-2.5 min-w-0">
                                     <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-sky-400 to-emerald-400 ring-2 ring-sky-400/30 shrink-0"></span>
                                     <div class="min-w-0">
-                                        <div class="text-xs font-bold text-white leading-tight">Aero Glass (Opsi A)</div>
-                                        <div class="text-[10px] text-slate-400 truncate">Liquid glass &amp; aurora laut</div>
+                                        <div class="text-xs font-bold text-white leading-tight">Aero Glass Executive</div>
+                                        <div class="text-[10px] text-slate-400 truncate">Navigasi atas melayang + kaca cerah</div>
                                     </div>
                                 </div>
                                 <span class="theme-check hidden text-emerald-400 font-extrabold text-xs">✓</span>
@@ -968,32 +1004,6 @@
                 @endif
             </div>
 
-            <!-- Saran #2: Global Instant Search Bar (Khusus Aero Glass Pro — Ctrl+K) -->
-            <div class="aero-only no-print px-4 sm:px-6 lg:px-8 pt-4">
-                <div class="bg-white rounded-2xl border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3">
-                    <div class="relative flex-1 min-w-[220px] max-w-lg" id="aero-global-search-wrap">
-                        <div class="relative flex items-center">
-                            <svg class="w-4 h-4 text-sky-300 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                                <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" stroke-linejoin="round" d="m21 21-4.3-4.3"/>
-                            </svg>
-                            <input type="text" id="aero-global-search-input"
-                                   oninput="scheduleAeroGlobalSearch(this.value)"
-                                   onfocus="scheduleAeroGlobalSearch(this.value)"
-                                   placeholder="Cari cepat barang, barcode, lokasi rak, atau peminjam BAST..."
-                                   class="w-full pl-9 pr-14 py-2 rounded-xl border text-xs sm:text-sm">
-                            <span class="hidden sm:inline-block absolute right-2.5 px-1.5 py-0.5 rounded-md text-[10px] font-mono-code font-bold bg-white/10 text-slate-300">Ctrl+K</span>
-                        </div>
-                        <div id="aero-global-search-results"
-                             class="hidden absolute left-0 right-0 mt-2 rounded-2xl border border-sky-400/40 bg-[#071123]/98 backdrop-blur-xl shadow-2xl p-2 z-50 max-h-80 overflow-y-auto">
-                        </div>
-                    </div>
-                    <div class="hidden sm:flex items-center gap-2 text-[11px]">
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/35 font-mono-code font-bold">● DB CONNECTED</span>
-                        <span class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/35 font-semibold">Aero Glass Cockpit Pro</span>
-                    </div>
-                </div>
-            </div>
-
             <!-- Page Body -->
             <main class="flex-1 px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
                 @yield('content')
@@ -1050,11 +1060,11 @@
         </div>
 
         <!-- MOBILE BOTTOM DOCK (Native App Style with Elevated Center Scan Action) -->
-        <nav class="no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1120]/95 backdrop-blur-lg border-t border-cyan-500/20 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] px-2 pt-1 pb-2">
+        <nav class="mobile-bottom-dock no-print lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#0B1120]/95 backdrop-blur-lg border-t border-cyan-500/20 shadow-[0_-8px_30px_rgba(0,0,0,0.6)] px-2 pt-1 pb-2">
             <div class="grid grid-cols-5 items-end max-w-md mx-auto">
                 <!-- 1. Dashboard -->
-                <a href="{{ route('dashboard') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('dashboard') ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200' }}">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('dashboard') ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/30 shadow-[0_0_10px_rgba(34,211,238,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
+                <a href="{{ route('dashboard') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('dashboard') ? 'dock-active text-cyan-400' : 'text-slate-400 hover:text-slate-200' }}">
+                    <div class="dock-icon-box w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('dashboard') ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-400/30 shadow-[0_0_10px_rgba(34,211,238,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menuSections['Operasional Utama'][0]['icon'] }}"/>
                         </svg>
@@ -1063,8 +1073,8 @@
                 </a>
 
                 <!-- 2. Barang & Stok -->
-                <a href="{{ route('items.index') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('items.*') ? 'text-amber-400' : 'text-slate-400 hover:text-slate-200' }}">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('items.*') ? 'bg-amber-500/20 text-amber-400 border border-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
+                <a href="{{ route('items.index') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('items.*') ? 'dock-active text-amber-400' : 'text-slate-400 hover:text-slate-200' }}">
+                    <div class="dock-icon-box w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('items.*') ? 'bg-amber-500/20 text-amber-400 border border-amber-400/30 shadow-[0_0_10px_rgba(251,191,36,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menuSections['Operasional Utama'][2]['icon'] }}"/>
                         </svg>
@@ -1077,18 +1087,18 @@
                     <button type="button"
                        onclick="handleCenterScanClick(event)"
                        title="Buka Menu Aksi Cepat Scan Barcode & Kamera"
-                       class="group relative flex items-center justify-center w-13 h-13 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 text-white shadow-[0_0_20px_rgba(52,211,153,0.55)] border-2 border-emerald-300/80 transition-transform active:scale-90 hover:scale-105">
+                       class="dock-fab-btn group relative flex items-center justify-center w-13 h-13 rounded-full bg-gradient-to-tr from-emerald-600 via-teal-500 to-cyan-400 text-white shadow-[0_0_20px_rgba(52,211,153,0.55)] border-2 border-emerald-300/80 transition-transform active:scale-90 hover:scale-105">
                         <div class="absolute inset-0 rounded-full bg-emerald-400/30 animate-ping pointer-events-none"></div>
                         <svg class="w-6 h-6 relative z-10" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menuSections['Operasional Utama'][1]['icon'] }}"/>
                         </svg>
                     </button>
-                    <span class="text-[9px] font-extrabold uppercase font-mono-code text-emerald-400 mt-1 leading-none">SCAN</span>
+                    <span class="dock-fab-label text-[9px] font-extrabold uppercase font-mono-code text-emerald-400 mt-1 leading-none">SCAN</span>
                 </div>
 
                 <!-- 4. Berita Acara BAST/BAP -->
-                <a href="{{ route('handovers.index') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('handovers.*') ? 'text-sky-400' : 'text-slate-400 hover:text-slate-200' }}">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('handovers.*') ? 'bg-sky-500/20 text-sky-400 border border-sky-400/30 shadow-[0_0_10px_rgba(56,189,248,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
+                <a href="{{ route('handovers.index') }}" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold transition-all {{ request()->routeIs('handovers.*') ? 'dock-active text-sky-400' : 'text-slate-400 hover:text-slate-200' }}">
+                    <div class="dock-icon-box w-8 h-8 rounded-lg flex items-center justify-center transition-transform group-active:scale-95 {{ request()->routeIs('handovers.*') ? 'bg-sky-500/20 text-sky-400 border border-sky-400/30 shadow-[0_0_10px_rgba(56,189,248,0.3)]' : 'bg-slate-900/60 text-slate-400' }}">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $menuSections['Dokumen & Pelaporan'][0]['icon'] }}"/>
                         </svg>
@@ -1098,7 +1108,7 @@
 
                 <!-- 5. Drawer Lainnya -->
                 <button type="button" onclick="toggleMobileDrawer()" class="group flex flex-col items-center justify-center gap-1 py-1 text-[10px] font-bold text-slate-400 hover:text-white transition-all">
-                    <div class="w-8 h-8 rounded-lg flex items-center justify-center bg-slate-900/60 text-slate-400 group-hover:text-white transition-transform group-active:scale-95">
+                    <div class="dock-icon-box w-8 h-8 rounded-lg flex items-center justify-center bg-slate-900/60 text-slate-400 group-hover:text-white transition-transform group-active:scale-95">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                         </svg>
@@ -1219,13 +1229,20 @@
                 btn.classList.toggle('bg-white/15', isMatch);
                 btn.classList.toggle('border-sky-400', isMatch);
             });
+            var isProj = document.documentElement.classList.contains('aero-projector');
             var projState = document.getElementById('aero-projector-state');
             if (projState) {
-                var isProj = document.documentElement.classList.contains('aero-projector');
                 projState.textContent = isProj ? 'ON' : 'OFF';
                 projState.className = isProj
                     ? 'text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950'
                     : 'text-[10px] font-mono-code font-bold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300';
+            }
+            var aeroProjPill = document.getElementById('aero-proj-pill');
+            if (aeroProjPill) {
+                aeroProjPill.textContent = isProj ? 'ON' : 'OFF';
+                aeroProjPill.className = isProj
+                    ? 'px-2 py-0.5 rounded-full text-[10px] font-mono-code font-bold bg-indigo-600 text-white'
+                    : 'px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-slate-300 text-slate-700';
             }
         }
 
@@ -1263,15 +1280,15 @@
                 .then(function (data) {
                     var rows = (data && data.results) ? data.results : [];
                     if (rows.length === 0) {
-                        box.innerHTML = '<div class="p-3 text-xs text-slate-400 text-center">Tidak ditemukan data untuk "' + q.replace(/</g, '&lt;') + '"</div>';
+                        box.innerHTML = '<div class="p-3.5 text-xs text-slate-500 font-medium text-center">Tidak ditemukan data untuk "' + q.replace(/</g, '&lt;') + '"</div>';
                     } else {
                         box.innerHTML = rows.map(function (item) {
-                            return '<a href="' + item.url + '" class="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl hover:bg-sky-500/15 transition-colors">' +
+                            return '<a href="' + item.url + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-indigo-50 transition-colors">' +
                                 '<div class="min-w-0">' +
-                                    '<div class="text-xs font-bold text-white truncate">' + item.title + '</div>' +
-                                    '<div class="text-[11px] text-slate-300 truncate mt-0.5">' + item.subtitle + '</div>' +
+                                    '<div class="text-xs font-extrabold text-slate-900 truncate">' + item.title + '</div>' +
+                                    '<div class="text-[11px] text-slate-500 truncate mt-0.5">' + item.subtitle + '</div>' +
                                 '</div>' +
-                                '<span class="shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-400/35">' + item.type + ' • ' + item.badge + '</span>' +
+                                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">' + item.type + ' • ' + item.badge + '</span>' +
                             '</a>';
                         }).join('');
                     }
@@ -1301,6 +1318,15 @@
             }
         }
 
+        function toggleAeroThemeMenu(e) {
+            if (e) e.stopPropagation();
+            var menu = document.getElementById('aero-theme-menu');
+            if (menu) {
+                menu.classList.toggle('hidden');
+                syncThemePickerUI();
+            }
+        }
+
         function setAppTheme(theme) {
             var root = document.documentElement;
             root.classList.remove('theme-cyber', 'theme-aero');
@@ -1315,6 +1341,9 @@
             syncThemePickerUI();
             var menu = document.getElementById('theme-picker-menu');
             if (menu) menu.classList.add('hidden');
+            var aeroMenu = document.getElementById('aero-theme-menu');
+            if (aeroMenu) aeroMenu.classList.add('hidden');
+            setTimeout(renderAllBarcodes, 30);
         }
 
         function toggleAppTheme() {
@@ -1328,6 +1357,11 @@
             var menu = document.getElementById('theme-picker-menu');
             if (wrapper && menu && !wrapper.contains(e.target)) {
                 menu.classList.add('hidden');
+            }
+            var aeroWrap = document.getElementById('aero-theme-wrapper');
+            var aeroMenu = document.getElementById('aero-theme-menu');
+            if (aeroWrap && aeroMenu && !aeroWrap.contains(e.target)) {
+                aeroMenu.classList.add('hidden');
             }
             var searchWrap = document.getElementById('aero-global-search-wrap');
             var searchBox = document.getElementById('aero-global-search-results');
@@ -1486,6 +1520,7 @@
             var expiresAt = parseInt(storedExpires, 10);
             var timerEl = document.getElementById('session-countdown-timer');
             var mobileTimerEl = document.getElementById('session-countdown-mobile');
+            var aeroTimerEl = document.getElementById('aero-session-timer');
 
             function updateDisplay() {
                 var remainingMs = Math.max(0, expiresAt - Date.now());
@@ -1496,6 +1531,7 @@
 
                 if (timerEl) timerEl.textContent = timeText;
                 if (mobileTimerEl) mobileTimerEl.textContent = timeText;
+                if (aeroTimerEl) aeroTimerEl.textContent = timeText;
 
                 if (remainingSec <= 0) {
                     sessionStorage.removeItem('toc_session_expires_at');

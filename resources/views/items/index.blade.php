@@ -5,8 +5,38 @@
 @section('page_subtitle', 'Kelola daftar barang ber-barcode, stok gudang, serta pantau siapa user yang menambahkan barang')
 
 @section('content')
-    <!-- Top Action Bar -->
-    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <!-- Aero Glass Executive Header Banner (Hanya Tampil di Mode Aero Glass) -->
+    <div class="aero-only mb-6 rounded-[28px] bg-gradient-to-br from-slate-900 via-indigo-950 to-sky-950 text-white p-6 sm:p-7 shadow-[0_24px_60px_-24px_rgba(30,27,75,0.6)] relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-16 -right-12 w-72 h-72 rounded-full bg-sky-400/20 blur-3xl"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-sky-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <span>AERO GLASS VISUAL GALLERY • KATALOG BARANG &amp; ASET</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2.5">Master Barang &amp; Galeri Aset Gudang</h2>
+                <p class="text-xs sm:text-sm text-indigo-100/80 mt-1">Tampilan kartu visual modern lengkap dengan pratinjau foto, barcode siap unduh, status rak, dan aksi cepat.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button type="button" onclick="openModal('modal-add-item')"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white text-indigo-950 hover:bg-sky-50 text-xs sm:text-sm font-extrabold shadow-lg transition-all cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    <span>Tambah Barang</span>
+                </button>
+                <a href="{{ route('items.barcode-studio') }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs sm:text-sm font-bold transition-all">
+                    <span>Studio Barcode</span>
+                </a>
+                <button type="button" onclick="openModal('modal-add-category')"
+                        class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-full bg-indigo-500/30 hover:bg-indigo-500/50 border border-indigo-300/30 text-indigo-100 text-xs font-bold transition-all cursor-pointer">
+                    <span>+ Kategori</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Action Bar (Classic Cyber HUD & Mode Terang) -->
+    <div class="classic-only mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="openModal('modal-add-item')"
                     class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs sm:text-sm font-semibold shadow-xs transition-all">
@@ -91,10 +121,137 @@
         </div>
     </form>
 
-    <!-- Master Items Table (Desktop) & Smart Mobile Cards (Mobile) -->
+    <!-- Master Items Table (Classic) / Visual Gallery Grid (Aero Glass) & Smart Mobile Cards (Mobile) -->
     <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        <!-- TAMPILAN TABEL KHUSUS KOMPUTER / DESKTOP (MD+) -->
-        <div class="hidden md:block overflow-x-auto">
+        <!-- TAMPILAN GALERI KARTU VISUAL 3 KOLOM KHUSUS AERO GLASS EXECUTIVE (MD+) -->
+        <div class="aero-only hidden md:grid md:grid-cols-2 xl:grid-cols-3 gap-5 p-5">
+            @forelse ($items as $item)
+                @php $avStatus = $item->availability_status ?: 'sedia'; @endphp
+                <div class="aero-glass-card group rounded-[24px] overflow-hidden flex flex-col justify-between transition-all duration-300">
+                    <!-- Header Media Foto Besar -->
+                    <div>
+                        <div class="relative h-44 bg-gradient-to-br from-indigo-50 via-sky-50 to-slate-100 overflow-hidden">
+                            @if ($item->photo_url)
+                                <button type="button"
+                                        onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                        title="Klik untuk perbesar foto barang"
+                                        class="w-full h-full block cursor-pointer">
+                                    <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                                </button>
+                            @else
+                                <div class="w-full h-full flex flex-col items-center justify-center text-slate-400">
+                                    <svg class="w-10 h-10 opacity-45" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                    </svg>
+                                    <span class="text-[11px] font-bold uppercase tracking-wider mt-1.5 opacity-65">Belum Ada Foto</span>
+                                </div>
+                            @endif
+
+                            <!-- Floating Badges on Media -->
+                            <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-mono-code font-extrabold bg-slate-900/85 text-white backdrop-blur-md shadow-xs">
+                                    {{ $item->item_code }}
+                                </span>
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-bold bg-white/90 text-indigo-700 backdrop-blur-md shadow-xs">
+                                    {{ $item->item_type === 'asset' ? 'Aset Tetap' : 'Stok Gudang' }}
+                                </span>
+                            </div>
+
+                            <div class="absolute top-3 right-3">
+                                @if ($avStatus === 'sedia')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Sedia
+                                    </span>
+                                @elseif ($avStatus === 'sedang_keluar')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500 text-white shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Keluar
+                                    </span>
+                                @elseif ($avStatus === 'sedang_dipakai')
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-sky-600 text-white shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Dipakai
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-indigo-600 text-white shadow-sm">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-white"></span>Dipinjam
+                                    </span>
+                                @endif
+                            </div>
+
+                            <!-- Floating Stock Pill bottom right -->
+                            <div class="absolute bottom-3 right-3 px-3 py-1 rounded-2xl {{ $item->isLowStock() ? 'bg-rose-600 text-white' : 'bg-white/95 text-slate-900' }} backdrop-blur-md shadow-md border border-white/70">
+                                <span class="text-sm font-extrabold font-mono-code">{{ number_format($item->stock) }}</span>
+                                <span class="text-[10px] font-bold opacity-80 ml-0.5">{{ $item->unit }}</span>
+                            </div>
+                        </div>
+
+                        <!-- Isi Info Kartu -->
+                        <div class="p-4 space-y-3">
+                            <div>
+                                <div class="text-[11px] font-bold text-indigo-600 uppercase tracking-wider truncate">
+                                    {{ $item->category?->name ?? 'Tanpa Kategori' }} @if ($item->brand) • {{ $item->brand }} @endif
+                                </div>
+                                <h3 class="text-base font-extrabold text-slate-900 leading-snug mt-0.5 line-clamp-2">{{ $item->name }}</h3>
+                            </div>
+
+                            <!-- Lokasi Rak, Kondisi, dan Barcode Interaktif -->
+                            <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-indigo-50/60 border border-indigo-100/80">
+                                <div class="min-w-0 space-y-1">
+                                    <div class="text-[11px] text-slate-600 truncate">
+                                        Rak: <strong class="text-slate-900">{{ $item->storage_location ?: 'Gudang Utama' }}</strong>
+                                    </div>
+                                    <div class="text-[11px] text-slate-500 truncate">
+                                        Kondisi: <strong class="text-slate-800">{{ $item->condition_status }}</strong>
+                                    </div>
+                                    <div class="text-[10px] text-slate-400 truncate">
+                                        Min. {{ $item->min_stock }} {{ $item->unit }} • {{ $item->creator?->name ?? 'Admin' }}
+                                    </div>
+                                </div>
+
+                                <button type="button"
+                                        onclick="openBarcodeModal('{{ $item->barcode }}', '{{ addslashes($item->name) }}', '{{ $item->item_code }}', '{{ addslashes($item->category?->name ?? 'Tanpa Kategori') }}', '{{ addslashes($item->brand ?? '-') }}', '{{ $item->stock }} {{ $item->unit }}')"
+                                        title="Klik untuk perbesar & unduh barcode"
+                                        class="keep-light shrink-0 bg-white px-2 py-1 rounded-xl border border-slate-200 hover:border-indigo-400 shadow-2xs transition-all cursor-pointer">
+                                    <svg class="js-barcode max-w-[96px] h-auto block" data-barcode="{{ $item->barcode }}" data-height="16" data-width="0.85" data-fontsize="8" data-margin="1"></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Aksi Cepat -->
+                    <div class="px-4 pb-4 pt-1 flex flex-wrap items-center gap-1.5">
+                        <a href="{{ route('scan.index', ['barcode' => $item->barcode, 'mode' => 'in']) }}"
+                           class="flex-1 text-center py-2 px-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white text-xs font-extrabold shadow-xs transition-all">
+                            Scan
+                        </a>
+                        <a href="{{ route('items.stock-card', $item) }}" target="_blank"
+                           class="py-2 px-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition-all">
+                            Kartu Stok
+                        </a>
+                        <button type="button"
+                                data-item="{{ json_encode($item) }}"
+                                onclick="openEditItemModal(this)"
+                                class="py-2 px-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold transition-all cursor-pointer">
+                            Edit
+                        </button>
+                        <form action="{{ route('items.destroy', $item) }}" method="POST" class="inline"
+                              onsubmit="return confirm('Hapus barang ini dari penyimpanan?')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" title="Hapus Barang" class="py-2 px-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition-all cursor-pointer">
+                                Hapus
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @empty
+                <div class="col-span-full py-14 text-center text-sm text-slate-500">
+                    Tidak ada data barang yang ditemukan. Klik tombol <strong>"Tambah Barang"</strong> untuk mulai menambahkan.
+                </div>
+            @endforelse
+        </div>
+
+        <!-- TAMPILAN TABEL KHUSUS KOMPUTER / DESKTOP (CLASSIC CYBER HUD & TERANG) -->
+        <div class="classic-only hidden md:block overflow-x-auto">
             <table class="w-full text-left border-collapse table-fluid">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
