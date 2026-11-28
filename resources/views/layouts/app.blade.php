@@ -25,7 +25,7 @@
                 } else if (savedTheme !== 'light') {
                     document.documentElement.classList.add('theme-cyber');
                 }
-                var savedMood = localStorage.getItem('logiscan-aero-mood') || 'sovereign';
+                var savedMood = localStorage.getItem('logiscan-aero-mood') || 'spatial';
                 document.documentElement.setAttribute('data-aero-mood', savedMood);
                 if (localStorage.getItem('logiscan-projector') === '1') {
                     document.documentElement.classList.add('aero-projector');
@@ -586,13 +586,33 @@
 
         /* Tabel & Tombol Aksi di Mode Executive */
         html.theme-aero thead tr { background-color: var(--ae-surface-2) !important; }
-        html.theme-aero thead th { color: var(--ae-text-2) !important; font-weight: 700 !important; }
+        html.theme-aero thead th { color: var(--ae-text-2) !important; font-weight: 700 !important; letter-spacing: 0.04em !important; }
         html.theme-aero tbody tr:hover { background-color: var(--ae-surface-hover) !important; }
         html.theme-aero .from-emerald-600.to-teal-600 {
             background-image: none !important;
             background-color: var(--ae-accent) !important;
             color: var(--ae-accent-text) !important;
+            box-shadow: none !important;
         }
+        /* Pastikan kartu-kartu gelap bergaya Cyber di halaman lain ikut berubah jadi Frosted Glass */
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) [class*="from-[#0"]:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) [class*="bg-[#0"]:not(.keep-light),
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-slate-900:not(.keep-light) {
+            background-image: none !important;
+            background: var(--ae-surface) !important;
+            border-color: var(--ae-border-strong) !important;
+            backdrop-filter: var(--ae-blur) !important;
+            -webkit-backdrop-filter: var(--ae-blur) !important;
+            box-shadow: var(--ae-shadow) !important;
+        }
+        /* Pill/Badge lembut kaca agar tidak pakai gaya neon Cyber */
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-emerald-50,
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-emerald-50\/70 { background-color: var(--ae-ok-soft) !important; color: var(--ae-ok) !important; border-color: rgba(52, 211, 153, 0.25) !important; }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-cyan-50,
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-indigo-50,
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-blue-50 { background-color: var(--ae-info-soft) !important; color: var(--ae-info) !important; border-color: rgba(147, 197, 253, 0.25) !important; }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-amber-50 { background-color: var(--ae-warn-soft) !important; color: var(--ae-warn) !important; border-color: rgba(251, 191, 36, 0.25) !important; }
+        html.theme-aero:not([data-aero-mood="daylight"]):not(.aero-projector) .bg-rose-50 { background-color: var(--ae-danger-soft) !important; color: var(--ae-danger) !important; border-color: rgba(251, 113, 133, 0.25) !important; }
         html.theme-aero footer.bg-white\/80 {
             background: var(--ae-topbar) !important;
             border-top-color: var(--ae-border) !important;

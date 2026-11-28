@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Verifikasi OTP &amp; Password Baru — LOGISTIK.TOC Korps Brimob Polri</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('logiscan-theme') === 'aero') {
+                    document.documentElement.classList.add('theme-aero');
+                    document.documentElement.setAttribute('data-aero-mood', localStorage.getItem('logiscan-aero-mood') || 'spatial');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -49,6 +59,25 @@
             background: linear-gradient(90deg, #22e6b8 0%, #15c5e0 50%, #0b84f3 100%);
             box-shadow: 0 0 28px -2px rgba(21, 197, 224, 0.60);
         }
+
+        /* Tema Glass */
+        html.theme-aero body {
+            background: #0b1220 !important;
+            background-image:
+                radial-gradient(ellipse 65% 55% at 15% 10%, rgba(96, 165, 250, 0.24), transparent 60%),
+                radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.18), transparent 58%) !important;
+        }
+        html.theme-aero .toc-card {
+            background: rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(26px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 28px 60px -20px rgba(2, 6, 23, 0.75) !important;
+        }
+        html.theme-aero .toc-input { background: rgba(255,255,255,0.09) !important; border-color: rgba(255,255,255,0.18) !important; box-shadow: none !important; }
+        html.theme-aero .toc-input:focus { border-color: #7dd3fc !important; box-shadow: 0 0 0 3px rgba(125,211,252,0.22) !important; }
+        html.theme-aero .toc-btn-submit { background: #7dd3fc !important; color: #061426 !important; box-shadow: 0 8px 24px -6px rgba(125,211,252,0.45) !important; }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-btn-submit { background: #D4AF63 !important; color: #0A0C10 !important; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-200 relative overflow-x-hidden p-4">

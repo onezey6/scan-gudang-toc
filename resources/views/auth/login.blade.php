@@ -5,6 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LOGISTIK.TOC — Secure System Terminal (Korps Brimob Polri)</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('logiscan-theme') || 'cyber';
+                if (savedTheme === 'aero') {
+                    document.documentElement.classList.add('theme-aero');
+                    document.documentElement.setAttribute('data-aero-mood', localStorage.getItem('logiscan-aero-mood') || 'spatial');
+                }
+            } catch (e) {}
+        })();
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -157,6 +168,67 @@
 
         .toc-btn-submit:active {
             transform: translateY(0);
+        }
+
+        /* ═══ TEMA GLASS (AERO GLASS) KHUSUS HALAMAN LOGIN — TANPA CYBER NEON/LASER ═══ */
+        html.theme-aero body {
+            font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important;
+            background: #0b1220 !important;
+            background-image:
+                radial-gradient(ellipse 65% 55% at 15% 10%, rgba(96, 165, 250, 0.24), transparent 60%),
+                radial-gradient(ellipse 55% 45% at 88% 18%, rgba(56, 189, 248, 0.18), transparent 58%),
+                radial-gradient(ellipse 60% 50% at 50% 95%, rgba(129, 140, 248, 0.16), transparent 60%) !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] body {
+            background: #eef2f7 !important;
+            background-image: radial-gradient(ellipse 70% 45% at 85% 0%, rgba(13, 122, 99, 0.10), transparent 60%) !important;
+            color: #0f172a !important;
+        }
+        html.theme-aero .laser-sweep-beam,
+        html.theme-aero #cyber-particles-canvas,
+        html.theme-aero .cyber-bg-motion { display: none !important; }
+        html.theme-aero .toc-card {
+            background: rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(26px) saturate(150%) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(150%) !important;
+            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 28px 60px -20px rgba(2, 6, 23, 0.75) !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-card {
+            background: rgba(255, 255, 255, 0.85) !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-card h1,
+        html.theme-aero[data-aero-mood="daylight"] .toc-card label { color: #0f172a !important; }
+        html.theme-aero .toc-input {
+            background: rgba(255, 255, 255, 0.09) !important;
+            border-color: rgba(255, 255, 255, 0.18) !important;
+            box-shadow: none !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-input {
+            background: #f8fafc !important;
+            color: #0f172a !important;
+            border-color: #cbd5e1 !important;
+        }
+        html.theme-aero .toc-input:focus {
+            border-color: #7dd3fc !important;
+            box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.22) !important;
+        }
+        html.theme-aero .toc-btn-submit {
+            background: #7dd3fc !important;
+            color: #061426 !important;
+            box-shadow: 0 8px 24px -6px rgba(125, 211, 252, 0.45) !important;
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-btn-submit {
+            background: #D4AF63 !important;
+            color: #0A0C10 !important;
+            box-shadow: 0 8px 24px -6px rgba(212, 175, 99, 0.4) !important;
+        }
+        html.theme-aero[data-aero-mood="daylight"] .toc-btn-submit {
+            background: #0D7A63 !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
         }
     </style>
 </head>
