@@ -11,6 +11,7 @@
                 var savedTheme = localStorage.getItem('logiscan-theme') || 'cyber';
                 if (savedTheme === 'aero') {
                     var mood = localStorage.getItem('logiscan-aero-mood') || 'spatial';
+                    if (mood === 'daylight') mood = 'spatial';
                     document.documentElement.classList.add('theme-aero');
                     document.documentElement.setAttribute('data-aero-mood', mood);
                     if (mood === 'sovereign') {
@@ -697,7 +698,6 @@
         <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold">
             <button type="button" onclick="setLoginTheme('cyber','spatial')" class="px-2.5 py-1 rounded-lg text-cyan-300 hover:bg-white/10 transition cursor-pointer">Cyber</button>
             <button type="button" onclick="setLoginTheme('aero','sovereign')" class="px-2.5 py-1 rounded-lg text-amber-300 hover:bg-white/10 transition cursor-pointer">Gold</button>
-            <button type="button" onclick="setLoginTheme('aero','daylight')" class="px-2.5 py-1 rounded-lg text-emerald-300 hover:bg-white/10 transition cursor-pointer">Light</button>
             <button type="button" onclick="setLoginTheme('aero','spatial')" class="px-2.5 py-1 rounded-lg text-sky-300 hover:bg-white/10 transition cursor-pointer">Glass</button>
         </div>
     </div>

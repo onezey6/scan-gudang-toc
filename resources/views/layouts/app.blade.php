@@ -26,6 +26,7 @@
                     document.documentElement.classList.add('theme-cyber');
                 }
                 var savedMood = localStorage.getItem('logiscan-aero-mood') || 'spatial';
+                if (savedMood === 'daylight') savedMood = 'spatial';
                 document.documentElement.setAttribute('data-aero-mood', savedMood);
                 if (localStorage.getItem('logiscan-projector') === '1') {
                     document.documentElement.classList.add('aero-projector');
@@ -1249,19 +1250,13 @@
 
                     <!-- Right Controls: 3-Mood Executive Switcher + Theme Switcher + Session + Avatar + Logout -->
                     <div class="flex items-center gap-2 shrink-0">
-                        <!-- 3 Curated Executive Moods: Gold / Light / Glass (Tampil di Desktop & HP) -->
+                        <!-- 2 Curated Executive Moods: Gold / Glass (Tampil di Desktop & HP) -->
                         <div class="inline-flex items-center p-[2px] sm:p-[3px] rounded-[9px] sm:rounded-[10px] gap-0.5" style="background:var(--ae-surface-2);border:1px solid var(--ae-border);">
                             <button type="button" data-aero-mood-btn="sovereign" onclick="setAeroMood('sovereign')"
                                     title="Command Gold (Obsidian & Champagne Gold)"
                                     class="ae-mood-btn inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-[7px] text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-all">
                                 <span class="w-2 h-2 rounded-full shrink-0" style="background:#D4AF63;"></span>
                                 <span>Gold</span>
-                            </button>
-                            <button type="button" data-aero-mood-btn="daylight" onclick="setAeroMood('daylight')"
-                                    title="Executive Light (Alabaster & Precision Emerald)"
-                                    class="ae-mood-btn inline-flex items-center gap-1 sm:gap-1.5 px-1.5 sm:px-2.5 py-1 sm:py-1.5 rounded-[7px] text-[10px] sm:text-[11px] font-semibold cursor-pointer transition-all">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background:#0D7A63;"></span>
-                                <span>Light</span>
                             </button>
                             <button type="button" data-aero-mood-btn="spatial" onclick="setAeroMood('spatial')"
                                     title="Spatial Glass (Frosted VisionOS Slate)"
