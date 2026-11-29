@@ -1045,7 +1045,7 @@
                             </div>
                             @if (!empty($menu['live']))
                                 <span class="sidebar-hide-on-collapse inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold rounded-full {{ $isActive ? 'bg-white/20 text-white' : 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
                                     LIVE
                                 </span>
                             @endif
@@ -1377,7 +1377,7 @@
             </div>
 
             <!-- Classic Top Header Bar (Cyber HUD & Mode Terang) -->
-            <header class="classic-header no-print sticky top-0 z-20 bg-white/85 backdrop-blur-md border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs">
+            <header class="classic-header no-print sticky top-0 z-20 bg-white/95 border-b border-slate-200/80 px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2.5 sm:gap-4 shadow-2xs">
                 <div class="flex items-center gap-2 sm:gap-3 min-w-0">
                     <!-- Mobile Brand Icon & Logo TOC -->
                     <a href="{{ route('dashboard') }}" class="lg:hidden flex items-center gap-2 shrink-0">
@@ -1672,7 +1672,7 @@
             </main>
 
             <!-- Footer -->
-            <footer class="no-print border-t border-slate-200/80 bg-white/80 backdrop-blur px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <footer class="no-print border-t border-slate-200/80 bg-white/95 px-4 sm:px-6 lg:px-8 py-3.5 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span>&copy; {{ date('Y') }} <strong class="text-slate-800">LogiScan Pro</strong> — Sistem Gudang Penyimpanan & Scan Barcode Logistik (Laravel 12)</span>

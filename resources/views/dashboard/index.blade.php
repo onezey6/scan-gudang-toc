@@ -12,11 +12,11 @@
     <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
         <!-- Main Hero Card (Col-Span-6) -->
         <div class="lg:col-span-6 relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#0B1120] via-[#0F172A] to-emerald-950/80 text-white shadow-xl border border-slate-800 flex flex-col justify-between">
-            <div class="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
+            <div class="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.20),transparent_70%)]"></div>
             <div>
                 <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
                     <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
                         <span>SISTEM REAL-TIME AKTIF</span>
                     </div>
                     <span class="text-[11px] font-mono font-semibold text-cyan-400 bg-cyan-950/50 border border-cyan-800/40 px-2.5 py-0.5 rounded-full">
@@ -250,14 +250,14 @@
         <div class="p-4 sm:p-5 bg-gradient-to-r from-[#070D18] via-[#0B1528] to-[#070D18] border-b border-cyan-500/20 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-emerald-500/30 border border-cyan-400/50 flex items-center justify-center text-cyan-300 shadow-[0_0_15px_rgba(34,211,238,0.3)] shrink-0">
-                    <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                     </svg>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
                         <h3 class="text-sm sm:text-base font-extrabold uppercase tracking-wide text-white">Status Ketersediaan Barang Gudang (Real-Time HUD)</h3>
-                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-black uppercase tracking-wider animate-pulse">SYNC BAST & BAP</span>
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-black uppercase tracking-wider">SYNC BAST & BAP</span>
                     </div>
                     <p class="text-xs text-slate-300 mt-0.5">Klik salah satu kartu di bawah untuk menyaring <strong>Tabel Informasi Barang</strong> secara instan</p>
                 </div>
