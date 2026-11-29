@@ -117,7 +117,7 @@
                             <td class="py-3.5 px-4 align-top">
                                 <div class="flex items-start gap-2.5">
                                     @if ($m->item?->photo_url)
-                                        <button type="button" onclick="openPhotoLightbox('{{ $m->item->photo_url }}', '{{ addslashes($m->item->name) }}')"
+                                        <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($m->item->photo_url) }}, {{ \Illuminate\Support\Js::from($m->item->name) }})"
                                                 class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                             <img src="{{ $m->item->photo_url }}" alt="{{ $m->item->name }}" class="w-full h-full object-cover">
                                         </button>

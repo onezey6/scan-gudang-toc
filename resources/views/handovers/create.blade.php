@@ -582,7 +582,7 @@
                 var brandText = item.brand ? ('Merk: ' + item.brand) : 'Merk: -';
                 var locText = item.storage_location ? ('Lokasi: ' + item.storage_location) : 'Lokasi: Gudang';
                 var stockText = 'Stok: ' + item.stock + ' ' + (item.unit || 'Unit');
-                infoEl.innerHTML = '<span class="font-bold text-emerald-600 dark:text-emerald-400">' + stockText + '</span> • <span class="text-slate-600 dark:text-slate-400">' + brandText + '</span> • <span class="text-slate-500">' + locText + '</span>';
+                infoEl.innerHTML = '<span class="font-bold text-emerald-600 dark:text-emerald-400">' + escapeHtml(stockText) + '</span> • <span class="text-slate-600 dark:text-slate-400">' + escapeHtml(brandText) + '</span> • <span class="text-slate-500">' + escapeHtml(locText) + '</span>';
             }
         } else {
             if (thumbImg) {
@@ -625,7 +625,7 @@
         var optionsHtml = '';
         itemsCatalog.forEach(function (it) {
             var sel = (selectedItemId && parseInt(selectedItemId, 10) === parseInt(it.id, 10)) ? 'selected' : '';
-            optionsHtml += '<option value="' + it.id + '" ' + sel + '>[' + it.barcode + '] ' + it.name + ' (' + it.stock + ' ' + it.unit + ' • ' + it.availability_label + ')</option>';
+            optionsHtml += '<option value="' + escapeHtml(it.id) + '" ' + sel + '>[' + escapeHtml(it.barcode) + '] ' + escapeHtml(it.name) + ' (' + escapeHtml(it.stock) + ' ' + escapeHtml(it.unit) + ' • ' + escapeHtml(it.availability_label) + ')</option>';
         });
 
         var col0Html =

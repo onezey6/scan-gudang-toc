@@ -240,10 +240,9 @@ class HandoverController extends Controller
                         'updated_by' => $user->id,
                     ]);
                 } else {
-                    // Tetap sinkronkan status ketersediaan barang meskipun stok tidak dikurangi
+                    // Dokumen administratif tanpa mutasi stok tidak boleh mengubah status ketersediaan fisik
                     $item->update([
                         'condition_status' => $row['condition_status'],
-                        'availability_status' => $rowAvailability,
                         'updated_by' => $user->id,
                     ]);
                 }
@@ -326,17 +325,52 @@ class HandoverController extends Controller
     public function destroy(Request $request, HandoverDocument $handover)
     {
         $docNo = $handover->document_no;
-        $handover->delete();
+
+        DB::transaction(function () use ($handover) {
+            $movements = StockMovement::where('handover_document_id', $handover->id)
+                ->lockForUpdate()
+                ->get();
+
+            foreach ($movements as $movement) {
+                $item = Item::lockForUpdate()->find($movement->item_id);
+                if ($item) {
+                    $currentStock = (int) $item->stock;
+                    if ($movement->movement_type === 'out') {
+                        $restoredStock = $currentStock + (int) $movement->quantity;
+                        $newAvailability = $restoredStock > 0 ? Item::STATUS_SEDIA : $item->availability_status;
+                    } else {
+                        $restoredStock = max(0, $currentStock - (int) $movement->quantity);
+                        $newAvailability = $restoredStock > 0 ? Item::STATUS_SEDIA : Item::STATUS_SEDANG_KELUAR;
+                    }
+
+                    $item->update([
+                        'stock' => $restoredStock,
+                        'availability_status' => $newAvailability,
+                        'updated_by' => Auth::id(),
+                    ]);
+                }
+
+                $movement->delete();
+            }
+
+            if ($handover->document_type === 'bap' && !empty($handover->related_bast_id)) {
+                HandoverDocument::where('id', $handover->related_bast_id)
+                    ->where('status', 'returned')
+                    ->update(['status' => 'active']);
+            }
+
+            $handover->delete();
+        });
 
         AccessLog::record(
             'activity',
-            "Memindahkan Berita Acara {$docNo} ke Sampah (Soft Delete)",
+            "Memindahkan Berita Acara {$docNo} ke Sampah (Soft Delete & Rollback Stok)",
             Auth::user(),
             $request
         );
 
         return redirect()->route('handovers.index')
-            ->with('success', "Berita Acara {$docNo} berhasil dipindahkan ke Sampah. Anda dapat memulihkannya kapan saja di Menu Sampah.");
+            ->with('success', "Berita Acara {$docNo} berhasil dipindahkan ke Sampah dan mutasi stoknya telah dipulihkan.");
     }
 
     public function destroyPhoto(HandoverDocument $handover, HandoverPhoto $photo)

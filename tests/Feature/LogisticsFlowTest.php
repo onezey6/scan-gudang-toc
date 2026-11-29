@@ -726,4 +726,102 @@ class LogisticsFlowTest extends TestCase
                 'title' => $item->name,
             ]);
     }
+
+    public function test_scan_out_preserves_sedia_status_when_stock_remains_and_updates_when_empty(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        $item = Item::firstOrFail();
+        $item->update(['stock' => 5, 'availability_status' => Item::STATUS_SEDIA]);
+
+        // Scan keluar 2 unit -> sisa 3 unit (> 0), status master harus tetap 'sedia'
+        $this->post(route('scan.process'), [
+            'barcode' => $item->barcode,
+            'movement_type' => 'out',
+            'quantity' => 2,
+            'availability_status' => Item::STATUS_SEDANG_KELUAR,
+            'scan_method' => 'manual',
+        ])->assertRedirect();
+
+        $item->refresh();
+        $this->assertEquals(3, $item->stock);
+        $this->assertEquals(Item::STATUS_SEDIA, $item->availability_status);
+
+        // Scan keluar 3 unit lagi -> sisa 0 unit, status berubah menjadi 'sedang_keluar'
+        $this->post(route('scan.process'), [
+            'barcode' => $item->barcode,
+            'movement_type' => 'out',
+            'quantity' => 3,
+            'availability_status' => Item::STATUS_SEDANG_KELUAR,
+            'scan_method' => 'manual',
+        ])->assertRedirect();
+
+        $item->refresh();
+        $this->assertEquals(0, $item->stock);
+        $this->assertEquals(Item::STATUS_SEDANG_KELUAR, $item->availability_status);
+    }
+
+    public function test_handover_sync_stock_false_and_destroy_rollback_consistency(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        $item = Item::firstOrFail();
+        $item->update(['stock' => 6, 'availability_status' => Item::STATUS_SEDIA]);
+
+        // 1. BAST administratif (sync_stock = 0) tidak boleh mengubah stok maupun availability_status
+        $this->post(route('handovers.store'), [
+            'document_type' => 'bast',
+            'loan_type' => 'pinjam_pakai',
+            'document_date' => now()->toDateString(),
+            'first_party_name' => 'Admin Gudang',
+            'second_party_name' => 'Penerima Non-Stok',
+            'sync_stock' => 0,
+            'items' => [
+                [
+                    'item_id' => $item->id,
+                    'quantity' => 2,
+                    'condition_status' => 'Baik',
+                    'availability_status' => Item::STATUS_SEDANG_DIPINJAM,
+                ],
+            ],
+        ])->assertRedirect();
+
+        $item->refresh();
+        $this->assertEquals(6, $item->stock);
+        $this->assertEquals(Item::STATUS_SEDIA, $item->availability_status);
+
+        // 2. BAST sinkron stok (sync_stock = 1) memotong stok, lalu hapus BAST me-rollback stok & menghapus mutasi
+        $this->post(route('handovers.store'), [
+            'document_type' => 'bast',
+            'loan_type' => 'pinjam_pakai',
+            'document_date' => now()->toDateString(),
+            'first_party_name' => 'Admin Gudang',
+            'second_party_name' => 'Penerima Rollback Uji',
+            'sync_stock' => 1,
+            'items' => [
+                [
+                    'item_id' => $item->id,
+                    'quantity' => 6,
+                    'condition_status' => 'Baik',
+                    'availability_status' => Item::STATUS_SEDANG_DIPINJAM,
+                ],
+            ],
+        ])->assertRedirect();
+
+        $item->refresh();
+        $this->assertEquals(0, $item->stock);
+        $this->assertEquals(Item::STATUS_SEDANG_DIPINJAM, $item->availability_status);
+
+        $bast = HandoverDocument::where('second_party_name', 'Penerima Rollback Uji')->firstOrFail();
+        $this->assertDatabaseHas('stock_movements', ['handover_document_id' => $bast->id]);
+
+        $this->delete(route('handovers.destroy', $bast))->assertRedirect(route('handovers.index'));
+
+        $item->refresh();
+        $this->assertEquals(6, $item->stock);
+        $this->assertEquals(Item::STATUS_SEDIA, $item->availability_status);
+        $this->assertDatabaseMissing('stock_movements', ['handover_document_id' => $bast->id]);
+    }
 }

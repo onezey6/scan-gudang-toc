@@ -311,7 +311,7 @@
                                     <td class="py-3 px-4 align-top">
                                         <div class="flex items-start gap-2.5">
                                             @if ($scan->item?->photo_url)
-                                                <button type="button" onclick="openPhotoLightbox('{{ $scan->item->photo_url }}', '{{ addslashes($scan->item->name) }}')"
+                                                <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($scan->item->photo_url) }}, {{ \Illuminate\Support\Js::from($scan->item->name) }})"
                                                         class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                                     <img src="{{ $scan->item->photo_url }}" alt="{{ $scan->item->name }}" class="w-full h-full object-cover">
                                                 </button>
@@ -366,7 +366,7 @@
 
                             <div class="flex items-start gap-2.5">
                                 @if ($scan->item?->photo_url)
-                                    <button type="button" onclick="openPhotoLightbox('{{ $scan->item->photo_url }}', '{{ addslashes($scan->item->name) }}')"
+                                    <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($scan->item->photo_url) }}, {{ \Illuminate\Support\Js::from($scan->item->name) }})"
                                             class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                         <img src="{{ $scan->item->photo_url }}" alt="{{ $scan->item->name }}" class="w-full h-full object-cover">
                                     </button>
@@ -545,7 +545,10 @@
         fetch('{{ route('scan.lookup') }}?barcode=' + encodeURIComponent(cleanCode), {
             headers: { 'Accept': 'application/json' }
         })
-        .then(function (r) { return r.json(); })
+        .then(function (r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
         .then(function (data) {
             var card = document.getElementById('detected-item-card');
             var errCard = document.getElementById('detected-error-card');
@@ -570,8 +573,16 @@
 
                 var photoBox = document.getElementById('det_photo_box');
                 if (photoBox) {
+                    photoBox.innerHTML = '';
                     if (data.item.photo_url) {
-                        photoBox.innerHTML = '<img src="' + data.item.photo_url + '" alt="Foto Barang" class="w-full h-full object-cover cursor-pointer" onclick="openPhotoLightbox(\'' + data.item.photo_url + '\', \'' + (data.item.name || '').replace(/\'/g, '') + '\')">';
+                        var img = document.createElement('img');
+                        img.src = data.item.photo_url;
+                        img.alt = 'Foto Barang';
+                        img.className = 'w-full h-full object-cover cursor-pointer';
+                        img.addEventListener('click', function () {
+                            openPhotoLightbox(data.item.photo_url, data.item.name || '');
+                        });
+                        photoBox.appendChild(img);
                     } else {
                         photoBox.innerHTML = '<svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>';
                     }
@@ -600,7 +611,15 @@
                 errCard.textContent = data.message || 'Barang dengan barcode tersebut belum terdaftar.';
             }
         })
-        .catch(function () {});
+        .catch(function () {
+            var card = document.getElementById('detected-item-card');
+            var errCard = document.getElementById('detected-error-card');
+            if (card) card.classList.add('hidden');
+            if (errCard) {
+                errCard.classList.remove('hidden');
+                errCard.textContent = 'Gagal memeriksa barcode ke server. Periksa koneksi jaringan Anda lalu coba lagi.';
+            }
+        });
     }
 
     function setCameraButtonLabel(text) {

@@ -168,19 +168,23 @@ class ScanController extends Controller
                     'quantity' => $qty,
                     'stock_before' => $stockBefore,
                     'stock_after' => $stockAfter,
-                    'source_destination' => $validated['source_destination']
+                    'source_destination' => ($validated['source_destination'] ?? null)
                         ?: ($type === 'in' ? 'Penerimaan Gudang Penyimpanan' : 'Pengeluaran Barang Logistik'),
-                    'partner_name' => $validated['partner_name'] ?: '-',
+                    'partner_name' => ($validated['partner_name'] ?? null) ?: '-',
                     'scan_method' => $validated['scan_method'] ?? 'scanner_device',
                     'notes' => $validated['notes'] ?? null,
                     'scanned_at' => now(),
                 ]);
 
-                $newAvailability = $type === 'in'
-                    ? Item::STATUS_SEDIA
-                    : (in_array($request->input('availability_status'), [Item::STATUS_SEDANG_KELUAR, Item::STATUS_SEDANG_DIPAKAI, Item::STATUS_SEDANG_DIPINJAM], true)
+                if ($type === 'in') {
+                    $newAvailability = $stockAfter > 0 ? Item::STATUS_SEDIA : $item->availability_status;
+                } elseif ($stockAfter > 0) {
+                    $newAvailability = Item::STATUS_SEDIA;
+                } else {
+                    $newAvailability = in_array($request->input('availability_status'), [Item::STATUS_SEDANG_KELUAR, Item::STATUS_SEDANG_DIPAKAI, Item::STATUS_SEDANG_DIPINJAM], true)
                         ? $request->input('availability_status')
-                        : Item::STATUS_SEDANG_KELUAR);
+                        : Item::STATUS_SEDANG_KELUAR;
+                }
 
                 $item->update([
                     'stock' => $stockAfter,

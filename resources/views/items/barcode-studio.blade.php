@@ -547,9 +547,9 @@
         checks.forEach(function (chk) {
             var id = chk.getAttribute('data-id');
             var name = chk.getAttribute('data-name');
-            var code = chk.getAttribute('data-code');
+            var code = escapeHtml(chk.getAttribute('data-code'));
             var barcode = chk.getAttribute('data-barcode');
-            var location = chk.getAttribute('data-location') || 'Gudang TOC';
+            var location = escapeHtml(chk.getAttribute('data-location') || 'Gudang TOC');
             var copiesInput = document.getElementById('copies_' + id);
             var copies = parseInt(copiesInput ? copiesInput.value : '1', 10) || 1;
 

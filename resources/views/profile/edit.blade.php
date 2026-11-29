@@ -651,7 +651,10 @@
                 },
                 body: JSON.stringify({})
             })
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.json();
+            })
             .then(data => {
                 btn.disabled = false;
                 btn.innerHTML = 'Tes Kirim Pesan ke Telegram';
@@ -683,7 +686,10 @@
             if (!badge) return;
 
             fetch('{{ route('wa-bot.status', [], false) }}', { headers: { 'Accept': 'application/json' } })
-                .then(r => r.json())
+                .then(r => {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
                 .then(data => {
                     if (data.connected) {
                         badge.textContent = 'TERHUBUNG';
@@ -739,7 +745,10 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify({ phone: phone })
             })
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
             .then(data => {
                 btn.disabled = false;
                 btn.textContent = 'Tes Kirim Bot WA';
@@ -761,7 +770,10 @@
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' },
                 body: JSON.stringify({})
             })
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
             .then(data => {
                 btn.disabled = false;
                 btn.textContent = 'Kirim Pengingat BAST Sekarang';
@@ -779,10 +791,16 @@
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}', 'Accept': 'application/json' }
             })
-            .then(r => r.json())
+            .then(r => {
+                if (!r.ok) throw new Error('HTTP ' + r.status);
+                return r.json();
+            })
             .then(data => {
                 showWaFeedback(!!data.success, data.message || 'Sesi diputus.');
                 setTimeout(refreshWaBotStatus, 1200);
+            })
+            .catch(() => {
+                showWaFeedback(false, 'Gagal memutus sesi WhatsApp Bot. Periksa koneksi server.');
             });
         }
 

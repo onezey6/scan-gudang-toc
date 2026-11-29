@@ -1965,7 +1965,10 @@
                 fetch('{{ route('global.search') }}?q=' + encodeURIComponent(q), {
                     headers: { 'Accept': 'application/json' }
                 })
-                .then(function (r) { return r.json(); })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
                 .then(function (data) {
                     var rows = (data && data.results) ? data.results : [];
                     if (rows.length === 0) {
@@ -1983,7 +1986,10 @@
                     }
                     box.classList.remove('hidden');
                 })
-                .catch(function () {});
+                .catch(function () {
+                    box.innerHTML = '<div class="p-3.5 text-xs font-medium text-center text-rose-400">Gagal memuat hasil pencarian. Periksa koneksi Anda.</div>';
+                    box.classList.remove('hidden');
+                });
             }, 180);
         }
 
@@ -2472,6 +2478,58 @@
                 try { navigator.vibrate(25); } catch (err) {}
             }
         }, { passive: true });
+
+        // Global Double-Submit Protection untuk semua form mutasi (POST/PUT/PATCH/DELETE)
+        window.resetFormSubmitLock = function(form) {
+            if (!form) return;
+            delete form.dataset.submitting;
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function(btn) {
+                btn.disabled = false;
+                btn.classList.remove('opacity-60', 'cursor-not-allowed');
+                if (btn.dataset.originalHtml !== undefined) {
+                    btn.innerHTML = btn.dataset.originalHtml;
+                } else if (btn.dataset.originalValue !== undefined) {
+                    btn.value = btn.dataset.originalValue;
+                }
+            });
+        };
+
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (!form || form.tagName !== 'FORM') return;
+            if (e.defaultPrevented) return;
+
+            const method = (form.getAttribute('method') || 'GET').toUpperCase();
+            if (method === 'GET' || form.hasAttribute('data-no-submit-lock')) return;
+
+            if (form.dataset.submitting === 'true') {
+                e.preventDefault();
+                return;
+            }
+
+            form.dataset.submitting = 'true';
+            form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach(function(btn) {
+                if (btn.tagName === 'INPUT') {
+                    if (btn.dataset.originalValue === undefined) {
+                        btn.dataset.originalValue = btn.value;
+                    }
+                    btn.value = 'Memproses...';
+                } else {
+                    if (btn.dataset.originalHtml === undefined) {
+                        btn.dataset.originalHtml = btn.innerHTML;
+                    }
+                    btn.textContent = 'Memproses...';
+                }
+                btn.disabled = true;
+                btn.classList.add('opacity-60', 'cursor-not-allowed');
+            });
+        });
+
+        window.addEventListener('pageshow', function() {
+            document.querySelectorAll('form[data-submitting="true"]').forEach(function(form) {
+                window.resetFormSubmitLock(form);
+            });
+        });
     </script>
 
     @stack('scripts')

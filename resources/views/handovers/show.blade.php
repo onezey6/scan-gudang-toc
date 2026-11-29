@@ -135,7 +135,7 @@
                                 <td class="py-3 px-3.5">
                                     <div class="flex items-center gap-2.5">
                                         @if ($hi->item?->photo_url)
-                                            <button type="button" onclick="openPhotoLightbox('{{ $hi->item->photo_url }}', '{{ addslashes($hi->item->name) }}')"
+                                            <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($hi->item->photo_url) }}, {{ \Illuminate\Support\Js::from($hi->item->name) }})"
                                                     class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                                 <img src="{{ $hi->item->photo_url }}" alt="{{ $hi->item->name }}" class="w-full h-full object-cover">
                                             </button>
@@ -204,7 +204,7 @@
                         <div class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 flex flex-col justify-between gap-2">
                             <div>
                                 <button type="button"
-                                        onclick="openPhotoLightbox('{{ $photo->photo_url }}', '{{ addslashes($photo->caption ?: 'Foto Bukti ' . $handover->document_no) }}')"
+                                        onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($photo->photo_url) }}, {{ \Illuminate\Support\Js::from($photo->caption ?: 'Foto Bukti ' . $handover->document_no) }})"
                                         class="w-full h-36 rounded-lg overflow-hidden border border-slate-200 bg-white block group">
                                     <img src="{{ $photo->photo_url }}" alt="Foto Bukti" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
                                 </button>

@@ -389,7 +389,7 @@
                                     <td class="py-3 px-4 align-middle">
                                         <div class="flex items-center gap-3">
                                             @if ($stItem->photo_url)
-                                                <button type="button" onclick="openPhotoLightbox('{{ $stItem->photo_url }}', '{{ addslashes($stItem->name) }}')"
+                                                <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($stItem->photo_url) }}, {{ \Illuminate\Support\Js::from($stItem->name) }})"
                                                         class="w-10 h-10 rounded-lg overflow-hidden border border-slate-700 shrink-0 hover:scale-105 transition-transform">
                                                     <img src="{{ $stItem->photo_url }}" alt="{{ $stItem->name }}" class="w-full h-full object-cover">
                                                 </button>
@@ -697,7 +697,7 @@
                                     <td class="py-3.5 px-4 align-top">
                                         <div class="flex items-start gap-2.5">
                                             @if ($m->item?->photo_url)
-                                                <button type="button" onclick="openPhotoLightbox('{{ $m->item->photo_url }}', '{{ addslashes($m->item->name) }}')"
+                                                <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($m->item->photo_url) }}, {{ \Illuminate\Support\Js::from($m->item->name) }})"
                                                         class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                                     <img src="{{ $m->item->photo_url }}" alt="{{ $m->item->name }}" class="w-full h-full object-cover">
                                                 </button>
@@ -767,7 +767,7 @@
 
                             <div class="flex items-start gap-2.5">
                                 @if ($m->item?->photo_url)
-                                    <button type="button" onclick="openPhotoLightbox('{{ $m->item->photo_url }}', '{{ addslashes($m->item->name) }}')"
+                                    <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($m->item->photo_url) }}, {{ \Illuminate\Support\Js::from($m->item->name) }})"
                                             class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                         <img src="{{ $m->item->photo_url }}" alt="{{ $m->item->name }}" class="w-full h-full object-cover">
                                     </button>
@@ -816,7 +816,7 @@
                                     <td class="py-3 px-4 align-top">
                                         <div class="flex items-start gap-2.5">
                                             @if ($item->photo_url)
-                                                <button type="button" onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                                <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($item->photo_url) }}, {{ \Illuminate\Support\Js::from($item->name) }})"
                                                         class="w-9 h-9 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                                     <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
                                                 </button>
@@ -870,7 +870,7 @@
                         <div class="card-elevated bg-white p-3 rounded-xl border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 @if ($item->photo_url)
-                                    <button type="button" onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                    <button type="button" onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($item->photo_url) }}, {{ \Illuminate\Support\Js::from($item->name) }})"
                                             class="w-10 h-10 rounded-lg overflow-hidden border border-slate-200 shrink-0">
                                         <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
                                     </button>

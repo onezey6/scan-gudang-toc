@@ -136,7 +136,7 @@
                              style="background:var(--ae-surface-2);border-bottom:1px solid var(--ae-border);">
                             @if ($item->photo_url)
                                 <button type="button"
-                                        onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                        onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($item->photo_url) }}, {{ \Illuminate\Support\Js::from($item->name) }})"
                                         title="Klik untuk perbesar foto barang"
                                         class="absolute inset-0 w-full h-full block overflow-hidden cursor-pointer group">
                                     <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover opacity-55 group-hover:scale-105 transition-transform duration-500">
@@ -157,7 +157,7 @@
 
                             <div class="relative z-10 mt-6 flex items-end justify-between gap-2">
                                 <button type="button"
-                                        onclick="openBarcodeModal('{{ $item->barcode }}', '{{ addslashes($item->name) }}', '{{ $item->item_code }}', '{{ addslashes($item->category?->name ?? 'Tanpa Kategori') }}', '{{ addslashes($item->brand ?? '-') }}', '{{ $item->stock }} {{ $item->unit }}')"
+                                        onclick="openBarcodeModal({{ \Illuminate\Support\Js::from($item->barcode) }}, {{ \Illuminate\Support\Js::from($item->name) }}, {{ \Illuminate\Support\Js::from($item->item_code) }}, {{ \Illuminate\Support\Js::from($item->category?->name ?? 'Tanpa Kategori') }}, {{ \Illuminate\Support\Js::from($item->brand ?? '-') }}, {{ \Illuminate\Support\Js::from($item->stock . ' ' . $item->unit) }})"
                                         title="Klik untuk perbesar & unduh barcode PNG"
                                         class="keep-light inline-block bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 shadow-sm hover:scale-[1.03] transition-transform cursor-pointer">
                                     <svg class="js-barcode max-w-[116px] h-auto block" data-barcode="{{ $item->barcode }}" data-height="17" data-width="0.9" data-fontsize="8" data-margin="1"></svg>
@@ -252,7 +252,7 @@
                                 <div class="flex items-start gap-3">
                                     @if ($item->photo_url)
                                         <button type="button"
-                                                onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                                onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($item->photo_url) }}, {{ \Illuminate\Support\Js::from($item->name) }})"
                                                 title="Klik untuk perbesar foto barang"
                                                 class="w-12 h-12 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs group relative">
                                             <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover group-hover:scale-110 transition-transform">
@@ -280,7 +280,7 @@
 
                             <td class="py-3.5 px-4 align-top">
                                 <button type="button"
-                                        onclick="openBarcodeModal('{{ $item->barcode }}', '{{ addslashes($item->name) }}', '{{ $item->item_code }}', '{{ addslashes($item->category?->name ?? 'Tanpa Kategori') }}', '{{ addslashes($item->brand ?? '-') }}', '{{ $item->stock }} {{ $item->unit }}')"
+                                        onclick="openBarcodeModal({{ \Illuminate\Support\Js::from($item->barcode) }}, {{ \Illuminate\Support\Js::from($item->name) }}, {{ \Illuminate\Support\Js::from($item->item_code) }}, {{ \Illuminate\Support\Js::from($item->category?->name ?? 'Tanpa Kategori') }}, {{ \Illuminate\Support\Js::from($item->brand ?? '-') }}, {{ \Illuminate\Support\Js::from($item->stock . ' ' . $item->unit) }})"
                                         title="Klik untuk perbesar & unduh barcode barang"
                                         class="keep-light inline-block bg-white px-2 py-1 rounded-lg border border-slate-200 hover:border-cyan-400 hover:shadow-md transition-all cursor-pointer group text-left">
                                     <svg class="js-barcode max-w-[108px] h-auto block group-hover:scale-105 transition-transform" data-barcode="{{ $item->barcode }}" data-height="18" data-width="0.9" data-fontsize="8" data-margin="1"></svg>
@@ -412,7 +412,7 @@
                     <div class="flex items-start gap-3">
                         @if ($item->photo_url)
                             <button type="button"
-                                    onclick="openPhotoLightbox('{{ $item->photo_url }}', '{{ addslashes($item->name) }}')"
+                                    onclick="openPhotoLightbox({{ \Illuminate\Support\Js::from($item->photo_url) }}, {{ \Illuminate\Support\Js::from($item->name) }})"
                                     title="Klik untuk perbesar foto barang"
                                     class="w-14 h-14 rounded-xl overflow-hidden border border-slate-200 bg-slate-100 shrink-0 shadow-2xs group relative">
                                 <img src="{{ $item->photo_url }}" alt="{{ $item->name }}" class="w-full h-full object-cover">
@@ -460,7 +460,7 @@
                     <!-- Tengah: Barcode Mini + Info Stok Fisik & Lokasi Rak -->
                     <div class="p-2.5 rounded-xl bg-slate-50/90 border border-slate-200/80 flex items-center justify-between gap-2.5">
                         <button type="button"
-                                onclick="openBarcodeModal('{{ $item->barcode }}', '{{ addslashes($item->name) }}', '{{ $item->item_code }}', '{{ addslashes($item->category?->name ?? 'Tanpa Kategori') }}', '{{ addslashes($item->brand ?? '-') }}', '{{ $item->stock }} {{ $item->unit }}')"
+                                onclick="openBarcodeModal({{ \Illuminate\Support\Js::from($item->barcode) }}, {{ \Illuminate\Support\Js::from($item->name) }}, {{ \Illuminate\Support\Js::from($item->item_code) }}, {{ \Illuminate\Support\Js::from($item->category?->name ?? 'Tanpa Kategori') }}, {{ \Illuminate\Support\Js::from($item->brand ?? '-') }}, {{ \Illuminate\Support\Js::from($item->stock . ' ' . $item->unit) }})"
                                 title="Klik untuk perbesar & unduh barcode barang"
                                 class="keep-light bg-white px-2 py-1 rounded-lg border border-slate-200 shrink-0 shadow-2xs hover:border-cyan-400 transition-all cursor-pointer group text-left">
                             <svg class="js-barcode max-w-[105px] h-auto block group-hover:scale-105 transition-transform" data-barcode="{{ $item->barcode }}" data-height="18" data-width="0.9" data-fontsize="8" data-margin="1"></svg>
