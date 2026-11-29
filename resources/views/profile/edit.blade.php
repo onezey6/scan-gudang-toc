@@ -148,18 +148,36 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password Saat Ini *</label>
-                            <input type="password" name="current_password" required
-                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            <div class="relative">
+                                <input type="password" name="current_password" autocomplete="current-password" required
+                                       class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-sm">
+                                <button type="button" onclick="toggleFieldPass(this)" title="Lihat / Sembunyikan"
+                                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-cyan-400 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Password Baru *</label>
-                            <input type="password" name="password" required
-                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            <div class="relative">
+                                <input type="password" name="password" autocomplete="new-password" required
+                                       class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-sm">
+                                <button type="button" onclick="toggleFieldPass(this)" title="Lihat / Sembunyikan"
+                                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-cyan-400 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-xs font-semibold uppercase text-slate-600 mb-1">Ulangi Password Baru *</label>
-                            <input type="password" name="password_confirmation" required
-                                   class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                            <div class="relative">
+                                <input type="password" name="password_confirmation" autocomplete="new-password" required
+                                       class="w-full pl-3.5 pr-10 py-2 rounded-xl border border-slate-300 text-sm">
+                                <button type="button" onclick="toggleFieldPass(this)" title="Lihat / Sembunyikan"
+                                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-cyan-400 cursor-pointer">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div class="flex justify-end">
@@ -247,7 +265,13 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Password Awal *</label>
-                                    <input type="password" name="password" value="password123" required class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                    <div class="relative">
+                                        <input type="password" name="password" value="password123" autocomplete="new-password" required class="w-full pl-3 pr-9 py-2 rounded-xl border border-slate-700 bg-slate-900 text-white placeholder-slate-500 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none">
+                                        <button type="button" onclick="toggleFieldPass(this)" title="Lihat / Sembunyikan"
+                                                class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-purple-300 cursor-pointer">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-semibold uppercase text-slate-300 mb-1">Peran Akses (Role) *</label>
@@ -898,7 +922,13 @@
                     <div class="sm:col-span-2 pt-2 border-t border-slate-800">
                         <label class="block font-semibold uppercase text-slate-300 mb-0.5 text-[11px]">Ubah Password Pengguna (Opsional)</label>
                         <p class="text-[11px] text-slate-500 mb-1.5">Kosongkan jika tidak ingin mengubah password akun.</p>
-                        <input type="password" name="password" placeholder="Masukkan password baru (minimal 6 karakter)" class="w-full px-3 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-slate-600 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/40 focus:outline-none text-xs">
+                        <div class="relative">
+                            <input type="password" name="password" autocomplete="new-password" placeholder="Masukkan password baru (minimal 6 karakter)" class="w-full pl-3 pr-10 py-2 rounded-xl border border-slate-700 bg-slate-950 text-white placeholder-slate-600 focus:border-purple-400 focus:ring-2 focus:ring-purple-500/40 focus:outline-none text-xs">
+                            <button type="button" onclick="toggleFieldPass(this)" title="Lihat / Sembunyikan Password"
+                                    class="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-purple-300 cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -913,4 +943,16 @@
             </form>
         </div>
     </div>
+
+    <script>
+        function toggleFieldPass(btn) {
+            var input = btn.parentElement.querySelector('input');
+            if (!input) return;
+            var isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            btn.innerHTML = isHidden
+                ? '<svg class="w-4 h-4 text-purple-300" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>'
+                : '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>';
+        }
+    </script>
 @endsection
