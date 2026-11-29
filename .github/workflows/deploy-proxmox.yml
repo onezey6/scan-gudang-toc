@@ -1,0 +1,27 @@
+name: Deploy to Proxmox Server
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-proxmox-main
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+      - name: Jalankan Deploy di Server Proxmox
+        env:
+          APP_DIR: ${{ vars.APP_DIR || '/var/www/scan-gudang-toc' }}
+        run: |
+          set -e
+          if [ ! -d "$APP_DIR" ]; then
+            echo "Direktori aplikasi tidak ditemukan di $APP_DIR"
+            exit 1
+          fi
+          cd "$APP_DIR"
+          bash ./deploy-server.sh
