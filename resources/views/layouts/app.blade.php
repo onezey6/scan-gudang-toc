@@ -1941,6 +1941,15 @@
             syncThemePickerUI();
         }
 
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
         var aeroSearchTimer = null;
         function scheduleAeroGlobalSearch(val) {
             var box = document.getElementById('aero-global-search-results');
@@ -1960,15 +1969,15 @@
                 .then(function (data) {
                     var rows = (data && data.results) ? data.results : [];
                     if (rows.length === 0) {
-                        box.innerHTML = '<div class="p-3.5 text-xs font-medium text-center" style="color:var(--ae-muted)">Tidak ditemukan data untuk "' + q.replace(/</g, '&lt;') + '"</div>';
+                        box.innerHTML = '<div class="p-3.5 text-xs font-medium text-center" style="color:var(--ae-muted)">Tidak ditemukan data untuk "' + escapeHtml(q) + '"</div>';
                     } else {
                         box.innerHTML = rows.map(function (item) {
-                            return '<a href="' + item.url + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-colors" onmouseover="this.style.background=\'var(--ae-surface-hover)\'" onmouseout="this.style.background=\'transparent\'">' +
+                            return '<a href="' + escapeHtml(item.url) + '" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl transition-colors" onmouseover="this.style.background=\'var(--ae-surface-hover)\'" onmouseout="this.style.background=\'transparent\'">' +
                                 '<div class="min-w-0">' +
-                                    '<div class="text-xs font-bold truncate" style="color:var(--ae-text)">' + item.title + '</div>' +
-                                    '<div class="text-[11px] truncate mt-0.5" style="color:var(--ae-text-2)">' + item.subtitle + '</div>' +
+                                    '<div class="text-xs font-bold truncate" style="color:var(--ae-text)">' + escapeHtml(item.title) + '</div>' +
+                                    '<div class="text-[11px] truncate mt-0.5" style="color:var(--ae-text-2)">' + escapeHtml(item.subtitle) + '</div>' +
                                 '</div>' +
-                                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-accent-soft);color:var(--ae-accent);border:1px solid var(--ae-accent-border)">' + item.type + ' • ' + item.badge + '</span>' +
+                                '<span class="shrink-0 px-2.5 py-0.5 rounded-full text-[10px] font-bold" style="background:var(--ae-accent-soft);color:var(--ae-accent);border:1px solid var(--ae-accent-border)">' + escapeHtml(item.type) + ' • ' + escapeHtml(item.badge) + '</span>' +
                             '</a>';
                         }).join('');
                     }

@@ -10,6 +10,8 @@ class AccessLogController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(auth()->user()?->isAdmin(), 403, 'Akses ditolak: Hanya Admin yang dapat melihat History Akses.');
+
         $query = AccessLog::with('user');
 
         if ($search = trim((string) $request->input('search'))) {

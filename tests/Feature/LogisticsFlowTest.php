@@ -372,12 +372,13 @@ class LogisticsFlowTest extends TestCase
         $resAdmin->assertStatus(200);
         $resAdmin->assertSee('📍 Buka Google Maps');
 
-        // 3. Non-admin (staff) TIDAK melihat link Google Maps
+        // 3. Non-admin (staff) DILARANG mengakses History Akses, Menu Sampah, atau Tes Telegram (403 Forbidden)
         $staff = User::where('role', 'staff')->firstOrFail();
         $this->actingAs($staff);
-        $resStaff = $this->get('/access-logs');
-        $resStaff->assertStatus(200);
-        $resStaff->assertDontSee('📍 Buka Google Maps');
+        $this->get('/access-logs')->assertStatus(403);
+        $this->get('/trash')->assertStatus(403);
+        $this->delete('/trash/empty')->assertStatus(403);
+        $this->post('/telegram/test')->assertStatus(403);
     }
 
     public function test_admin_can_delete_stock_movement_report_and_trashed_item_is_synced(): void

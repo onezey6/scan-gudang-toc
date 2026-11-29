@@ -658,10 +658,10 @@
                 feedback.classList.remove('hidden');
                 if (data.success) {
                     feedback.className = 'mt-3 p-3 rounded-xl text-xs font-mono bg-emerald-950/80 border border-emerald-500/50 text-emerald-300';
-                    feedback.innerHTML = '✓ ' + data.message;
+                    feedback.textContent = '✓ ' + (data.message || '');
                 } else {
                     feedback.className = 'mt-3 p-3 rounded-xl text-xs font-mono bg-rose-950/80 border border-rose-500/50 text-rose-300';
-                    feedback.innerHTML = '⚠ ' + data.message;
+                    feedback.textContent = '⚠ ' + (data.message || '');
                 }
             })
             .catch(err => {

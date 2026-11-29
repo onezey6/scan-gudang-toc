@@ -13,6 +13,8 @@ class TrashController extends Controller
 {
     public function index(Request $request)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat mengakses Menu Sampah.');
+
         $activeTab = $request->input('tab', 'handovers');
 
         $deletedHandovers = HandoverDocument::onlyTrashed()
@@ -43,6 +45,8 @@ class TrashController extends Controller
 
     public function restoreHandover(Request $request, $id)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat memulihkan data.');
+
         $handover = HandoverDocument::onlyTrashed()->findOrFail($id);
         $docNo = $handover->document_no;
         $handover->restore();
@@ -59,6 +63,8 @@ class TrashController extends Controller
 
     public function forceDeleteHandover(Request $request, $id)
     {
+        abort_unless(Auth::user()?->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat menghapus data secara permanen.');
+
         $handover = HandoverDocument::onlyTrashed()->with('photos')->findOrFail($id);
         $docNo = $handover->document_no;
 
@@ -82,6 +88,8 @@ class TrashController extends Controller
 
     public function restoreItem(Request $request, $id)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat memulihkan data.');
+
         $item = Item::onlyTrashed()->findOrFail($id);
         $name = $item->name;
         $item->restore();
@@ -98,6 +106,8 @@ class TrashController extends Controller
 
     public function forceDeleteItem(Request $request, $id)
     {
+        abort_unless(Auth::user()?->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat menghapus data secara permanen.');
+
         $item = Item::onlyTrashed()->findOrFail($id);
         $name = $item->name;
 
@@ -119,6 +129,8 @@ class TrashController extends Controller
 
     public function restoreAll(Request $request)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat memulihkan data.');
+
         HandoverDocument::onlyTrashed()->restore();
         Item::onlyTrashed()->restore();
 
@@ -134,6 +146,8 @@ class TrashController extends Controller
 
     public function emptyTrash(Request $request)
     {
+        abort_unless(Auth::user()?->isSuperAdmin(), 403, 'Hanya Super Admin yang dapat mengosongkan Sampah secara permanen.');
+
         $trashedDocs = HandoverDocument::onlyTrashed()->with('photos')->get();
         foreach ($trashedDocs as $doc) {
             foreach ($doc->photos as $photo) {
