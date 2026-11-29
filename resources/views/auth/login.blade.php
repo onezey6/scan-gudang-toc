@@ -1275,7 +1275,7 @@
             var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
             if (card && !reduced) {
-                var maxTilt = 7.5, tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0;
+                var maxTilt = 9, tx = 0, ty = 0, cx = 0, cy = 0, vx = 0, vy = 0;
                 var entranceDone = false;
                 var rafRunning = false;
 
@@ -1319,7 +1319,7 @@
                     vy = (vy + (ty - cy) * 0.16) * 0.72;
                     cx += vx; cy += vy;
                     if (Math.abs(tx - cx) > 0.02 || Math.abs(ty - cy) > 0.02 || Math.abs(vx) > 0.02 || Math.abs(vy) > 0.02) {
-                        card.style.transform = 'rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg) translateZ(0)';
+                        card.style.transform = 'perspective(1050px) rotateX(' + cx.toFixed(2) + 'deg) rotateY(' + cy.toFixed(2) + 'deg) translateZ(0)';
                         requestAnimationFrame(tick);
                     } else {
                         if (tx === 0 && ty === 0) card.style.transform = '';
