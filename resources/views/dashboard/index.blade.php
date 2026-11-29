@@ -8,30 +8,30 @@
     @include('dashboard._aero')
 
     <div class="classic-only">
-    <!-- Hero Bento Grid Modern (UI/UX Pro Max) -->
-    <div class="mb-6 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Main Hero Card (Col-Span-8) -->
-        <div class="lg:col-span-8 relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#0B1120] via-[#0F172A] to-emerald-950/80 text-white shadow-xl border border-slate-800 flex flex-col justify-between">
-            <div class="pointer-events-none absolute -right-16 -top-16 w-72 h-72 rounded-full bg-emerald-500/15 blur-3xl"></div>
+    <!-- Opsi 1: Tactical Command HUD (Hero 6 + Quick Actions 3 + Prioritas Hari Ini 3) -->
+    <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Main Hero Card (Col-Span-6) -->
+        <div class="lg:col-span-6 relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#0B1120] via-[#0F172A] to-emerald-950/80 text-white shadow-xl border border-slate-800 flex flex-col justify-between">
+            <div class="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-emerald-500/15 blur-3xl"></div>
             <div>
-                <div class="flex items-center justify-between gap-2 flex-wrap mb-2.5">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+                <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                        <span>SISTEM PENYIMPANAN & SCANNER REAL-TIME AKTIF</span>
+                        <span>SISTEM REAL-TIME AKTIF</span>
                     </div>
                     <span class="text-[11px] font-mono font-semibold text-cyan-400 bg-cyan-950/50 border border-cyan-800/40 px-2.5 py-0.5 rounded-full">
                         {{ auth()->user()->isSuperAdmin() ? '👑 Super Admin' : (auth()->user()->isAdmin() ? 'Admin Logistik' : 'Petugas / Staff') }}
                     </span>
                 </div>
-                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">
                     Selamat bertugas, {{ auth()->user()->name }}!
                 </h2>
-                <p class="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl leading-relaxed">
-                    Jabatan: <strong class="text-white">{{ auth()->user()->job_title ?: 'Petugas Logistik' }}</strong> ({{ auth()->user()->department ?: 'Divisi Logistik' }}). Seluruh pencatatan barang, mutasi barcode, dan berita acara terdata secara otomatis.
+                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                    Jabatan: <strong class="text-white">{{ auth()->user()->job_title ?: 'Petugas Logistik' }}</strong> ({{ auth()->user()->department ?: 'Divisi Logistik' }}). Pencatatan barcode & BAST otomatis.
                 </p>
             </div>
 
-            <div class="mt-4 pt-3.5 border-t border-slate-800/80 flex items-center justify-between flex-wrap gap-3 text-xs text-slate-400">
+            <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
                 <div class="flex items-center gap-4">
                     <span>Total SKU: <strong class="text-emerald-400 font-bold">{{ number_format($stats['total_items']) }}</strong></span>
                     <span>Total Fisik: <strong class="text-cyan-400 font-bold">{{ number_format($stats['total_stock']) }} Unit</strong></span>
@@ -43,43 +43,65 @@
             </div>
         </div>
 
-        <!-- Quick Action Hub Tile (Col-Span-4) -->
-        <div class="lg:col-span-4 p-5 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-3">
+        <!-- Quick Action Hub Tile (Col-Span-3) -->
+        <div class="lg:col-span-3 p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-2.5">
             <div class="flex items-center justify-between">
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Aksi Cepat Gudang</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aksi Cepat Gudang</span>
                 <span class="text-[10px] text-emerald-400 font-mono font-bold">1-Klik</span>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 gap-2">
                 <a href="{{ route('scan.index', ['mode' => 'in']) }}"
-                   class="group p-3 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 active:scale-95 text-white shadow-lg shadow-emerald-950/40 border border-emerald-400/30 transition-all text-left">
+                   class="group p-2.5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 active:scale-95 text-white shadow-lg shadow-emerald-950/40 border border-emerald-400/30 transition-all text-left">
                     <div class="flex items-center justify-between text-emerald-200">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        <span class="text-[9px] uppercase font-bold tracking-wider">Inbound</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        <span class="text-[9px] uppercase font-bold">In</span>
                     </div>
-                    <div class="text-xs font-extrabold text-white mt-1.5">Scan Masuk</div>
+                    <div class="text-xs font-extrabold text-white mt-1">Scan Masuk</div>
                 </a>
 
                 <a href="{{ route('scan.index', ['mode' => 'out']) }}"
-                   class="group p-3 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 active:scale-95 text-slate-950 shadow-lg shadow-amber-950/40 border border-amber-400/30 transition-all text-left">
+                   class="group p-2.5 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 active:scale-95 text-slate-950 shadow-lg shadow-amber-950/40 border border-amber-400/30 transition-all text-left">
                     <div class="flex items-center justify-between text-amber-950">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                        <span class="text-[9px] uppercase font-bold tracking-wider">Outbound</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                        <span class="text-[9px] uppercase font-bold">Out</span>
                     </div>
-                    <div class="text-xs font-extrabold text-white mt-1.5">Scan Keluar</div>
+                    <div class="text-xs font-extrabold text-white mt-1">Scan Keluar</div>
                 </a>
             </div>
 
             <div class="grid grid-cols-2 gap-2">
                 <a href="{{ route('items.barcode-studio') }}"
-                   class="py-2 px-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h2v12H4V6zm4 0h1v12H8V6zm3 0h3v12h-3V6zm5 0h1v12h-1V6zm3 0h1v12h-1V6z"/></svg>
+                   class="py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-[11px] font-semibold text-center transition-all flex items-center justify-center gap-1">
                     <span>Studio Label</span>
                 </a>
                 <a href="{{ route('handovers.create', ['type' => 'bast']) }}"
-                   class="py-2 px-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-teal-300 text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                   class="py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-teal-300 text-[11px] font-semibold text-center transition-all flex items-center justify-center gap-1">
                     <span>Buat BAST</span>
                 </a>
+            </div>
+        </div>
+
+        <!-- Prioritas Hari Ini Widget (Col-Span-3) -->
+        <div class="lg:col-span-3 p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-2.5">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">⚡ Prioritas Hari Ini</span>
+                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            </div>
+            <div class="space-y-2 text-xs">
+                <a href="{{ route('handovers.index', ['type' => 'bast']) }}"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/25 transition">
+                    <span class="text-amber-200 font-semibold">BAST Jatuh Tempo</span>
+                    <strong class="text-amber-300 font-extrabold">{{ $overdueHandovers->count() }}</strong>
+                </a>
+                <a href="{{ route('handovers.index', ['type' => 'bast']) }}"
+                   class="flex items-center justify-between p-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 transition">
+                    <span class="text-cyan-200 font-semibold">BAST Aktif Berjalan</span>
+                    <strong class="text-cyan-300 font-extrabold">{{ $stats['active_bast_count'] }}</strong>
+                </a>
+            </div>
+            <div class="text-[10px] text-slate-400 font-mono flex items-center justify-between">
+                <span>WA &amp; Telegram Sync</span>
+                <span class="text-emerald-400 font-bold">● SIAGA</span>
             </div>
         </div>
     </div>
@@ -269,7 +291,15 @@
             </div>
         </div>
 
-        <div class="p-4 sm:p-5 space-y-5">
+        <div class="p-4 sm:p-5 space-y-4">
+            <!-- Unified Stacked Distribution Bar (Opsi 1) -->
+            <div class="h-2.5 w-full rounded-full bg-slate-900/90 overflow-hidden flex border border-cyan-500/20">
+                <div class="bg-emerald-400 h-full transition-all duration-500" style="width: {{ $pctSedia }}%" title="Sedia: {{ $pctSedia }}%"></div>
+                <div class="bg-amber-400 h-full transition-all duration-500" style="width: {{ $pctKeluar }}%" title="Sedang Keluar: {{ $pctKeluar }}%"></div>
+                <div class="bg-cyan-400 h-full transition-all duration-500" style="width: {{ $pctDipakai }}%" title="Sedang Dipakai: {{ $pctDipakai }}%"></div>
+                <div class="bg-purple-400 h-full transition-all duration-500" style="width: {{ $pctDipinjam }}%" title="Sedang Dipinjam: {{ $pctDipinjam }}%"></div>
+            </div>
+
             <!-- 4 Kartu Status Berenergi Tinggi (Vibrant Tactical Glow HUD) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
                 <!-- 1. SEDIA (Neon Emerald) -->
