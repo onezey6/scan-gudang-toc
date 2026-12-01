@@ -1193,7 +1193,7 @@
         </aside>
 
         <!-- MAIN CONTENT WRAPPER -->
-        <div class="app-main-wrapper relative z-10 flex-1 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
+        <div class="app-main-wrapper relative z-10 flex-1 min-w-0 lg:pl-[272px] flex flex-col min-h-screen pb-20 lg:pb-0 transition-all duration-200">
             <!-- EXECUTIVE COMMAND TOP NAVIGATION BAR (1 BARIS BERSIH, TANPA SIDEBAR KIRI) -->
             <div class="aero-only no-print sticky top-0 z-40 ae-topbar">
                 <nav class="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-7 h-16 flex items-center justify-between gap-3">

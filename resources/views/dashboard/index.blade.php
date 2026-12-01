@@ -8,100 +8,131 @@
     @include('dashboard._aero')
 
     <div class="classic-only">
-    <!-- Opsi 1: Tactical Command HUD (Hero 6 + Quick Actions 3 + Prioritas Hari Ini 3) -->
+    @php
+        $totalStatusCount = max(1, ($stats['status_sedia'] ?? 0) + ($stats['status_sedang_keluar'] ?? 0) + ($stats['status_sedang_dipakai'] ?? 0) + ($stats['status_sedang_dipinjam'] ?? 0));
+        $pctSedia = round((($stats['status_sedia'] ?? 0) / $totalStatusCount) * 100);
+        $pctKeluar = round((($stats['status_sedang_keluar'] ?? 0) / $totalStatusCount) * 100);
+        $pctDipakai = round((($stats['status_sedang_dipakai'] ?? 0) / $totalStatusCount) * 100);
+        $pctDipinjam = round((($stats['status_sedang_dipinjam'] ?? 0) / $totalStatusCount) * 100);
+        $gaugeDash = round(($pctSedia / 100) * 226, 1);
+    @endphp
+
+    <!-- Tactical Telemetry Command Deck (Hero + Readiness Gauge + Quick Actions & Priority) -->
     <div class="mb-5 grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Main Hero Card (Col-Span-6) -->
-        <div class="lg:col-span-6 relative overflow-hidden p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-[#0B1120] via-[#0F172A] to-emerald-950/80 text-white shadow-xl border border-slate-800 flex flex-col justify-between">
-            <div class="pointer-events-none absolute -right-16 -top-16 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.20),transparent_70%)]"></div>
+        <!-- Main Hero + Precision Readiness Gauge (Col-Span-7) -->
+        <div class="lg:col-span-7 relative overflow-hidden p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-[#070D19] via-[#0B1528] to-[#081C24] text-white shadow-xl border border-cyan-500/20 flex flex-col justify-between gap-4">
+            <div class="pointer-events-none absolute -right-20 -top-20 w-72 h-72 rounded-full bg-[radial-gradient(circle,rgba(34,211,238,0.16),transparent_68%)]"></div>
+            <div class="pointer-events-none absolute -left-16 -bottom-24 w-64 h-64 rounded-full bg-[radial-gradient(circle,rgba(16,185,129,0.14),transparent_70%)]"></div>
+
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-2 flex-wrap mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+                            <span>Sistem Real-Time Aktif</span>
+                        </span>
+                        <span class="text-[11px] font-mono font-semibold text-cyan-300 bg-cyan-950/70 border border-cyan-500/30 px-2.5 py-0.5 rounded-full">
+                            {{ auth()->user()->isSuperAdmin() ? '👑 Super Admin' : (auth()->user()->isAdmin() ? 'Admin Logistik' : 'Petugas / Staff') }}
+                        </span>
+                    </div>
+
+                    <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+                        Selamat bertugas, {{ auth()->user()->name }}
+                    </h2>
+                    <p class="text-xs sm:text-[13px] text-slate-300/90 mt-1.5 leading-relaxed max-w-xl">
+                        <strong class="text-white">{{ auth()->user()->job_title ?: 'Petugas Logistik' }}</strong> • {{ auth()->user()->department ?: 'Divisi Logistik' }}. Pemantauan stok fisik, scan barcode, dan dokumen BAST tersinkronisasi otomatis.
+                    </p>
+                </div>
+
+                <!-- Precision Readiness Ring Gauge -->
+                <div class="shrink-0 flex items-center gap-3.5 px-4 py-3 rounded-2xl bg-slate-950/60 border border-cyan-500/20 self-start sm:self-center">
+                    <div class="relative w-16 h-16 flex items-center justify-center">
+                        <svg class="w-16 h-16 -rotate-90" viewBox="0 0 84 84">
+                            <circle cx="42" cy="42" r="36" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="7"/>
+                            <circle cx="42" cy="42" r="36" fill="none" stroke="#10b981" stroke-width="7"
+                                    stroke-dasharray="{{ $gaugeDash }} 226" stroke-linecap="round"/>
+                        </svg>
+                        <span class="absolute text-sm font-extrabold font-mono-code text-emerald-300 tabular-nums">{{ $pctSedia }}%</span>
+                    </div>
+                    <div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Kesiapan Aset</div>
+                        <div class="text-sm font-extrabold text-white mt-0.5 tabular-nums">{{ number_format($stats['status_sedia'] ?? 0) }} Sedia</div>
+                        <div class="text-[11px] text-emerald-400 font-medium">Siap Operasional</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-10 pt-3.5 border-t border-slate-800/80 flex items-center justify-between flex-wrap gap-3 text-xs">
+                <div class="flex items-center gap-4 flex-wrap">
+                    <span class="text-slate-400">Katalog: <strong class="text-white font-bold tabular-nums">{{ number_format($stats['total_items']) }} SKU</strong></span>
+                    <span class="text-slate-700">•</span>
+                    <span class="text-slate-400">Total Fisik: <strong class="text-cyan-300 font-bold tabular-nums">{{ number_format($stats['total_stock']) }} Unit</strong></span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-mono">
+                    <span class="text-slate-400">Shift Siaga 24 Jam</span>
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold">● WA &amp; TG Sync</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Command Hub: Quick Actions + Priority Strip (Col-Span-5) -->
+        <div class="lg:col-span-5 p-5 rounded-3xl bg-[#0B1220] border border-slate-800/90 shadow-xl flex flex-col justify-between gap-4">
             <div>
-                <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
-                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
-                        <span>SISTEM REAL-TIME AKTIF</span>
-                    </div>
-                    <span class="text-[11px] font-mono font-semibold text-cyan-400 bg-cyan-950/50 border border-cyan-800/40 px-2.5 py-0.5 rounded-full">
-                        {{ auth()->user()->isSuperAdmin() ? '👑 Super Admin' : (auth()->user()->isAdmin() ? 'Admin Logistik' : 'Petugas / Staff') }}
-                    </span>
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Aksi Cepat Gudang</span>
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">1-Klik</span>
                 </div>
-                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">
-                    Selamat bertugas, {{ auth()->user()->name }}!
-                </h2>
-                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Jabatan: <strong class="text-white">{{ auth()->user()->job_title ?: 'Petugas Logistik' }}</strong> ({{ auth()->user()->department ?: 'Divisi Logistik' }}). Pencatatan barcode & BAST otomatis.
-                </p>
-            </div>
 
-            <div class="mt-3 pt-3 border-t border-slate-800/80 flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400">
-                <div class="flex items-center gap-4">
-                    <span>Total SKU: <strong class="text-emerald-400 font-bold">{{ number_format($stats['total_items']) }}</strong></span>
-                    <span>Total Fisik: <strong class="text-cyan-400 font-bold">{{ number_format($stats['total_stock']) }} Unit</strong></span>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <a href="{{ route('scan.index', ['mode' => 'in']) }}"
+                       class="group p-3.5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 active:scale-[0.98] text-white shadow-lg shadow-emerald-950/50 border border-emerald-400/30 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-white/15 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            </span>
+                            <span class="text-[10px] font-mono font-bold uppercase text-emerald-100 bg-black/20 px-1.5 py-0.5 rounded">IN</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-white mt-2.5">Scan Masuk</div>
+                        <div class="text-[11px] text-emerald-100/80">Tambah stok barang</div>
+                    </a>
+
+                    <a href="{{ route('scan.index', ['mode' => 'out']) }}"
+                       class="group p-3.5 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-[0.98] text-white shadow-lg shadow-amber-950/50 border border-amber-300/30 transition-all">
+                        <div class="flex items-center justify-between">
+                            <span class="w-7 h-7 rounded-lg bg-black/15 flex items-center justify-center">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+                            </span>
+                            <span class="text-[10px] font-mono font-bold uppercase text-amber-50 bg-black/20 px-1.5 py-0.5 rounded">OUT</span>
+                        </div>
+                        <div class="text-sm font-extrabold text-white mt-2.5">Scan Keluar</div>
+                        <div class="text-[11px] text-amber-50/85">Distribusi &amp; pinjam</div>
+                    </a>
                 </div>
-                <div class="text-[11px] text-slate-400 flex items-center gap-1.5 font-mono">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span>Shift Siaga 24 Jam</span>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                    <a href="{{ route('items.barcode-studio') }}"
+                       class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] border border-slate-700/80 text-slate-200 text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
+                        <span>🏷️ Studio Label</span>
+                    </a>
+                    <a href="{{ route('handovers.create', ['type' => 'bast']) }}"
+                       class="py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-[0.98] border border-cyan-500/30 text-cyan-300 text-xs font-semibold text-center transition-all flex items-center justify-center gap-1.5">
+                        <span>📄 Buat BAST</span>
+                    </a>
                 </div>
             </div>
-        </div>
 
-        <!-- Quick Action Hub Tile (Col-Span-3) -->
-        <div class="lg:col-span-3 p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-2.5">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Aksi Cepat Gudang</span>
-                <span class="text-[10px] text-emerald-400 font-mono font-bold">1-Klik</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('scan.index', ['mode' => 'in']) }}"
-                   class="group p-2.5 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 active:scale-95 text-white shadow-lg shadow-emerald-950/40 border border-emerald-400/30 transition-all text-left">
-                    <div class="flex items-center justify-between text-emerald-200">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-                        <span class="text-[9px] uppercase font-bold">In</span>
-                    </div>
-                    <div class="text-xs font-extrabold text-white mt-1">Scan Masuk</div>
-                </a>
-
-                <a href="{{ route('scan.index', ['mode' => 'out']) }}"
-                   class="group p-2.5 rounded-2xl bg-gradient-to-br from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 active:scale-95 text-slate-950 shadow-lg shadow-amber-950/40 border border-amber-400/30 transition-all text-left">
-                    <div class="flex items-center justify-between text-amber-950">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
-                        <span class="text-[9px] uppercase font-bold">Out</span>
-                    </div>
-                    <div class="text-xs font-extrabold text-white mt-1">Scan Keluar</div>
-                </a>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-                <a href="{{ route('items.barcode-studio') }}"
-                   class="py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-slate-200 text-[11px] font-semibold text-center transition-all flex items-center justify-center gap-1">
-                    <span>Studio Label</span>
-                </a>
-                <a href="{{ route('handovers.create', ['type' => 'bast']) }}"
-                   class="py-1.5 px-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 active:scale-95 border border-slate-700 text-teal-300 text-[11px] font-semibold text-center transition-all flex items-center justify-center gap-1">
-                    <span>Buat BAST</span>
-                </a>
-            </div>
-        </div>
-
-        <!-- Prioritas Hari Ini Widget (Col-Span-3) -->
-        <div class="lg:col-span-3 p-4 rounded-3xl bg-slate-900/90 border border-slate-800 shadow-xl flex flex-col justify-between gap-2.5">
-            <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">⚡ Prioritas Hari Ini</span>
-                <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-            </div>
-            <div class="space-y-2 text-xs">
+            <!-- Compact Priority Strip -->
+            <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-800/90 text-xs">
                 <a href="{{ route('handovers.index', ['type' => 'bast']) }}"
-                   class="flex items-center justify-between p-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-400/25 transition">
-                    <span class="text-amber-200 font-semibold">BAST Jatuh Tempo</span>
-                    <strong class="text-amber-300 font-extrabold">{{ $overdueHandovers->count() }}</strong>
+                   class="flex items-center justify-between px-3 py-2 rounded-xl {{ $overdueHandovers->count() > 0 ? 'bg-rose-500/15 border-rose-500/40 text-rose-200' : 'bg-slate-900/90 border-slate-800 text-slate-300' }} border hover:brightness-110 transition">
+                    <span class="font-semibold truncate">Jatuh Tempo</span>
+                    <strong class="font-mono-code font-extrabold text-sm tabular-nums {{ $overdueHandovers->count() > 0 ? 'text-rose-300' : 'text-emerald-400' }}">{{ $overdueHandovers->count() }}</strong>
                 </a>
                 <a href="{{ route('handovers.index', ['type' => 'bast']) }}"
-                   class="flex items-center justify-between p-2.5 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/25 transition">
-                    <span class="text-cyan-200 font-semibold">BAST Aktif Berjalan</span>
-                    <strong class="text-cyan-300 font-extrabold">{{ $stats['active_bast_count'] }}</strong>
+                   class="flex items-center justify-between px-3 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-200 transition">
+                    <span class="font-semibold truncate">BAST Aktif</span>
+                    <strong class="font-mono-code font-extrabold text-sm text-cyan-300 tabular-nums">{{ $stats['active_bast_count'] }}</strong>
                 </a>
-            </div>
-            <div class="text-[10px] text-slate-400 font-mono flex items-center justify-between">
-                <span>WA &amp; Telegram Sync</span>
-                <span class="text-emerald-400 font-bold">● SIAGA</span>
             </div>
         </div>
     </div>
@@ -186,65 +217,62 @@
         </div>
     @endif
 
-    <!-- Metric Cards Grid (Compact Opsi 1 Strip) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <div class="card-elevated bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-2">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-slate-700 to-slate-900"></div>
-            <div>
-                <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Katalog &amp; Stok</span>
-                <div class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 leading-none">{{ number_format($stats['total_items']) }} <span class="text-xs font-semibold text-slate-400">SKU</span></div>
-                <div class="mt-1 text-[11px] text-slate-500">Fisik: <strong class="text-slate-900">{{ number_format($stats['total_stock']) }} Unit</strong></div>
+    <!-- Unified 4-Tile Telemetry KPI Strip -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+        <div class="card-elevated bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-3">
+            <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-cyan-500 to-sky-400"></div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-bold text-slate-500 tracking-wide">Katalog &amp; Stok</span>
+                <div class="mt-1.5 text-2xl sm:text-[26px] font-extrabold text-slate-900 leading-none tabular-nums">
+                    {{ number_format($stats['total_items']) }} <span class="text-xs font-semibold text-slate-400">SKU</span>
+                </div>
+                <div class="mt-1.5 text-[11.5px] text-slate-500">Fisik: <strong class="text-slate-900 tabular-nums">{{ number_format($stats['total_stock']) }} Unit</strong></div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 border border-cyan-200/70 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
             </div>
         </div>
 
-        <div class="card-elevated bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-2">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-500"></div>
-            <div>
-                <span class="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Scan Masuk</span>
-                <div class="mt-1 text-xl sm:text-2xl font-extrabold text-emerald-600 leading-none">+{{ number_format($stats['today_in_qty']) }}</div>
-                <div class="mt-1 text-[11px] text-slate-500"><strong class="text-emerald-700">{{ $stats['today_in_count'] }}x</strong> Hari Ini</div>
+        <div class="card-elevated bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-3">
+            <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-emerald-500 to-teal-400"></div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-bold text-emerald-700 tracking-wide">Scan Masuk</span>
+                <div class="mt-1.5 text-2xl sm:text-[26px] font-extrabold text-emerald-600 leading-none tabular-nums">+{{ number_format($stats['today_in_qty']) }}</div>
+                <div class="mt-1.5 text-[11.5px] text-slate-500"><strong class="text-emerald-700 tabular-nums">{{ $stats['today_in_count'] }}x</strong> Hari Ini</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200/70 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
             </div>
         </div>
 
-        <div class="card-elevated bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-2">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-500 to-orange-500"></div>
-            <div>
-                <span class="text-[10px] font-bold text-amber-700 uppercase tracking-wider">Scan Keluar</span>
-                <div class="mt-1 text-xl sm:text-2xl font-extrabold text-amber-600 leading-none">-{{ number_format($stats['today_out_qty']) }}</div>
-                <div class="mt-1 text-[11px] text-slate-500"><strong class="text-amber-700">{{ $stats['today_out_count'] }}x</strong> Hari Ini</div>
+        <div class="card-elevated bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-3">
+            <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-amber-500 to-orange-400"></div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-bold text-amber-700 tracking-wide">Scan Keluar</span>
+                <div class="mt-1.5 text-2xl sm:text-[26px] font-extrabold text-amber-600 leading-none tabular-nums">-{{ number_format($stats['today_out_qty']) }}</div>
+                <div class="mt-1.5 text-[11.5px] text-slate-500"><strong class="text-amber-700 tabular-nums">{{ $stats['today_out_count'] }}x</strong> Hari Ini</div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/70 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
             </div>
         </div>
 
-        <div class="card-elevated bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-2">
-            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-indigo-500 to-blue-600"></div>
-            <div>
-                <span class="text-[10px] font-bold text-indigo-700 uppercase tracking-wider">Berita Acara</span>
-                <div class="mt-1 text-xl sm:text-2xl font-extrabold text-slate-900 leading-none">{{ $stats['active_bast_count'] }} <span class="text-xs font-semibold text-indigo-600">BAST</span></div>
-                <div class="mt-1 text-[11px] text-slate-500">BAP: <strong class="text-slate-900">{{ $stats['total_bap_count'] }} Dok</strong></div>
+        <div class="card-elevated bg-white p-4 rounded-2xl border border-slate-200/90 shadow-xs relative overflow-hidden flex items-center justify-between gap-3">
+            <div class="absolute top-0 inset-x-0 h-[3px] bg-gradient-to-r from-indigo-500 to-purple-500"></div>
+            <div class="min-w-0">
+                <span class="text-[11px] font-bold text-indigo-700 tracking-wide">Berita Acara</span>
+                <div class="mt-1.5 text-2xl sm:text-[26px] font-extrabold text-slate-900 leading-none tabular-nums">
+                    {{ $stats['active_bast_count'] }} <span class="text-xs font-semibold text-indigo-600">BAST</span>
+                </div>
+                <div class="mt-1.5 text-[11.5px] text-slate-500">BAP: <strong class="text-slate-900 tabular-nums">{{ $stats['total_bap_count'] }} Dok</strong></div>
             </div>
-            <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/70 flex items-center justify-center shrink-0">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
             </div>
         </div>
     </div>
 
     <!-- Panel Status Ketersediaan Barang Berenergi Tinggi (Tactical HUD) & Tabel Informasi Interaktif -->
-    @php
-        $totalStatusCount = max(1, ($stats['status_sedia'] ?? 0) + ($stats['status_sedang_keluar'] ?? 0) + ($stats['status_sedang_dipakai'] ?? 0) + ($stats['status_sedang_dipinjam'] ?? 0));
-        $pctSedia = round((($stats['status_sedia'] ?? 0) / $totalStatusCount) * 100);
-        $pctKeluar = round((($stats['status_sedang_keluar'] ?? 0) / $totalStatusCount) * 100);
-        $pctDipakai = round((($stats['status_sedang_dipakai'] ?? 0) / $totalStatusCount) * 100);
-        $pctDipinjam = round((($stats['status_sedang_dipinjam'] ?? 0) / $totalStatusCount) * 100);
-    @endphp
     <div class="mb-6 bg-white rounded-2xl border-2 border-cyan-500/30 shadow-lg overflow-hidden">
         <!-- Header Panel -->
         <div class="p-4 sm:p-5 bg-gradient-to-r from-[#070D18] via-[#0B1528] to-[#070D18] border-b border-cyan-500/20 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
