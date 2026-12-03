@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
 {
@@ -158,9 +159,22 @@ class ForgotPasswordController extends Controller
                 ->withErrors(['identity' => 'Sesi reset sandi telah berakhir. Silakan ulangi kembali.']);
         }
 
+        $otpThrottleKey = 'reset-password-otp|' . $user->id . '|' . $request->ip();
+        if (RateLimiter::tooManyAttempts($otpThrottleKey, 5)) {
+            $seconds = RateLimiter::availableIn($otpThrottleKey);
+            return back()
+                ->withInput()
+                ->withErrors(['otp' => "Terlalu banyak percobaan OTP salah. Silakan tunggu {$seconds} detik atau kirim ulang kode."]);
+        }
+
         $resetRecord = DB::table('password_reset_tokens')->where('email', $user->email)->first();
 
         if (!$resetRecord || !Hash::check($request->input('otp'), $resetRecord->token)) {
+            RateLimiter::hit($otpThrottleKey, 300);
+            if (RateLimiter::attempts($otpThrottleKey) >= 5) {
+                DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+            }
+
             return back()
                 ->withInput()
                 ->withErrors(['otp' => 'Kode verifikasi 6-digit yang Anda masukkan tidak valid atau salah.']);
@@ -173,13 +187,17 @@ class ForgotPasswordController extends Controller
                 ->withErrors(['otp' => 'Kode verifikasi telah kadaluarsa (lebih dari 15 menit). Silakan kirim ulang kode.']);
         }
 
-        // Update password baru
-        $user->update([
+        RateLimiter::clear($otpThrottleKey);
+
+        // Update password baru & rotasi remember_token
+        $user->forceFill([
             'password' => Hash::make($request->input('password')),
-        ]);
+            'remember_token' => Str::random(60),
+        ])->save();
 
         // Hapus token reset
         DB::table('password_reset_tokens')->where('email', $user->email)->delete();
+        $request->session()->regenerate();
 
         AccessLog::record(
             'activity',

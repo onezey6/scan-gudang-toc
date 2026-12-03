@@ -13,9 +13,26 @@ const {
   Browsers,
 } = require('@whiskeysockets/baileys');
 
+function readEnvValue(key) {
+  if (process.env[key]) return process.env[key];
+  try {
+    const envPath = path.resolve(__dirname, '..', '.env');
+    if (fs.existsSync(envPath)) {
+      const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+      for (const line of lines) {
+        const match = line.match(new RegExp(`^${key}=(.*)$`));
+        if (match) {
+          return match[1].trim().replace(/^["']|["']$/g, '');
+        }
+      }
+    }
+  } catch {}
+  return '';
+}
+
 const PORT = parseInt(process.env.WA_BOT_PORT || '3001', 10);
 const HOST = process.env.WA_BOT_HOST || '127.0.0.1';
-const SECRET = process.env.WA_BOT_SECRET || '';
+const SECRET = readEnvValue('WA_BOT_SECRET');
 const AUTH_DIR = path.join(__dirname, 'auth_info');
 
 let sock = null;

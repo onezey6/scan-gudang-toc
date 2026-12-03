@@ -226,6 +226,7 @@ class ItemController extends Controller
     public function destroy(Request $request, Item $item)
     {
         $user = Auth::user();
+        abort_unless($user && $user->isAdmin(), 403, 'Hanya Admin yang dapat menghapus data barang.');
         $itemName = $item->name;
         $itemBarcode = $item->barcode;
 

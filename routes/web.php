@@ -84,7 +84,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/handovers/{handover}/print', [HandoverController::class, 'print'])->name('handovers.print');
     Route::get('/handovers/{handover}/print-labels', [HandoverController::class, 'printLabels'])->name('handovers.print-labels');
     Route::post('/handovers/{handover}/photos', [HandoverController::class, 'uploadPhotos'])->name('handovers.photos.store');
-    Route::delete('/handovers/{handover}/photos/{photo}', [HandoverController::class, 'destroyPhoto'])->name('handovers.photos.destroy');
+    Route::delete('/handovers/{handover}/photos/{photo}', [HandoverController::class, 'destroyPhoto'])
+        ->scopeBindings()
+        ->name('handovers.photos.destroy');
 
     // Menu Sampah (Recycle Bin / Kotak Sampah)
     Route::get('/trash', [TrashController::class, 'index'])->name('trash.index');

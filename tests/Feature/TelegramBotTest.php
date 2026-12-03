@@ -160,7 +160,10 @@ class TelegramBotTest extends TestCase
 
     public function test_telegram_webhook_endpoint_returns_200_ok(): void
     {
-        config(['services.telegram.allowed_chat_ids' => '']);
+        config([
+            'services.telegram.allowed_chat_ids' => '',
+            'services.telegram.webhook_secret' => '',
+        ]);
         $response = $this->postJson('/api/telegram/webhook', [
             'update_id' => 9999,
             'message' => [
@@ -172,6 +175,26 @@ class TelegramBotTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJson(['ok' => true]);
+    }
+
+    public function test_telegram_webhook_rejects_invalid_secret_token(): void
+    {
+        config([
+            'services.telegram.allowed_chat_ids' => '',
+            'services.telegram.webhook_secret' => 'super-secret-token-123',
+        ]);
+
+        $this->postJson('/api/telegram/webhook', [
+            'update_id' => 10000,
+            'message' => ['chat' => ['id' => 123456], 'text' => '/start'],
+        ])->assertStatus(403);
+
+        $this->withHeaders([
+            'X-Telegram-Bot-Api-Secret-Token' => 'super-secret-token-123',
+        ])->postJson('/api/telegram/webhook', [
+            'update_id' => 10001,
+            'message' => ['chat' => ['id' => 123456], 'text' => '/start'],
+        ])->assertStatus(200)->assertJson(['ok' => true]);
     }
 
     public function test_profile_page_displays_telegram_bot_card_for_admin(): void

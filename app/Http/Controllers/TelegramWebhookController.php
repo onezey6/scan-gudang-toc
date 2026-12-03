@@ -15,6 +15,9 @@ class TelegramWebhookController extends Controller
     public function handle(Request $request, TelegramService $telegram): JsonResponse
     {
         $expectedSecret = (string) config('services.telegram.webhook_secret', '');
+        if ($expectedSecret === '' && app()->isProduction()) {
+            abort(403, 'Webhook secret belum dikonfigurasi.');
+        }
         if ($expectedSecret !== '' && !hash_equals($expectedSecret, (string) $request->header('X-Telegram-Bot-Api-Secret-Token', ''))) {
             abort(403, 'Invalid webhook secret token.');
         }

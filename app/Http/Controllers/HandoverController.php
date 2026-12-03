@@ -324,6 +324,8 @@ class HandoverController extends Controller
 
     public function destroy(Request $request, HandoverDocument $handover)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat menghapus Berita Acara.');
+
         $docNo = $handover->document_no;
 
         DB::transaction(function () use ($handover) {
@@ -375,6 +377,9 @@ class HandoverController extends Controller
 
     public function destroyPhoto(HandoverDocument $handover, HandoverPhoto $photo)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat menghapus foto bukti dokumentasi.');
+        abort_unless((int) $photo->handover_document_id === (int) $handover->id, 404);
+
         if (!empty($photo->photo_path) && str_starts_with($photo->photo_path, 'uploads/handovers/')) {
             $fullPath = public_path($photo->photo_path);
             if (File::exists($fullPath)) {

@@ -56,6 +56,8 @@ class WhatsappBotController extends Controller
 
     public function remindDocument(Request $request, HandoverDocument $handover, WhatsappReminderService $waBot)
     {
+        abort_unless(Auth::user()?->isAdmin(), 403, 'Hanya Admin yang dapat mengirim pengingat WhatsApp.');
+
         $res = $waBot->sendBastReminder($handover, $request->boolean('force', true));
 
         if ($res['success']) {

@@ -140,23 +140,23 @@ class ReportController extends Controller
             foreach ($movements as $idx => $m) {
                 fputcsv($handle, [
                     $idx + 1,
-                    $m->reference_no,
+                    $this->sanitizeCsvCell($m->reference_no),
                     $m->scanned_at?->format('Y-m-d H:i:s'),
                     $m->movement_type === 'in' ? 'BARANG MASUK' : 'BARANG KELUAR',
-                    $m->item?->item_code ?? '-',
-                    $m->item?->barcode ?? '-',
-                    $m->item?->name ?? '-',
-                    $m->item?->category?->name ?? '-',
+                    $this->sanitizeCsvCell($m->item?->item_code ?? '-'),
+                    $this->sanitizeCsvCell($m->item?->barcode ?? '-'),
+                    $this->sanitizeCsvCell($m->item?->name ?? '-'),
+                    $this->sanitizeCsvCell($m->item?->category?->name ?? '-'),
                     $m->quantity,
-                    $m->item?->unit ?? 'Unit',
+                    $this->sanitizeCsvCell($m->item?->unit ?? 'Unit'),
                     $m->stock_before,
                     $m->stock_after,
-                    $m->source_destination,
-                    $m->partner_name,
-                    strtoupper($m->scan_method),
-                    $m->user?->name ?? 'Sistem',
-                    $m->item?->creator?->name ?? 'Admin',
-                    $m->notes,
+                    $this->sanitizeCsvCell($m->source_destination),
+                    $this->sanitizeCsvCell($m->partner_name),
+                    strtoupper((string) $m->scan_method),
+                    $this->sanitizeCsvCell($m->user?->name ?? 'Sistem'),
+                    $this->sanitizeCsvCell($m->item?->creator?->name ?? 'Admin'),
+                    $this->sanitizeCsvCell($m->notes),
                 ]);
             }
 
@@ -164,6 +164,16 @@ class ReportController extends Controller
         }, $filename, [
             'Content-Type' => 'text/csv; charset=UTF-8',
         ]);
+    }
+
+    private function sanitizeCsvCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && preg_match('/^[=+\-@\t\r]/', $str) === 1) {
+            return "'" . $str;
+        }
+
+        return $str;
     }
 
     public function destroy(StockMovement $movement, Request $request)

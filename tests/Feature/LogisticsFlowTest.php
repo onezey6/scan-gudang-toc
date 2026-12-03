@@ -824,4 +824,115 @@ class LogisticsFlowTest extends TestCase
         $this->assertEquals(Item::STATUS_SEDIA, $item->availability_status);
         $this->assertDatabaseMissing('stock_movements', ['handover_document_id' => $bast->id]);
     }
+
+    public function test_otp_reset_password_rate_limits_and_invalidates_after_five_failures(): void
+    {
+        $user = User::where('email', 'admin@logiscan.id')->firstOrFail();
+
+        \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $user->email],
+            ['token' => \Illuminate\Support\Facades\Hash::make('654321'), 'created_at' => now()]
+        );
+
+        $this->withSession(['reset_user_id' => $user->id]);
+
+        for ($i = 0; $i < 5; $i++) {
+            $this->post(route('password.update'), [
+                'otp' => '000000',
+                'password' => 'newpass123',
+                'password_confirmation' => 'newpass123',
+            ])->assertSessionHasErrors('otp');
+        }
+
+        // Token OTP harus dihapus setelah 5x gagal dan percobaan ke-6 diblokir
+        $this->assertDatabaseMissing('password_reset_tokens', ['email' => $user->email]);
+        $res = $this->post(route('password.update'), [
+            'otp' => '654321',
+            'password' => 'newpass123',
+            'password_confirmation' => 'newpass123',
+        ]);
+        $res->assertSessionHasErrors('otp');
+    }
+
+    public function test_handover_photo_destroy_blocks_idor_and_staff_cannot_delete_records(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $staff = User::create([
+            'name' => 'Staff Audit',
+            'username' => 'staff.audit.sec',
+            'email' => 'staff.audit@logiscan.id',
+            'password' => bcrypt('password123'),
+            'role' => 'staff',
+            'is_active' => true,
+        ]);
+
+        $item = Item::firstOrFail();
+
+        $doc1 = HandoverDocument::create([
+            'document_no' => 'BAST-SEC-001',
+            'document_type' => 'bast',
+            'document_date' => now()->toDateString(),
+            'first_party_name' => 'Admin',
+            'second_party_name' => 'Penerima 1',
+            'user_id' => $admin->id,
+            'status' => 'active',
+        ]);
+        $doc2 = HandoverDocument::create([
+            'document_no' => 'BAST-SEC-002',
+            'document_type' => 'bast',
+            'document_date' => now()->toDateString(),
+            'first_party_name' => 'Admin',
+            'second_party_name' => 'Penerima 2',
+            'user_id' => $admin->id,
+            'status' => 'active',
+        ]);
+
+        $photo2 = \App\Models\HandoverPhoto::create([
+            'handover_document_id' => $doc2->id,
+            'photo_path' => 'uploads/handovers/dummy.jpg',
+            'caption' => 'Bukti Dok 2',
+            'uploaded_by' => $admin->id,
+        ]);
+
+        // Staff tidak boleh hapus item, handover, photo, atau kirim pengingat WA
+        $this->actingAs($staff);
+        $this->delete(route('items.destroy', $item))->assertStatus(403);
+        $this->delete(route('handovers.destroy', $doc1))->assertStatus(403);
+        $this->delete(route('handovers.photos.destroy', [$doc2, $photo2]))->assertStatus(403);
+        $this->post(route('handovers.remind-wa', $doc1))->assertStatus(403);
+
+        // Admin mencoba IDOR (doc1 + photo milik doc2) harus ditolak 404 oleh scopeBindings
+        $this->actingAs($admin);
+        $this->delete(route('handovers.photos.destroy', [$doc1, $photo2]))->assertStatus(404);
+        $this->assertDatabaseHas('handover_photos', ['id' => $photo2->id]);
+    }
+
+    public function test_report_export_csv_neutralizes_formula_injection(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        $item = Item::firstOrFail();
+        StockMovement::create([
+            'reference_no' => 'SCN-CSV-SEC-01',
+            'item_id' => $item->id,
+            'user_id' => $admin->id,
+            'movement_type' => 'in',
+            'quantity' => 1,
+            'stock_before' => $item->stock,
+            'stock_after' => $item->stock + 1,
+            'source_destination' => '=CMD("calc")',
+            'partner_name' => '+SUM(A1:A2)',
+            'scan_method' => 'manual',
+            'notes' => '@HYPERLINK("http://evil")',
+            'scanned_at' => now(),
+        ]);
+
+        $res = $this->get(route('reports.export-csv'));
+        $res->assertStatus(200);
+        $csv = $res->streamedContent();
+        $this->assertStringContainsString("'=CMD(", $csv);
+        $this->assertStringContainsString("'+SUM(A1:A2)", $csv);
+        $this->assertStringContainsString("'@HYPERLINK(", $csv);
+    }
 }
