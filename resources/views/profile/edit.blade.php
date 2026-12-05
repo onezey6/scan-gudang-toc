@@ -546,7 +546,7 @@
                                         {{ $waConnected ? 'TERHUBUNG' : ($waHasQr ? 'SCAN QR' : (!empty($waInit['online']) ? 'MENYIAPKAN QR...' : 'SERVICE OFFLINE')) }}
                                     </span>
                                 </div>
-                                <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah khusus pengingat jatuh tempo</strong> (tidak membalas chat masuk). Terjadwal otomatis tiap 08:00 WIB.</p>
+                                <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah khusus pengingat jatuh tempo</strong> (tidak membalas chat masuk). Terjadwal otomatis tiap 5 menit (maks 1x/hari per BAST).</p>
                             </div>
                         </div>
                         <button type="button" onclick="refreshWaBotStatus()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-emerald-200 cursor-pointer">

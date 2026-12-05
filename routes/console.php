@@ -8,9 +8,9 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Jadwal Pengingat Jatuh Tempo BAST Otomatis 1x sehari pukul 08:00 WIB
+// Jadwal Pengingat Jatuh Tempo BAST Otomatis tiap 5 menit (anti-spam harian menjaga tetap maks 1x/hari per BAST)
 Schedule::command('bast:remind-wa')
-    ->dailyAt('08:00')
+    ->everyFiveMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
 
