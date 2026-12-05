@@ -62,6 +62,22 @@ class HandoverController extends Controller
     public function create(Request $request)
     {
         $docType = $request->input('type') === 'bap' ? 'bap' : 'bast';
+        $targetDate = now();
+        if ($request->filled('date')) {
+            try {
+                $targetDate = \Carbon\Carbon::parse($request->input('date'));
+            } catch (\Throwable $e) {
+                $targetDate = now();
+            }
+        }
+        $nextReferenceLetterNo = CodeGeneratorService::nextReferenceLetterNumber($targetDate);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'next_reference_letter_no' => $nextReferenceLetterNo,
+            ]);
+        }
+
         $nextDocNo = CodeGeneratorService::nextHandoverNumber($docType);
 
         $items = Item::with('category')->orderBy('name')->get();
@@ -81,6 +97,7 @@ class HandoverController extends Controller
         return view('handovers.create', compact(
             'docType',
             'nextDocNo',
+            'nextReferenceLetterNo',
             'items',
             'activeBasts',
             'selectedBast',
@@ -143,6 +160,10 @@ class HandoverController extends Controller
         $doc = DB::transaction(function () use ($validated, $user, $syncStock, $request) {
             $docType = $validated['document_type'];
             $docNo = CodeGeneratorService::nextHandoverNumber($docType);
+            $refLetterNo = trim((string) ($validated['reference_letter_no'] ?? ''));
+            if ($refLetterNo === '') {
+                $refLetterNo = CodeGeneratorService::nextReferenceLetterNumber(\Carbon\Carbon::parse($validated['document_date']));
+            }
             $defaultTargetStatus = $docType === 'bast'
                 ? ($validated['item_status_target'] ?? Item::STATUS_SEDANG_DIPINJAM)
                 : Item::STATUS_SEDIA;
@@ -155,7 +176,7 @@ class HandoverController extends Controller
                 'related_bast_id' => $validated['related_bast_id'] ?? null,
                 'document_date' => $validated['document_date'],
                 'purpose' => $validated['purpose'] ?? null,
-                'reference_letter_no' => $validated['reference_letter_no'] ?? null,
+                'reference_letter_no' => $refLetterNo,
                 'operation_location' => $validated['operation_location'] ?? null,
                 'expected_return_date' => $validated['expected_return_date'] ?? null,
                 'user_id' => $user->id,

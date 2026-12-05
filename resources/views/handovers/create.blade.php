@@ -74,7 +74,7 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Tanggal Berita Acara *</label>
-                    <input type="date" name="document_date" value="{{ old('document_date', now()->toDateString()) }}" required
+                    <input type="date" id="document_date" name="document_date" value="{{ old('document_date', now()->toDateString()) }}" required
                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
 
@@ -114,8 +114,9 @@
 
                 <div>
                     <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dasar Surat Perintah / No. Sprin</label>
-                    <input type="text" name="reference_letter_no" value="{{ old('reference_letter_no', $selectedBast?->reference_letter_no) }}"
-                           placeholder="Contoh: Sprin/104/XI/LOG.TOC/2026"
+                    <input type="text" id="reference_letter_no" name="reference_letter_no" value="{{ old('reference_letter_no', $selectedBast?->reference_letter_no ?: $nextReferenceLetterNo) }}"
+                           data-auto-sprin="{{ $selectedBast?->reference_letter_no ? 'false' : 'true' }}"
+                           placeholder="Contoh: Sprin/001/XII/LOG.TOC/2026"
                            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono-code">
                 </div>
 
@@ -884,6 +885,36 @@
         document.querySelectorAll('.row-item-select').forEach(function (sel) {
             updateRowItemPreview(sel);
         });
+
+        var docDateInput = document.getElementById('document_date');
+        var sprinInput = document.getElementById('reference_letter_no');
+        if (sprinInput) {
+            sprinInput.addEventListener('input', function () {
+                sprinInput.dataset.autoSprin = 'false';
+            });
+        }
+        if (docDateInput && sprinInput) {
+            docDateInput.addEventListener('change', function () {
+                if (sprinInput.dataset.autoSprin !== 'true' && sprinInput.value.trim() !== '') return;
+                var dateVal = docDateInput.value;
+                if (!dateVal) return;
+
+                fetch('{{ route('handovers.create') }}?date=' + encodeURIComponent(dateVal), {
+                    headers: { 'Accept': 'application/json' }
+                })
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (data) {
+                    if (data && data.next_reference_letter_no) {
+                        sprinInput.value = data.next_reference_letter_no;
+                        sprinInput.dataset.autoSprin = 'true';
+                    }
+                })
+                .catch(function () {});
+            });
+        }
 
         var quickInput = document.getElementById('quick_barcode_handover');
         if (quickInput) {

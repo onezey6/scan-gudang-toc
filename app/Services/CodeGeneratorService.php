@@ -123,4 +123,42 @@ class CodeGeneratorService
 
         return $candidate;
     }
+
+    /**
+     * Generate nomor Dasar Surat Perintah / No. Sprin otomatis:
+     * Format: Sprin/XXX/ROMAWI_BULAN/LOG.TOC/TAHUN (melanjutkan nomor bulan & tahun terkait, atau mulai 001 jika belum ada).
+     */
+    public static function nextReferenceLetterNumber(?\Carbon\CarbonInterface $date = null): string
+    {
+        $targetDate = $date ?? now();
+        $romanMonths = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+        $romanMonth = $romanMonths[(int) $targetDate->format('n')] ?? 'I';
+        $year = $targetDate->format('Y');
+        $suffix = "/{$romanMonth}/LOG.TOC/{$year}";
+
+        $existingNumbers = HandoverDocument::withTrashed()
+            ->where('reference_letter_no', 'like', 'Sprin/%' . $suffix)
+            ->lockForUpdate()
+            ->pluck('reference_letter_no');
+
+        $maxNum = 0;
+        foreach ($existingNumbers as $val) {
+            if (preg_match('/^Sprin\/(\d+)\//i', (string) $val, $matches)) {
+                $num = (int) $matches[1];
+                if ($num > $maxNum) {
+                    $maxNum = $num;
+                }
+            }
+        }
+
+        $nextNum = $maxNum + 1;
+        $candidate = 'Sprin/' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT) . $suffix;
+
+        while (HandoverDocument::withTrashed()->where('reference_letter_no', $candidate)->exists()) {
+            $nextNum++;
+            $candidate = 'Sprin/' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT) . $suffix;
+        }
+
+        return $candidate;
+    }
 }

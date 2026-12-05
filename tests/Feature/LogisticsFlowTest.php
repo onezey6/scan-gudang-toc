@@ -935,4 +935,36 @@ class LogisticsFlowTest extends TestCase
         $this->assertStringContainsString("'+SUM(A1:A2)", $csv);
         $this->assertStringContainsString("'@HYPERLINK(", $csv);
     }
+
+    public function test_auto_sprin_number_continues_sequence_and_resets_per_month_year(): void
+    {
+        $admin = User::where('email', 'admin@logiscan.id')->firstOrFail();
+        $this->actingAs($admin);
+
+        // Bulan Desember 2026 belum ada -> mulai dari Sprin/001/XII/LOG.TOC/2026
+        $decDate = \Carbon\Carbon::create(2026, 12, 5);
+        $firstDec = \App\Services\CodeGeneratorService::nextReferenceLetterNumber($decDate);
+        $this->assertEquals('Sprin/001/XII/LOG.TOC/2026', $firstDec);
+
+        // Simpan satu BAST dengan Sprin/104/XI/LOG.TOC/2026 -> bulan XI berikutnya harus 105
+        HandoverDocument::create([
+            'document_no' => 'BAST-SPRIN-001',
+            'document_type' => 'bast',
+            'document_date' => '2026-11-10',
+            'reference_letter_no' => 'Sprin/104/XI/LOG.TOC/2026',
+            'first_party_name' => 'Admin',
+            'second_party_name' => 'Penerima',
+            'user_id' => $admin->id,
+            'status' => 'active',
+        ]);
+
+        $novDate = \Carbon\Carbon::create(2026, 11, 20);
+        $nextNov = \App\Services\CodeGeneratorService::nextReferenceLetterNumber($novDate);
+        $this->assertEquals('Sprin/105/XI/LOG.TOC/2026', $nextNov);
+
+        // Halaman create harus otomatis mengisi nilai default No. Sprin bulan & tahun aktif
+        $this->get(route('handovers.create'))
+            ->assertStatus(200)
+            ->assertSee('Sprin/');
+    }
 }
