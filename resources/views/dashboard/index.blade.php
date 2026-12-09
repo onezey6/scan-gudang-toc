@@ -180,12 +180,17 @@
                                 Barang: <strong class="text-white">{{ $oDoc->items->map(fn($i) => ($i->item->name ?? 'Barang') . ' (' . $i->quantity . ' Unit)')->implode(', ') }}</strong>
                                 • Batas Kembali: <span class="text-rose-300 font-semibold">{{ $oDoc->expected_return_date?->format('d/m/Y') }}</span>
                             </div>
+                            @if ($oDoc->last_wa_reminder_status)
+                                <div class="text-[10px] font-mono mt-1 {{ str_starts_with($oDoc->last_wa_reminder_status, 'Terkirim') ? 'text-emerald-300/90' : 'text-amber-300' }}">
+                                    Status Bot WA: {{ $oDoc->last_wa_reminder_status }}@if ($oDoc->last_wa_reminder_at) ({{ $oDoc->last_wa_reminder_at->timezone('Asia/Jakarta')->format('d/m H:i') }} WIB)@endif
+                                </div>
+                            @endif
                         </div>
 
                         <div class="flex items-center gap-2 shrink-0 flex-wrap">
                             @if ($oDoc->was_reminded_today)
                                 <span class="px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
-                                    ✓ Bot WA ({{ $oDoc->last_wa_reminder_at?->format('H:i') }})
+                                    ✓ Bot WA ({{ $oDoc->last_wa_reminder_at?->timezone('Asia/Jakarta')->format('H:i') }} WIB)
                                 </span>
                             @endif
                             @if ($oDoc->second_party_phone)

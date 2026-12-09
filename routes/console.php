@@ -9,10 +9,11 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Jadwal Pengingat Jatuh Tempo BAST Otomatis via Bot WA (Mode Aman Anti-Ban):
-// - Aktif pukul 07:00–21:00 WIB (tidak mengganggu tengah malam)
-// - Terlambat 1–2 hari: tiap 4 jam | Terlambat >= 3 hari: tiap 2 jam | H-1/Hari-H: 1x sehari
+// - Scheduler mengecek tiap 5 menit agar dokumen baru/terlambat cepat terdeteksi
+// - Cooldown & jam aktif tetap dikontrol ketat di WhatsappReminderService:
+//   Aktif 07:00–21:00 WIB | Telat 1–2 hari: tiap 4 jam | Telat >= 3 hari: tiap 2 jam | H-1/Hari-H: 1x sehari
 Schedule::command('bast:remind-wa')
-    ->everyThirtyMinutes()
+    ->everyFiveMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
 

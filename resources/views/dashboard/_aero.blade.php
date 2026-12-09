@@ -287,6 +287,11 @@
                             <div class="text-xs mt-0.5 truncate" style="color:var(--ae-text-2);">
                                 {{ $oDoc->second_party_name }} • Terlambat {{ $oDoc->days_overdue }} hari
                             </div>
+                            @if ($oDoc->last_wa_reminder_status)
+                                <div class="text-[10.5px] font-mono mt-0.5 truncate" style="color:var(--ae-muted);">
+                                    Bot WA: {{ $oDoc->last_wa_reminder_status }}
+                                </div>
+                            @endif
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
                             @if ($oDoc->second_party_phone)

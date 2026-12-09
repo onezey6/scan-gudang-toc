@@ -3,6 +3,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { execFile } = require('node:child_process');
 const pino = require('pino');
 const QRCode = require('qrcode');
 const {
@@ -76,6 +77,43 @@ function clearAuthFolder() {
 }
 
 let reconnectTimer = null;
+let startupRemindTimer = null;
+let schedulerRunning = false;
+const APP_ROOT = path.resolve(__dirname, '..');
+const ARTISAN_PATH = path.join(APP_ROOT, 'artisan');
+
+function resolvePhpBinary() {
+  if (process.env.PHP_BIN) return process.env.PHP_BIN;
+  if (process.platform === 'win32' && fs.existsSync('C:\\xampp\\php\\php.exe')) {
+    return 'C:\\xampp\\php\\php.exe';
+  }
+  return 'php';
+}
+
+function runArtisanCommand(args, tag) {
+  if (process.env.WA_BOT_RUN_SCHEDULER === 'false') return;
+  if (schedulerRunning || !fs.existsSync(ARTISAN_PATH)) return;
+
+  schedulerRunning = true;
+  const phpBin = resolvePhpBinary();
+
+  execFile(phpBin, [ARTISAN_PATH, ...args], { cwd: APP_ROOT, timeout: 120000 }, (err, stdout, stderr) => {
+    schedulerRunning = false;
+    if (err) {
+      console.error(`[${tag}] Gagal menjalankan artisan ${args.join(' ')}:`, err.message);
+      return;
+    }
+    const out = String(stdout || '').trim();
+    if (out && !out.includes('No scheduled commands are ready to run')) {
+      console.log(`[${tag}] ${out}`);
+    }
+    const errOut = String(stderr || '').trim();
+    if (errOut) {
+      console.error(`[${tag}] STDERR: ${errOut}`);
+    }
+  });
+}
+
 async function startWhatsApp() {
   if (reconnectTimer) {
     clearTimeout(reconnectTimer);
@@ -139,6 +177,13 @@ async function startWhatsApp() {
           last_error: null,
         });
         console.log(`[WA-BOT] Terhubung sebagai +${phone} (Mode Khusus Pengingat 1-Arah).`);
+
+        if (startupRemindTimer) clearTimeout(startupRemindTimer);
+        startupRemindTimer = setTimeout(() => {
+          if (state.connected) {
+            runArtisanCommand(['bast:remind-wa'], 'WA-AUTO-CHECK');
+          }
+        }, 8000);
       }
 
       if (connection === 'close') {
@@ -308,6 +353,13 @@ server.listen(PORT, HOST, () => {
   console.log('====================================================');
   console.log('🤖 LOGISTIK.TOC — WA BOT KHUSUS PENGINGAT BAST (1-ARAH)');
   console.log(`📡 Local API aktif di http://${HOST}:${PORT}`);
+  console.log('⏱️  Built-in Laravel Scheduler aktif (cek tiap 60 detik)');
   console.log('====================================================');
   startWhatsApp();
+
+  setInterval(() => {
+    if (state.connected) {
+      runArtisanCommand(['schedule:run'], 'WA-SCHEDULER');
+    }
+  }, 60000);
 });
