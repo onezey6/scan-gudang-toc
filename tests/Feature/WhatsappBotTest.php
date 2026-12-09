@@ -9,12 +9,26 @@ use App\Models\Item;
 use App\Models\User;
 use App\Services\WhatsappReminderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 class WhatsappBotTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Kunci waktu simulasi pada jam operasional aktif (10:00 WIB) agar test konsisten kapan pun dijalankan
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 10, 0, 0, 'Asia/Jakarta'));
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
 
     private function createOverdueBast(?string $phone = '081234567890', int $daysAgo = 2): HandoverDocument
     {
@@ -151,17 +165,27 @@ class WhatsappBotTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function test_overdue_bast_repeats_every_five_minutes_while_non_overdue_remains_daily(): void
+    public function test_overdue_bast_uses_anti_ban_tiered_schedule_and_active_hours(): void
     {
-        $overdueDoc = $this->createOverdueBast('081211112222', 2);
-
+        $earlyOverdue = $this->createOverdueBast('081211112222', 2); // telat 2 hari -> jeda 4 jam
+        $lateOverdue = HandoverDocument::create([
+            'document_no' => 'BAST-202612-LATE',
+            'document_type' => 'bast',
+            'document_date' => now()->subDays(7),
+            'expected_return_date' => now()->subDays(4), // telat 4 hari -> jeda 2 jam
+            'user_id' => $earlyOverdue->user_id,
+            'first_party_name' => $earlyOverdue->first_party_name,
+            'second_party_name' => 'Briptu Telat Lama',
+            'second_party_phone' => '081255556666',
+            'status' => 'active',
+        ]);
         $h1Doc = HandoverDocument::create([
             'document_no' => 'BAST-202612-H1',
             'document_type' => 'bast',
             'document_date' => now()->subDays(2),
-            'expected_return_date' => now()->addDay(),
-            'user_id' => $overdueDoc->user_id,
-            'first_party_name' => $overdueDoc->first_party_name,
+            'expected_return_date' => now()->addDay(), // H-1 -> 1x sehari
+            'user_id' => $earlyOverdue->user_id,
+            'first_party_name' => $earlyOverdue->first_party_name,
             'second_party_name' => 'Briptu Besok',
             'second_party_phone' => '081233334444',
             'status' => 'active',
@@ -171,33 +195,48 @@ class WhatsappBotTest extends TestCase
             'http://127.0.0.1:3001/send' => Http::response([
                 'success' => true,
                 'phone' => '6281211112222',
-                'message_id' => 'WA-MSG-5M',
+                'message_id' => 'WA-MSG-ANTIBAN',
             ], 200),
         ]);
 
         $service = new WhatsappReminderService('http://127.0.0.1:3001', '', true);
 
-        // Siklus 1 (0 menit): kedua dokumen terkirim
+        // Siklus 1 (10:00 WIB): ketiga dokumen terkirim
         $run1 = $service->sendDueReminders(true, false);
-        $this->assertSame(2, $run1['sent']);
+        $this->assertSame(3, $run1['sent']);
 
-        // Siklus 2 (2 menit kemudian): keduanya masih dalam masa jeda (overdue < 5 menit, H-1 harian)
-        $overdueDoc->update(['last_wa_reminder_at' => now()->subMinutes(2)]);
-        $h1Doc->update(['last_wa_reminder_at' => now()->subMinutes(2)]);
+        // Simpan teks pesan pertama untuk memastikan rotasi kalimat berbeda di pengiriman berikutnya
+        $firstMessage = $lateOverdue->buildWhatsappReminderMessage();
+
+        // Siklus 2 (12:00 WIB / 2 jam kemudian): telat >= 3 hari terkirim lagi, telat 2 hari (butuh 4 jam) & H-1 (harian) dilewati
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 12, 0, 0, 'Asia/Jakarta'));
         $run2 = $service->sendDueReminders(true, false);
-        $this->assertSame(0, $run2['sent']);
+        $this->assertSame(1, $run2['sent']);
         $this->assertSame(2, $run2['skipped']);
 
-        // Siklus 3 (5 menit kemudian): BAST terlambat terkirim lagi otomatis, H-1 tetap dilewati
-        $overdueDoc->update(['last_wa_reminder_at' => now()->subMinutes(5)]);
-        $h1Doc->update(['last_wa_reminder_at' => now()->subMinutes(10)]);
+        $lateOverdue->refresh();
+        $this->assertSame(2, (int) $lateOverdue->wa_reminder_count);
+        $this->assertNotSame($firstMessage, $lateOverdue->buildWhatsappReminderMessage());
+
+        // Siklus 3 (14:05 WIB / 4 jam dari 10:00): telat 2 hari & telat 4 hari terkirim lagi, H-1 tetap dilewati
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 14, 5, 0, 'Asia/Jakarta'));
         $run3 = $service->sendDueReminders(true, false);
-        $this->assertSame(1, $run3['sent']);
+        $this->assertSame(2, $run3['sent']);
         $this->assertSame(1, $run3['skipped']);
 
-        $overdueDoc->refresh();
+        // Siklus 4 (22:30 WIB / jam istirahat): pengiriman otomatis ditunda penuh untuk mencegah blokir
+        Carbon::setTestNow(Carbon::create(2026, 12, 9, 22, 30, 0, 'Asia/Jakarta'));
+        $runNight = $service->sendDueReminders(true, false);
+        $this->assertSame(0, $runNight['sent']);
+        $this->assertSame(3, $runNight['skipped']);
+
+        // Tombol manual (force = true) tetap bisa mengirim kapan saja bila admin perlu
+        $manualForce = $service->sendBastReminder($earlyOverdue->fresh(), true);
+        $this->assertTrue($manualForce['success']);
+
+        $earlyOverdue->refresh();
         $h1Doc->refresh();
-        $this->assertSame(2, (int) $overdueDoc->wa_reminder_count);
+        $this->assertSame(3, (int) $earlyOverdue->wa_reminder_count);
         $this->assertSame(1, (int) $h1Doc->wa_reminder_count);
     }
 }

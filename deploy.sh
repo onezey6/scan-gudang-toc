@@ -195,7 +195,7 @@ EOF
     cd "$APP_DIR"
 fi
 
-# 14. Setup Cron Laravel Scheduler (untuk pengingat BAST terlambat otomatis tiap 5 menit)
+# 14. Setup Cron Laravel Scheduler (untuk pengingat BAST otomatis mode aman anti-ban)
 cat <<EOF > /etc/cron.d/logistik-scheduler
 * * * * * www-data cd $APP_DIR && /usr/bin/php artisan schedule:run >> /dev/null 2>&1
 EOF

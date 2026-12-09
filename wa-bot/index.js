@@ -198,6 +198,18 @@ function sendJson(res, statusCode, data) {
   res.end(JSON.stringify(data));
 }
 
+let sendQueue = Promise.resolve();
+
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function enqueueSend(taskFn) {
+  const run = sendQueue.then(taskFn, taskFn);
+  sendQueue = run.catch(() => {});
+  return run;
+}
+
 const server = http.createServer(async (req, res) => {
   if (SECRET && req.headers['x-bot-secret'] !== SECRET) {
     return sendJson(res, 401, { success: false, message: 'Bot secret tidak valid.' });
@@ -229,20 +241,37 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 503, { success: false, message: 'Bot WhatsApp belum terhubung. Silakan scan QR terlebih dahulu.' });
       }
 
-      let jid = `${phone}@s.whatsapp.net`;
-      try {
-        const [checked] = await sock.onWhatsApp(phone);
-        if (checked && checked.exists === false) {
-          return sendJson(res, 422, { success: false, message: `Nomor +${phone} tidak terdaftar di WhatsApp.` });
+      const result = await enqueueSend(async () => {
+        let jid = `${phone}@s.whatsapp.net`;
+        try {
+          const [checked] = await sock.onWhatsApp(phone);
+          if (checked && checked.exists === false) {
+            return { notRegistered: true };
+          }
+          if (checked?.jid) {
+            jid = checked.jid;
+          }
+        } catch {
+          // Lanjutkan dengan JID standar jika pengecekan cepat gagal
         }
-        if (checked?.jid) {
-          jid = checked.jid;
+
+        // Simulasi perilaku manusia (typing indicator + jeda natural 1.5 - 3 detik) untuk anti-ban
+        try {
+          await sock.presenceSubscribe(jid);
+          await sock.sendPresenceUpdate('composing', jid);
+          await sleepMs(1500 + Math.floor(Math.random() * 1500));
+          await sock.sendPresenceUpdate('paused', jid);
+        } catch {
+          await sleepMs(1200);
         }
-      } catch {
-        // Lanjutkan dengan JID standar jika pengecekan cepat gagal
+
+        return await sock.sendMessage(jid, { text: message });
+      });
+
+      if (result?.notRegistered) {
+        return sendJson(res, 422, { success: false, message: `Nomor +${phone} tidak terdaftar di WhatsApp.` });
       }
 
-      const result = await sock.sendMessage(jid, { text: message });
       console.log(`[WA-BOT] Pengingat terkirim ke +${phone} (ID: ${result?.key?.id || '-'})`);
 
       return sendJson(res, 200, {

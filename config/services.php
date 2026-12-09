@@ -48,7 +48,11 @@ return [
         'secret' => env('WA_BOT_SECRET', ''),
         'admin_cc_phone' => env('WA_BOT_ADMIN_CC', ''),
         'remind_h1' => env('WA_BOT_REMIND_H1', true),
-        'overdue_interval_minutes' => (int) env('WA_BOT_OVERDUE_INTERVAL_MINUTES', 5),
+        'active_start_hour' => (int) env('WA_BOT_ACTIVE_START_HOUR', 7),
+        'active_end_hour' => (int) env('WA_BOT_ACTIVE_END_HOUR', 21),
+        'timezone' => env('WA_BOT_TIMEZONE', 'Asia/Jakarta'),
+        'overdue_early_hours' => (int) env('WA_BOT_OVERDUE_EARLY_HOURS', 4),
+        'overdue_late_hours' => (int) env('WA_BOT_OVERDUE_LATE_HOURS', 2),
     ],
 
 ];

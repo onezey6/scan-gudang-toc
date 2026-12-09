@@ -8,11 +8,11 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Jadwal Pengingat Jatuh Tempo BAST Otomatis via Bot WA:
-// - BAST Terlambat (overdue): otomatis dikirim berulang setiap 5 menit hingga dikembalikan (BAP)
-// - BAST H-1 / Hari-H: tetap dibatasi 1x sehari (anti-spam di WhatsappReminderService)
+// Jadwal Pengingat Jatuh Tempo BAST Otomatis via Bot WA (Mode Aman Anti-Ban):
+// - Aktif pukul 07:00–21:00 WIB (tidak mengganggu tengah malam)
+// - Terlambat 1–2 hari: tiap 4 jam | Terlambat >= 3 hari: tiap 2 jam | H-1/Hari-H: 1x sehari
 Schedule::command('bast:remind-wa')
-    ->everyFiveMinutes()
+    ->everyThirtyMinutes()
     ->timezone('Asia/Jakarta')
     ->withoutOverlapping();
 

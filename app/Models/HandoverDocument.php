@@ -131,12 +131,37 @@ class HandoverDocument extends Model
 
         $tglKembali = $this->expected_return_date ? $this->expected_return_date->format('d/m/Y') : '-';
         $daysOverdue = $this->days_overdue;
+        $variant = ((int) $this->wa_reminder_count + (int) $this->id) % 5;
+
+        $greetings = [
+            "Yth. Bpk/Ibu *{$this->second_party_name}*,",
+            "Selamat bertugas, Bpk/Ibu *{$this->second_party_name}*.",
+            "Izin menginformasikan, Bpk/Ibu *{$this->second_party_name}*.",
+            "Pemberitahuan resmi untuk Bpk/Ibu *{$this->second_party_name}*.",
+            "Halo Bpk/Ibu *{$this->second_party_name}*, salam hormat.",
+        ];
+
+        $closings = [
+            "Terima kasih atas perhatian dan kerja samanya.",
+            "Mohon konfirmasinya setelah barang diserahkan ke petugas piket gudang.",
+            "Atas perhatian dan tanggung jawabnya kami ucapkan terima kasih.",
+            "Silakan koordinasikan pengembalian dengan petugas logistik TOC hari ini.",
+            "Terima kasih atas ketertiban administrasi inventaris TOC.",
+        ];
 
         if ($daysOverdue > 0) {
             $nextCount = (int) $this->wa_reminder_count + 1;
-            $urgentTag = $nextCount > 1 ? " *[PERINGATAN KETERLAMBATAN KE-{$nextCount}]*" : " *[PERINGATAN JATUH TEMPO]*";
-            $statusLine = "- Status: *TERLAMBAT {$daysOverdue} HARI*{$urgentTag}\n- Batas Waktu: {$tglKembali}";
-            $actionLine = "Mohon untuk *SEGERA* mengembalikan barang tersebut ke Gudang Logistik TOC sekarang juga untuk pemeriksaan fisik dan penerbitan Berita Acara Pengembalian (BAP) resmi.";
+            $urgentTag = $nextCount > 1 ? " *(Pengingat ke-{$nextCount})*" : '';
+            $statusLine = "- Status: *Terlambat {$daysOverdue} Hari*{$urgentTag}\n- Batas Kembali: {$tglKembali}";
+
+            $overdueActions = [
+                "Mohon untuk *segera* mengembalikan barang tersebut ke Gudang Logistik TOC agar dapat dilakukan pengecekan fisik dan penerbitan BAP pengembalian.",
+                "Batas waktu pinjam pakai telah terlewati. Harap segera menyerahkan barang kembali ke Gudang Logistik TOC untuk pencatatan BAP.",
+                "Barang inventaris di atas tercatat masih berada di luar gudang melewati jadwal kembali. Mohon segera dikembalikan ke piket Logistik TOC.",
+                "Untuk kelancaran kesiapan operasional unit, dimohon segera mengembalikan perlengkapan tersebut ke Gudang TOC guna penerbitan BAP resmi.",
+                "Tercatat keterlambatan {$daysOverdue} hari untuk dokumen ini. Mohon segera dibawa kembali ke Gudang Logistik TOC hari ini.",
+            ];
+            $actionLine = $overdueActions[$variant];
         } elseif ($this->expected_return_date && $this->expected_return_date->isToday()) {
             $statusLine = "- Batas Waktu: *Hari Ini ({$tglKembali})*";
             $actionLine = "Hari ini merupakan batas waktu pengembalian barang tersebut. Mohon untuk mengembalikan barang ke Gudang Logistik TOC guna penerbitan Berita Acara Pengembalian (BAP).";
@@ -145,12 +170,12 @@ class HandoverDocument extends Model
             $actionLine = "Ini adalah pengingat awal agar barang dapat dipersiapkan untuk dikembalikan tepat waktu ke Gudang Logistik TOC sesuai jadwal.";
         }
 
-        return "Yth. Bpk/Ibu *{$this->second_party_name}*,\n\n"
-            . "Kami dari *Tim Logistik TOC* menginformasikan status peminjaman barang inventaris kedinasan berdasarkan dokumen *{$this->document_no}*:\n"
+        return "{$greetings[$variant]}\n\n"
+            . "Tim *Logistik TOC* menyampaikan status peminjaman barang kedinasan dokumen *{$this->document_no}*:\n"
             . "- Barang: {$itemNames}\n"
             . "{$statusLine}\n\n"
             . "{$actionLine}\n\n"
-            . "Terima kasih atas perhatian dan kerjasamanya.\n_logistiktocbot — Pengingat Otomatis LOGISTIK.TOC_";
+            . "{$closings[$variant]}\n_logistiktocbot — Sistem Inventaris LOGISTIK.TOC_";
     }
 
     public function getWhatsappReminderUrlAttribute(): ?string

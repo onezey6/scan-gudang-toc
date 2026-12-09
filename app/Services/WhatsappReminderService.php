@@ -148,9 +148,24 @@ class WhatsappReminderService
     }
 
     /**
-     * Kirim pengingat jatuh tempo untuk 1 dokumen BAST.
-     * - Jika sudah melewati jatuh tempo (overdue): boleh dikirim ulang otomatis setiap N menit (default 5 menit).
-     * - Jika belum terlambat (H-1 / Hari-H): proteksi anti-spam 1x per hari.
+     * Cek apakah waktu saat ini berada dalam jam operasional aman pengiriman WA (07:00 - 21:00 WIB)
+     * agar penerima tidak terganggu tengah malam dan menurunkan risiko blokir WhatsApp.
+     */
+    public function isWithinActiveHours(): bool
+    {
+        $tz = (string) config('services.whatsapp_bot.timezone', 'Asia/Jakarta');
+        $startHour = (int) config('services.whatsapp_bot.active_start_hour', 7);
+        $endHour = (int) config('services.whatsapp_bot.active_end_hour', 21);
+        $currentHour = now()->timezone($tz)->hour;
+
+        return $currentHour >= $startHour && $currentHour < $endHour;
+    }
+
+    /**
+     * Kirim pengingat jatuh tempo untuk 1 dokumen BAST dengan mode aman Anti-Ban:
+     * - Pengiriman otomatis hanya berjalan pada jam operasional (07:00–21:00 WIB).
+     * - Terlambat 1–2 hari: tiap 4 jam | Terlambat >= 3 hari: tiap 2 jam.
+     * - Belum terlambat (H-1 / Hari-H): maksimal 1x per hari.
      */
     public function sendBastReminder(HandoverDocument $handover, bool $force = false): array
     {
@@ -164,16 +179,29 @@ class WhatsappReminderService
         }
 
         if (!$force) {
-            if ($handover->is_overdue) {
-                $intervalMinutes = max(1, (int) config('services.whatsapp_bot.overdue_interval_minutes', 5));
-                // Toleransi 30 detik agar cron per 5 menit tidak melompati siklus akibat latensi kirim HTTP
-                $cooldownSeconds = max(30, ($intervalMinutes * 60) - 30);
+            if (!$this->isWithinActiveHours()) {
+                $start = str_pad((string) config('services.whatsapp_bot.active_start_hour', 7), 2, '0', STR_PAD_LEFT) . ':00';
+                $end = str_pad((string) config('services.whatsapp_bot.active_end_hour', 21), 2, '0', STR_PAD_LEFT) . ':00';
 
-                if ($handover->last_wa_reminder_at !== null && $handover->last_wa_reminder_at->gt(now()->subSeconds($cooldownSeconds))) {
+                return [
+                    'success' => false,
+                    'skipped' => true,
+                    'message' => "Diluar jam operasional WA ({$start}–{$end} WIB); ditunda untuk mencegah blokir.",
+                ];
+            }
+
+            if ($handover->is_overdue) {
+                $earlyHours = max(1, (int) config('services.whatsapp_bot.overdue_early_hours', 4));
+                $lateHours = max(1, (int) config('services.whatsapp_bot.overdue_late_hours', 2));
+                $requiredHours = $handover->days_overdue >= 3 ? $lateHours : $earlyHours;
+                // Toleransi 5 menit agar siklus scheduler 30-menit/jam tidak terlewat akibat latensi
+                $cooldownMinutes = max(15, ($requiredHours * 60) - 5);
+
+                if ($handover->last_wa_reminder_at !== null && $handover->last_wa_reminder_at->gt(now()->subMinutes($cooldownMinutes))) {
                     return [
                         'success' => false,
                         'skipped' => true,
-                        'message' => "Pengingat untuk {$handover->document_no} baru dikirim; menunggu jeda {$intervalMinutes} menit.",
+                        'message' => "Pengingat {$handover->document_no} menunggu jeda aman anti-ban ({$requiredHours} jam).",
                     ];
                 }
             } elseif ($handover->was_reminded_today) {
@@ -195,8 +223,8 @@ class WhatsappReminderService
                 'last_wa_reminder_status' => 'Terkirim ke +' . ($result['phone'] ?? ''),
             ]);
 
-            // Eskalasi otomatis ke Telegram Admin pada pengingat ke-3 dan tiap kelipatan 12 (tiap ~1 jam) agar Telegram Admin tidak ikut kebanjiran setiap 5 menit
-            if ($handover->is_overdue && ($newCount === 3 || ($newCount > 3 && $newCount % 12 === 0))) {
+            // Eskalasi ke Telegram Admin pada pengingat ke-3 dan tiap kelipatan 4 setelahnya agar atasan ikut memantau tanpa spam berlebihan
+            if ($handover->is_overdue && ($newCount === 3 || ($newCount > 3 && ($newCount - 3) % 4 === 0))) {
                 try {
                     $tg = app(TelegramService::class);
                     if ($tg->isConfigured() && !empty($tg->getDefaultChatId())) {
@@ -246,11 +274,17 @@ class WhatsappReminderService
         ];
 
         $sentLines = [];
-        foreach ($documents as $doc) {
+        $totalCandidates = $documents->count();
+        foreach ($documents as $idx => $doc) {
             $res = $this->sendBastReminder($doc, $force);
             if ($res['success']) {
                 $summary['sent']++;
                 $sentLines[] = "• *{$doc->document_no}* — {$doc->second_party_name} (" . ($doc->days_overdue > 0 ? "Telat {$doc->days_overdue} hari" : 'Jatuh tempo') . ')';
+
+                // Beri jeda acak 8–16 detik sebelum penerima berikutnya agar pola trafik alami & aman dari deteksi spam WhatsApp
+                if ($idx < ($totalCandidates - 1) && !app()->runningUnitTests()) {
+                    sleep(random_int(8, 16));
+                }
             } elseif (!empty($res['skipped'])) {
                 $summary['skipped']++;
             } else {

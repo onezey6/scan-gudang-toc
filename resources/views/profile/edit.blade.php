@@ -546,7 +546,7 @@
                                         {{ $waConnected ? 'TERHUBUNG' : ($waHasQr ? 'SCAN QR' : (!empty($waInit['online']) ? 'MENYIAPKAN QR...' : 'SERVICE OFFLINE')) }}
                                     </span>
                                 </div>
-                                <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah khusus pengingat jatuh tempo</strong> (tidak membalas chat masuk). BAST terlambat otomatis diingatkan tiap <strong>5 menit</strong> sampai dikembalikan (H-1/Hari-H 1x/hari).</p>
+                                <p class="text-xs text-slate-300 mt-0.5">Mode <strong>1-arah Anti-Ban</strong> (aktif 07:00–21:00 WIB): H-1/Hari-H <strong>1x/hari</strong> • Telat 1–2 hari tiap <strong>4 jam</strong> • Telat &ge; 3 hari tiap <strong>2 jam</strong>.</p>
                             </div>
                         </div>
                         <button type="button" onclick="refreshWaBotStatus()" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-[11px] font-bold text-emerald-200 cursor-pointer">
