@@ -148,7 +148,9 @@ class WhatsappReminderService
     }
 
     /**
-     * Kirim pengingat jatuh tempo untuk 1 dokumen BAST dengan proteksi anti-spam harian.
+     * Kirim pengingat jatuh tempo untuk 1 dokumen BAST.
+     * - Jika sudah melewati jatuh tempo (overdue): boleh dikirim ulang otomatis setiap N menit (default 5 menit).
+     * - Jika belum terlambat (H-1 / Hari-H): proteksi anti-spam 1x per hari.
      */
     public function sendBastReminder(HandoverDocument $handover, bool $force = false): array
     {
@@ -161,12 +163,26 @@ class WhatsappReminderService
             return ['success' => false, 'skipped' => true, 'message' => "Nomor HP penerima pada {$handover->document_no} belum diisi."];
         }
 
-        if (!$force && $handover->was_reminded_today) {
-            return [
-                'success' => false,
-                'skipped' => true,
-                'message' => "Pengingat untuk {$handover->document_no} sudah dikirim hari ini (anti-spam aktif).",
-            ];
+        if (!$force) {
+            if ($handover->is_overdue) {
+                $intervalMinutes = max(1, (int) config('services.whatsapp_bot.overdue_interval_minutes', 5));
+                // Toleransi 30 detik agar cron per 5 menit tidak melompati siklus akibat latensi kirim HTTP
+                $cooldownSeconds = max(30, ($intervalMinutes * 60) - 30);
+
+                if ($handover->last_wa_reminder_at !== null && $handover->last_wa_reminder_at->gt(now()->subSeconds($cooldownSeconds))) {
+                    return [
+                        'success' => false,
+                        'skipped' => true,
+                        'message' => "Pengingat untuk {$handover->document_no} baru dikirim; menunggu jeda {$intervalMinutes} menit.",
+                    ];
+                }
+            } elseif ($handover->was_reminded_today) {
+                return [
+                    'success' => false,
+                    'skipped' => true,
+                    'message' => "Pengingat untuk {$handover->document_no} sudah dikirim hari ini (anti-spam aktif).",
+                ];
+            }
         }
 
         $result = $this->sendRawMessage($handover->second_party_phone, $handover->buildWhatsappReminderMessage());
@@ -179,8 +195,8 @@ class WhatsappReminderService
                 'last_wa_reminder_status' => 'Terkirim ke +' . ($result['phone'] ?? ''),
             ]);
 
-            // Eskalasi otomatis ke Telegram Admin jika sudah diingatkan >= 3x dan masih menunggak
-            if ($newCount >= 3 && $handover->is_overdue) {
+            // Eskalasi otomatis ke Telegram Admin pada pengingat ke-3 dan tiap kelipatan 12 (tiap ~1 jam) agar Telegram Admin tidak ikut kebanjiran setiap 5 menit
+            if ($handover->is_overdue && ($newCount === 3 || ($newCount > 3 && $newCount % 12 === 0))) {
                 try {
                     $tg = app(TelegramService::class);
                     if ($tg->isConfigured() && !empty($tg->getDefaultChatId())) {

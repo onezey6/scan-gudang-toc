@@ -48,6 +48,7 @@ return [
         'secret' => env('WA_BOT_SECRET', ''),
         'admin_cc_phone' => env('WA_BOT_ADMIN_CC', ''),
         'remind_h1' => env('WA_BOT_REMIND_H1', true),
+        'overdue_interval_minutes' => (int) env('WA_BOT_OVERDUE_INTERVAL_MINUTES', 5),
     ],
 
 ];

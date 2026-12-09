@@ -133,8 +133,10 @@ class HandoverDocument extends Model
         $daysOverdue = $this->days_overdue;
 
         if ($daysOverdue > 0) {
-            $statusLine = "- Batas Waktu: {$tglKembali} (*Terlambat {$daysOverdue} Hari*)";
-            $actionLine = "Mohon untuk *segera* menyerahkan kembali barang tersebut ke Gudang Logistik TOC untuk pemeriksaan fisik dan penerbitan Berita Acara Pengembalian (BAP) resmi.";
+            $nextCount = (int) $this->wa_reminder_count + 1;
+            $urgentTag = $nextCount > 1 ? " *[PERINGATAN KETERLAMBATAN KE-{$nextCount}]*" : " *[PERINGATAN JATUH TEMPO]*";
+            $statusLine = "- Status: *TERLAMBAT {$daysOverdue} HARI*{$urgentTag}\n- Batas Waktu: {$tglKembali}";
+            $actionLine = "Mohon untuk *SEGERA* mengembalikan barang tersebut ke Gudang Logistik TOC sekarang juga untuk pemeriksaan fisik dan penerbitan Berita Acara Pengembalian (BAP) resmi.";
         } elseif ($this->expected_return_date && $this->expected_return_date->isToday()) {
             $statusLine = "- Batas Waktu: *Hari Ini ({$tglKembali})*";
             $actionLine = "Hari ini merupakan batas waktu pengembalian barang tersebut. Mohon untuk mengembalikan barang ke Gudang Logistik TOC guna penerbitan Berita Acara Pengembalian (BAP).";

@@ -150,4 +150,54 @@ class WhatsappBotTest extends TestCase
             ->expectsOutputToContain('1 terkirim')
             ->assertSuccessful();
     }
+
+    public function test_overdue_bast_repeats_every_five_minutes_while_non_overdue_remains_daily(): void
+    {
+        $overdueDoc = $this->createOverdueBast('081211112222', 2);
+
+        $h1Doc = HandoverDocument::create([
+            'document_no' => 'BAST-202612-H1',
+            'document_type' => 'bast',
+            'document_date' => now()->subDays(2),
+            'expected_return_date' => now()->addDay(),
+            'user_id' => $overdueDoc->user_id,
+            'first_party_name' => $overdueDoc->first_party_name,
+            'second_party_name' => 'Briptu Besok',
+            'second_party_phone' => '081233334444',
+            'status' => 'active',
+        ]);
+
+        Http::fake([
+            'http://127.0.0.1:3001/send' => Http::response([
+                'success' => true,
+                'phone' => '6281211112222',
+                'message_id' => 'WA-MSG-5M',
+            ], 200),
+        ]);
+
+        $service = new WhatsappReminderService('http://127.0.0.1:3001', '', true);
+
+        // Siklus 1 (0 menit): kedua dokumen terkirim
+        $run1 = $service->sendDueReminders(true, false);
+        $this->assertSame(2, $run1['sent']);
+
+        // Siklus 2 (2 menit kemudian): keduanya masih dalam masa jeda (overdue < 5 menit, H-1 harian)
+        $overdueDoc->update(['last_wa_reminder_at' => now()->subMinutes(2)]);
+        $h1Doc->update(['last_wa_reminder_at' => now()->subMinutes(2)]);
+        $run2 = $service->sendDueReminders(true, false);
+        $this->assertSame(0, $run2['sent']);
+        $this->assertSame(2, $run2['skipped']);
+
+        // Siklus 3 (5 menit kemudian): BAST terlambat terkirim lagi otomatis, H-1 tetap dilewati
+        $overdueDoc->update(['last_wa_reminder_at' => now()->subMinutes(5)]);
+        $h1Doc->update(['last_wa_reminder_at' => now()->subMinutes(10)]);
+        $run3 = $service->sendDueReminders(true, false);
+        $this->assertSame(1, $run3['sent']);
+        $this->assertSame(1, $run3['skipped']);
+
+        $overdueDoc->refresh();
+        $h1Doc->refresh();
+        $this->assertSame(2, (int) $overdueDoc->wa_reminder_count);
+        $this->assertSame(1, (int) $h1Doc->wa_reminder_count);
+    }
 }
