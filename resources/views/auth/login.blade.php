@@ -216,8 +216,7 @@
             background: #eef3f9 !important;
             color: #0f172a !important;
         }
-        html.theme-aero .laser-sweep-beam,
-        html.theme-aero #cyber-particles-canvas,
+        html.theme-aero #live-bg-canvas,
         html.theme-aero .cyber-bg-motion { display: none !important; }
         html.theme-aero .toc-card {
             background: linear-gradient(145deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.045) 100%) !important;
@@ -663,33 +662,26 @@
 
     <!-- LAYER BACKGROUND CYBERSPACE BERGERAK & HIDUP -->
     <div class="pointer-events-none fixed inset-0 overflow-hidden z-0">
-        <!-- 1. Motion Image Layer (Gerakan Mengambang Kamera Ruang Siber) -->
-        <div class="cyber-bg-motion absolute -inset-[8%] bg-cover bg-bottom bg-no-repeat"
-             style="background-image: url('{{ asset('images/bg-login.jpg') }}');"></div>
+        <!-- 1. Live Data Stream (opsi C — palet disetujui, lihat js/login-live-bg.js) -->
+        <canvas id="live-bg-canvas" aria-hidden="true" class="absolute inset-0 w-full h-full"></canvas>
 
-        <!-- 2. Dark Cyber Vignette & Floor Horizon Shadow -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[#03080e]/60 via-[#03080e]/25 to-[#03080e]/85"></div>
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#03080e_90%)]"></div>
-
-        <!-- 3. Sinar Laser Pemindai Grid Horizon -->
-        <div class="laser-sweep-beam"></div>
-
-        <!-- 4. Canvas Partikel Digital Melayang (Twinkling Floating Dust) -->
-        <canvas id="cyber-particles-canvas" class="absolute inset-0 w-full h-full"></canvas>
-
-        <!-- 5. Ambient Center Cyan Glow -->
+        <!-- 2. Ambient Center Cyan Glow -->
         <div class="cyber-bg-motion absolute inset-0 flex items-center justify-center">
             <div class="w-[580px] h-[580px] rounded-full bg-cyan-500/10 blur-[130px]"></div>
         </div>
 
-        <!-- 6. Aero Aurora Orbs (Khusus Mode Glass / Gold / Light) -->
+        <!-- 3. Dark Cyber Vignette & Floor Horizon Shadow -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#03080e]/60 via-[#03080e]/25 to-[#03080e]/85"></div>
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,#03080e_90%)]"></div>
+
+        <!-- 4. Aero Aurora Orbs (Khusus Mode Glass / Gold / Light) -->
         <div class="aero-aurora-bg absolute inset-0">
             <div class="aero-orb-1 absolute -top-28 -left-24 w-[480px] h-[480px] rounded-full bg-sky-500/25 blur-[120px]"></div>
             <div class="aero-orb-2 absolute -bottom-32 -right-24 w-[520px] h-[520px] rounded-full bg-indigo-500/20 blur-[130px]"></div>
             <div class="absolute top-1/3 left-1/2 -translate-x-1/2 w-[380px] h-[380px] rounded-full bg-emerald-400/10 blur-[120px]"></div>
         </div>
 
-        <!-- 7. Warm Room Glow (Khusus Tema Gold) -->
+        <!-- 5. Warm Room Glow (Khusus Tema Gold) -->
         <div class="gold-lamp-room-glow absolute inset-0"></div>
     </div>
 
@@ -1192,82 +1184,6 @@
             }
         }
 
-        // Partikel Cahaya Digital Melayang (Twinkling Floating Cyber Stardust)
-        (function initCyberParticles() {
-            var canvas = document.getElementById('cyber-particles-canvas');
-            if (!canvas) return;
-            var ctx = canvas.getContext('2d');
-            var particles = [];
-            var maxParticles = 46;
-            var width, height;
-
-            function resize() {
-                width = canvas.width = window.innerWidth;
-                height = canvas.height = window.innerHeight;
-            }
-            window.addEventListener('resize', resize, { passive: true });
-            resize();
-
-            function createParticle(fromBottom) {
-                return {
-                    x: Math.random() * width,
-                    y: fromBottom ? height + Math.random() * 25 : Math.random() * height,
-                    radius: Math.random() * 1.6 + 0.6,
-                    vx: (Math.random() - 0.5) * 0.35,
-                    vy: -(Math.random() * 0.55 + 0.22),
-                    alpha: Math.random() * 0.5 + 0.25,
-                    pulseSpeed: Math.random() * 0.02 + 0.008,
-                    color: Math.random() > 0.4 ? 'rgba(34, 211, 238, ' : 'rgba(56, 189, 248, '
-                };
-            }
-
-            for (var i = 0; i < maxParticles; i++) {
-                particles.push(createParticle(false));
-            }
-
-            var animId;
-            function render() {
-                ctx.clearRect(0, 0, width, height);
-
-                for (var i = 0; i < particles.length; i++) {
-                    var p = particles[i];
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.alpha += Math.sin(Date.now() * p.pulseSpeed) * 0.008;
-
-                    if (p.alpha < 0.15) p.alpha = 0.15;
-                    if (p.alpha > 0.85) p.alpha = 0.85;
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius * 2.2, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color + (p.alpha * 0.22) + ')';
-                    ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-                    ctx.fillStyle = p.color + p.alpha + ')';
-                    ctx.fill();
-
-                    // Reset jika partikel keluar layar
-                    if (p.y < -10 || p.x < -10 || p.x > width + 10) {
-                        particles[i] = createParticle(true);
-                    }
-                }
-
-                animId = requestAnimationFrame(render);
-            }
-
-            document.addEventListener('visibilitychange', function () {
-                if (document.hidden) {
-                    cancelAnimationFrame(animId);
-                } else {
-                    animId = requestAnimationFrame(render);
-                }
-            });
-
-            render();
-        })();
-
         // 3D Spring Tilt + Specular Glare + Vault Corner-Close Submit Animation
         (function initLoginMotion() {
             var card = document.getElementById('toc-login-card');
@@ -1363,5 +1279,6 @@
             }
         })();
     </script>
+    <script src="{{ asset('js/login-live-bg.js') }}"></script>
 </body>
 </html>
