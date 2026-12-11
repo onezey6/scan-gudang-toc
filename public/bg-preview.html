@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>LOGISTIK.TOC — Preview Live Background</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    /* ═══════════════════════════════════════════════════════════
+       PREVIEW LIVE BACKGROUND — LOGISTIK.TOC
+       Semua styling kritis di inline CSS (tanpa Tailwind CDN)
+       ═══════════════════════════════════════════════════════════ */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background-color: #03080e;
+        color: #e2e8f0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Lapisan canvas background ── */
+    #bgc {
+        position: fixed;
+        inset: 0;
+        display: block;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+    }
+
+    /* ── Vignette / ambient (konsisten dengan halaman login) ── */
+    .fx {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        overflow: hidden;
+    }
+    .fx-vgrad {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg,
+            rgba(3, 8, 14, 0.74) 0%,
+            rgba(3, 8, 14, 0.30) 30%,
+            rgba(3, 8, 14, 0.34) 62%,
+            rgba(3, 8, 14, 0.90) 100%);
+    }
+    .fx-radial {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at center,
+            rgba(3, 8, 14, 0) 32%,
+            rgba(3, 8, 14, 0.55) 74%,
+            rgba(3, 8, 14, 0.95) 100%);
+    }
+    .fx-ambient {
+        position: absolute;
+        left: 50%;
+        top: 46%;
+        width: 620px;
+        height: 620px;
+        margin: -310px 0 0 -310px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(34, 211, 238, 0.13) 0%, rgba(34, 211, 238, 0.05) 42%, rgba(34, 211, 238, 0) 70%);
+        filter: blur(30px);
+    }
+    .fx-grain {
+        position: absolute;
+        inset: -20px;
+        opacity: 0.05;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ── HUD: label preview + switcher opsi ── */
+    .hud {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 9px;
+        padding: 14px 16px 0;
+        pointer-events: none;
+    }
+    .hud > * { pointer-events: auto; }
+
+    .brand-tag {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: rgba(103, 232, 249, 0.62);
+        text-shadow: 0 0 12px rgba(34, 211, 238, 0.35);
+        text-align: center;
+    }
+    .brand-tag .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #22e6b8;
+        box-shadow: 0 0 8px #22e6b8;
+        animation: brandPulse 2.4s ease-in-out infinite;
+        flex: none;
+    }
+    @keyframes brandPulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .switcher {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        max-width: min(96vw, 1000px);
+        padding: 7px 9px 9px;
+        border-radius: 16px;
+        background: rgba(4, 12, 20, 0.74);
+        border: 1px solid rgba(34, 211, 238, 0.30);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        box-shadow:
+            0 0 34px -14px rgba(34, 211, 238, 0.75),
+            0 14px 34px -18px rgba(0, 0, 0, 0.9),
+            inset 0 1px 0 rgba(103, 232, 249, 0.16);
+    }
+    .tabs {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+    }
+    .tab {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: 0;
+        background: transparent;
+        color: #8fa3b8;
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: color 0.2s ease, background 0.2s ease, box-shadow 0.25s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .tab:hover {
+        color: #67e8f9;
+        background: rgba(34, 211, 238, 0.09);
+    }
+    .tab:focus-visible {
+        outline: 2px solid rgba(34, 211, 238, 0.75);
+        outline-offset: 2px;
+    }
+    .tab .k {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 18px;
+        height: 18px;
+        border-radius: 5px;
+        border: 1px solid rgba(103, 232, 249, 0.35);
+        background: rgba(3, 8, 14, 0.6);
+        color: #67e8f9;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0;
+        transition: all 0.2s ease;
+    }
+    .tab.active {
+        background: linear-gradient(90deg, #22e6b8 0%, #15c5e0 50%, #0b84f3 100%);
+        color: #04121c;
+        box-shadow: 0 0 24px -5px rgba(21, 197, 224, 0.85), 0 6px 16px -6px rgba(11, 132, 243, 0.6);
+        transform: translateY(-1px);
+    }
+    .tab.active:hover { color: #04121c; background: linear-gradient(90deg, #22e6b8 0%, #15c5e0 50%, #0b84f3 100%); }
+    .tab.active .k {
+        border-color: rgba(4, 18, 28, 0.45);
+        background: rgba(4, 18, 28, 0.16);
+        color: #04121c;
+    }
+
+    .desc {
+        margin: 0;
+        min-height: 15px;
+        font-size: 11px;
+        line-height: 1.45;
+        letter-spacing: 0.04em;
+        text-align: center;
+        color: rgba(148, 197, 222, 0.85);
+        max-width: 640px;
+        padding: 0 6px;
+    }
+    .desc .opt-name {
+        color: #67e8f9;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+    }
+    .desc .sep { color: rgba(34, 211, 238, 0.45); padding: 0 6px; }
+
+    .kbd-hint {
+        position: fixed;
+        right: 16px;
+        bottom: 14px;
+        z-index: 30;
+        font-size: 9.5px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: rgba(100, 116, 139, 0.9);
+        pointer-events: none;
+        text-align: right;
+    }
+    .kbd-hint b { color: rgba(103, 232, 249, 0.75); font-weight: 800; }
+
+    /* ── Panggung kartu login (mock) ── */
+    .stage {
+        position: relative;
+        z-index: 10;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 168px 20px 72px;
+    }
+
+    /* ══ SALINAN SETIA GAYA KARTU DARI login.blade.php ══ */
+    .toc-card {
+        position: relative;
+        width: 100%;
+        max-width: 400px;
+        padding: 32px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: linear-gradient(180deg, rgba(8, 20, 34, 0.86) 0%, rgba(5, 14, 24, 0.92) 100%);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(34, 211, 238, 0.42);
+        box-shadow:
+            0 0 60px -10px rgba(6, 182, 212, 0.40),
+            0 30px 60px -15px rgba(0, 0, 0, 0.88),
+            inset 0 1px 0 rgba(103, 232, 249, 0.28);
+    }
+    .toc-card::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        background: radial-gradient(circle 240px at 50% 0%, rgba(34, 211, 238, 0.07), transparent 70%);
+    }
+
+    .spring-card-enter { animation: springCardIn 0.72s cubic-bezier(0.22, 1.35, 0.36, 1) both; }
+    @keyframes springCardIn {
+        0%   { opacity: 0; transform: translateY(30px) scale(0.92) rotateX(6deg); }
+        62%  { opacity: 1; transform: translateY(-4px) scale(1.015) rotateX(-1deg); }
+        100% { opacity: 1; transform: translateY(0) scale(1) rotateX(0deg); }
+    }
+
+    .logo-wrap {
+        position: relative;
+        width: 96px;
+        height: 96px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .toc-logo-ring {
+        width: 100%;
+        height: 100%;
+        padding: 3px;
+        border-radius: 50%;
+        background: linear-gradient(180deg, #67e8f9 0%, #2dd4bf 50%, #22d3ee 100%);
+        box-shadow:
+            0 0 28px rgba(34, 211, 238, 0.65),
+            0 0 8px rgba(45, 212, 191, 0.8),
+            inset 0 0 12px rgba(34, 211, 238, 0.45);
+    }
+    .logo-inner {
+        width: 100%;
+        height: 100%;
+        padding: 3px;
+        border-radius: 50%;
+        background: #06121a;
+        border: 1px solid rgba(103, 232, 249, 0.4);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .logo-inner img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        display: block;
+    }
+    .status-dot {
+        position: absolute;
+        top: -2px;
+        right: 4px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #071720;
+        border: 1px solid rgba(34, 211, 238, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 10px rgba(34, 211, 238, 0.5);
+    }
+    .status-dot i {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #22c55e;
+        box-shadow: 0 0 8px #22c55e;
+        display: block;
+    }
+
+    .title-block { text-align: center; margin-top: 20px; }
+    .title-block h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: #fff;
+    }
+    .title-block h1 .cyan {
+        color: #22d3ee;
+        text-shadow: 0 0 16px rgba(34, 211, 238, 0.65);
+    }
+    .title-block .by {
+        margin: 6px 0 0;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+        display: inline-block;
+        animation: blinkXzeyyNeon 1.8s infinite ease-in-out;
+    }
+    @keyframes blinkXzeyyNeon {
+        0%, 100% { opacity: 1; color: #22d3ee; text-shadow: 0 0 12px rgba(34, 211, 238, 0.95), 0 0 24px rgba(20, 184, 166, 0.75); }
+        40% { opacity: 0.22; color: #67e8f9; text-shadow: none; }
+        55% { opacity: 0.95; color: #22e6b8; text-shadow: 0 0 16px rgba(34, 230, 184, 0.9); }
+        70% { opacity: 0.18; text-shadow: none; }
+    }
+
+    .form { margin-top: 28px; }
+    .field { margin-bottom: 20px; }
+    .field label {
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(34, 211, 238, 0.9);
+        margin-bottom: 8px;
+    }
+    .input-wrap { position: relative; }
+    .toc-input {
+        width: 100%;
+        padding: 14px 44px 14px 16px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        background-color: rgba(25, 37, 52, 0.92);
+        border: 1px solid rgba(71, 85, 105, 0.35);
+        color: #f1f5f9;
+        transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .toc-input::placeholder { color: #64748b; }
+    .toc-input:focus {
+        outline: none;
+        border-color: rgba(34, 211, 238, 0.75);
+        background-color: rgba(28, 42, 59, 0.98);
+        box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.16), 0 0 22px rgba(34, 211, 238, 0.26);
+        transform: scale(1.01);
+    }
+    .input-icon {
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0 14px;
+        display: flex;
+        align-items: center;
+        color: rgba(34, 211, 238, 0.7);
+        background: none;
+        border: 0;
+        font-family: inherit;
+    }
+    button.input-icon { cursor: pointer; transition: color 0.2s ease; }
+    button.input-icon:hover { color: #22d3ee; }
+    .input-icon svg { width: 16px; height: 16px; }
+
+    .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        padding-top: 2px;
+        margin-bottom: 14px;
+    }
+    .row .muted {
+        font-size: 10px;
+        color: #64748b;
+        letter-spacing: 0.1em;
+        font-weight: 500;
+    }
+    .row .link {
+        font-size: 11px;
+        font-weight: 700;
+        color: #22d3ee;
+        cursor: pointer;
+        transition: color 0.2s ease;
+    }
+    .row .link:hover { color: #67e8f9; text-decoration: underline; }
+
+    .toc-btn-submit {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        padding: 14px 20px;
+        border: 0;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #04121c;
+        background: linear-gradient(90deg, #22e6b8 0%, #15c5e0 50%, #0b84f3 100%);
+        box-shadow:
+            0 0 28px -2px rgba(21, 197, 224, 0.60),
+            0 8px 20px -4px rgba(11, 132, 243, 0.45);
+        cursor: pointer;
+        transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .toc-btn-submit:hover {
+        filter: brightness(1.08);
+        box-shadow:
+            0 0 36px 0 rgba(34, 230, 184, 0.75),
+            0 10px 24px -4px rgba(11, 132, 243, 0.6);
+        transform: scale(1.025) translateY(-1px);
+    }
+    .toc-btn-submit:active { transform: translateY(0); }
+    .toc-btn-submit svg { width: 16px; height: 16px; stroke-width: 2.4; }
+
+    .caption {
+        margin-top: 20px;
+        text-align: center;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: rgba(34, 211, 238, 0.75);
+        text-shadow: 0 0 14px rgba(34, 211, 238, 0.35);
+    }
+
+    @media (max-width: 560px) {
+        .stage { padding-top: 250px; }
+        .tabs { gap: 5px; }
+        .tab { padding: 7px 10px; font-size: 10px; letter-spacing: 0.06em; gap: 6px; }
+        .desc { font-size: 10px; }
+        .kbd-hint { display: none; }
+        .brand-tag { font-size: 8.5px; letter-spacing: 0.14em; }
+    }
+    @media (max-width: 380px) {
+        .tab { padding: 6px 8px; font-size: 9.5px; letter-spacing: 0.04em; }
+        .tab .k { width: 16px; height: 16px; font-size: 9px; }
+        .stage { padding-top: 240px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .spring-card-enter { animation: none !important; }
+        .title-block .by { animation: none !important; color: #22d3ee; text-shadow: 0 0 12px rgba(34, 211, 238, 0.7); }
+        .brand-tag .dot { animation: none !important; }
+    }
+</style>
+</head>
+<body>
+<canvas id="bgc" aria-hidden="true"></canvas>
+
+<div class="fx" aria-hidden="true">
+    <div class="fx-ambient"></div>
+    <div class="fx-vgrad"></div>
+    <div class="fx-radial"></div>
+    <div class="fx-grain"></div>
+</div>
+
+<header class="hud">
+    <div class="brand-tag"><span class="dot"></span>PREVIEW LIVE BACKGROUND — PILIH OPSI DI ATAS</div>
+    <div class="switcher">
+        <div class="tabs" role="tablist" aria-label="Pilihan background live">
+            <button type="button" class="tab active" data-opt="A" role="tab" aria-selected="true"><span class="k">1</span>Neural Mesh</button>
+            <button type="button" class="tab" data-opt="B" role="tab" aria-selected="false"><span class="k">2</span>Digital Horizon</button>
+            <button type="button" class="tab" data-opt="C" role="tab" aria-selected="false"><span class="k">3</span>Data Stream</button>
+            <button type="button" class="tab" data-opt="D" role="tab" aria-selected="false"><span class="k">4</span>Radar Command</button>
+            <button type="button" class="tab" data-opt="E" role="tab" aria-selected="false"><span class="k">5</span>Circuit Pulse</button>
+            <button type="button" class="tab" data-opt="F" role="tab" aria-selected="false"><span class="k">6</span>Aurora Flow</button>
+        </div>
+        <p class="desc"><span class="opt-name" id="opt-name">A · NEURAL MESH</span><span class="sep">//</span><span id="opt-line">Jaringan simpul cahaya yang tenang, terhubung dengan denyut sinyal berjalan.</span></p>
+    </div>
+</header>
+
+<div class="kbd-hint">Tekan <b>1</b> · <b>2</b> · <b>3</b> · <b>4</b> · <b>5</b> · <b>6</b><br>untuk berpindah opsi</div>
+
+<main class="stage">
+    <!-- MOCK KARTU LOGIN (faithful, tanpa submit) -->
+    <div class="toc-card spring-card-enter">
+        <div class="logo-wrap">
+            <div class="toc-logo-ring">
+                <div class="logo-inner">
+                    <img src="images/logo-toc.jpg" alt="Logo TOC">
+                </div>
+            </div>
+            <span class="status-dot" title="Terminal Online"><i></i></span>
+        </div>
+
+        <div class="title-block">
+            <h1>LOGISTIK.<span class="cyan">TOC</span></h1>
+            <p class="by">By xZeyyOne</p>
+        </div>
+
+        <form class="form" autocomplete="off" onsubmit="return false;">
+            <div class="field">
+                <label for="pv-user">IDENTITAS_USERNAME:</label>
+                <div class="input-wrap">
+                    <input class="toc-input" type="text" id="pv-user" placeholder="Masukkan username...">
+                    <span class="input-icon">
+                        <svg fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </span>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="pv-pass">KATA_SANDI / PIN:</label>
+                <div class="input-wrap">
+                    <input class="toc-input" type="password" id="pv-pass" placeholder="Masukkan kata sandi / PIN...">
+                    <button type="button" class="input-icon" id="pv-eye" title="Tampilkan / Sembunyikan Kata Sandi" aria-label="Tampilkan / Sembunyikan Kata Sandi">
+                        <svg id="icon-eye-open" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.943 3 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z"/></svg>
+                        <svg id="icon-eye-closed" style="display:none" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="row">
+                <span class="muted">TOC SECURE AUTH</span>
+                <span class="link">Lupa Kata Sandi / PIN?</span>
+            </div>
+
+            <button type="button" class="toc-btn-submit">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/></svg>
+                <span>BUKA_AKSES_SISTEM</span>
+            </button>
+        </form>
+    </div>
+
+    <div class="caption">POLRI &bull; CREATED BY XZEYYONE &bull; SECURE SYSTEM TERMINAL</div>
+</main>
+
+<script>
+(function () {
+    'use strict';
+
+    /* ═══════════════════════════════════════════════════════════
+       MANAJER RENDER: satu canvas, satu loop rAF aktif saat aja.
+       Ganti opsi → loop lama dibatalkan dulu (tanpa kebocoran rAF).
+       ═══════════════════════════════════════════════════════════ */
+    var canvas = document.getElementById('bgc');
+    if (!canvas || !canvas.getContext) { return; }
+    var ctx = canvas.getContext('2d');
+    if (!ctx) { return; }
+
+    var W = 0, H = 0, DPR = 1;
+    var reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var reduced = !!reducedQuery.matches;
+    var mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    var rafId = 0;
+    var lastTs = 0;
+    var current = null;
+    var currentId = null;
+
+    var MONO = '"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace';
+
+    function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+    /* ── Sprite glow pra-render (murah, tanpa shadowBlur per frame) ── */
+    function makeGlow(rgb) {
+        var s = document.createElement('canvas');
+        s.width = 64; s.height = 64;
+        var c = s.getContext('2d');
+        var g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(' + rgb + ',1)');
+        g.addColorStop(0.22, 'rgba(' + rgb + ',0.42)');
+        g.addColorStop(0.55, 'rgba(' + rgb + ',0.12)');
+        g.addColorStop(1, 'rgba(' + rgb + ',0)');
+        c.fillStyle = g;
+        c.fillRect(0, 0, 64, 64);
+        return s;
+    }
+    var GLOW_CYAN  = makeGlow('34,211,238');
+    var GLOW_TEAL  = makeGlow('45,212,191');
+    var GLOW_SKY   = makeGlow('56,189,248');
+    var GLOW_WHITE = makeGlow('186,250,255');
+
+    function drawGlow(sprite, x, y, size, alpha) {
+        ctx.globalAlpha = alpha;
+        ctx.drawImage(sprite, x - size / 2, y - size / 2, size, size);
+        ctx.globalAlpha = 1;
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi A — NEURAL MESH
+       Simpel node melayang + garis koneksi + denyut sinyal berjalan
+       + parallax mouse halus.
+       ═══════════════════════════════════════════════════════════ */
+    function makeMesh() {
+        var nodes = [];
+        var pulses = [];
+        var segs = [[], [], [], []];
+        var linkPool = [];
+        var pulseTimer = 1.6;
+        var MARGIN = 44;
+
+        function build() {
+            nodes.length = 0;
+            /* ~1.7× lebih padat dari sebelumnya di 1440×900 (86 simpul), tetap ringan di layar kecil */
+            var count = Math.round(clamp((W * H) / 15000, 34, 140));
+            for (var i = 0; i < count; i++) {
+                nodes.push({
+                    x: Math.random() * W,
+                    y: Math.random() * H,
+                    vx: (Math.random() - 0.5) * 15,
+                    vy: (Math.random() - 0.5) * 15,
+                    r: 0.8 + Math.random() * 1.7,
+                    ph: Math.random() * 6.283,
+                    sp: 0.35 + Math.random() * 1.1
+                });
+            }
+        }
+        build();
+
+        function draw(dt, t) {
+            ctx.clearRect(0, 0, W, H);
+
+            mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3);
+            mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
+
+            var i, j, n;
+            for (i = 0; i < nodes.length; i++) {
+                n = nodes[i];
+                n.x += n.vx * dt;
+                n.y += n.vy * dt;
+                if (n.x < -MARGIN) n.x = W + MARGIN;
+                else if (n.x > W + MARGIN) n.x = -MARGIN;
+                if (n.y < -MARGIN) n.y = H + MARGIN;
+                else if (n.y > H + MARGIN) n.y = -MARGIN;
+            }
+
+            var T = clamp(Math.sqrt(W * H) * 0.085, 140, 210);
+            segs[0].length = 0; segs[1].length = 0; segs[2].length = 0; segs[3].length = 0;
+            linkPool.length = 0;
+
+            for (i = 0; i < nodes.length; i++) {
+                var a = nodes[i];
+                for (j = i + 1; j < nodes.length; j++) {
+                    var b = nodes[j];
+                    var dx = b.x - a.x, dy = b.y - a.y;
+                    var d2 = dx * dx + dy * dy;
+                    if (d2 >= T * T) continue;
+                    var d = Math.sqrt(d2);
+                    var al = 1 - d / T;
+                    var bucket = al > 0.75 ? 3 : (al > 0.55 ? 2 : (al > 0.32 ? 1 : 0));
+                    segs[bucket].push(a.x, a.y, b.x, b.y);
+                    if (linkPool.length < 600) linkPool.push(a.x, a.y, b.x, b.y);
+                }
+            }
+
+            ctx.save();
+            ctx.translate(mouse.x * 20, mouse.y * 14);
+            ctx.lineWidth = 0.9;
+
+            var styles = [
+                'rgba(34,211,238,0.14)',
+                'rgba(34,211,238,0.24)',
+                'rgba(56,189,248,0.36)',
+                'rgba(103,232,249,0.55)'
+            ];
+            for (var bk = 0; bk < 4; bk++) {
+                var arr = segs[bk];
+                if (!arr.length) continue;
+                ctx.beginPath();
+                for (var q = 0; q < arr.length; q += 4) {
+                    ctx.moveTo(arr[q], arr[q + 1]);
+                    ctx.lineTo(arr[q + 2], arr[q + 3]);
+                }
+                ctx.strokeStyle = styles[bk];
+                ctx.stroke();
+            }
+
+            /* Denyut sinyal berjalan di sepanjang koneksi */
+            pulseTimer -= dt;
+            if (pulseTimer <= 0 && linkPool.length >= 4) {
+                pulseTimer = 1.1 + Math.random() * 1.7;
+                var k = (Math.floor(Math.random() * (linkPool.length / 4)) * 4);
+                pulses.push({
+                    x1: linkPool[k], y1: linkPool[k + 1],
+                    x2: linkPool[k + 2], y2: linkPool[k + 3],
+                    t: 0, sp: 0.26 + Math.random() * 0.26
+                });
+            }
+            for (i = pulses.length - 1; i >= 0; i--) {
+                var p = pulses[i];
+                p.t += p.sp * dt;
+                if (p.t >= 1) { pulses.splice(i, 1); continue; }
+                var env = Math.sin(Math.PI * p.t);
+                var t0 = Math.max(0, p.t - 0.16);
+                var ax = p.x1 + (p.x2 - p.x1) * t0, ay = p.y1 + (p.y2 - p.y1) * t0;
+                var hx = p.x1 + (p.x2 - p.x1) * p.t, hy = p.y1 + (p.y2 - p.y1) * p.t;
+                ctx.beginPath();
+                ctx.moveTo(ax, ay);
+                ctx.lineTo(hx, hy);
+                ctx.strokeStyle = 'rgba(186,250,255,' + (0.75 * env).toFixed(3) + ')';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+                ctx.lineWidth = 0.9;
+                drawGlow(GLOW_WHITE, hx, hy, 30, 0.55 * env);
+            }
+
+            /* Simpul */
+            for (i = 0; i < nodes.length; i++) {
+                n = nodes[i];
+                var tw = 0.5 + 0.5 * Math.sin(t * n.sp * 2 + n.ph);
+                drawGlow(n.r > 1.9 ? GLOW_TEAL : GLOW_CYAN, n.x, n.y, n.r * 14, 0.16 + 0.20 * tw);
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, 6.283);
+                ctx.fillStyle = n.r > 1.9
+                    ? 'rgba(45,212,191,' + (0.62 + 0.36 * tw).toFixed(3) + ')'
+                    : 'rgba(165,242,254,' + (0.58 + 0.4 * tw).toFixed(3) + ')';
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () { nodes.length = 0; pulses.length = 0; linkPool.length = 0; }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi B — DIGITAL HORIZON
+       Lantai grid perspektif menuju cakrawala bercahaya, scroll
+       lambat, debu naik, berkas pindai sesekali.
+       ═══════════════════════════════════════════════════════════ */
+    function makeHorizon() {
+        var dust = [];
+        var stars = [];
+        var scroll = 0;
+        var beam = { phase: 'idle', t: 4.5, dur: 3, dir: 1 };
+        var GRID_N = 26;
+
+        function build() {
+            dust.length = 0;
+            stars.length = 0;
+            var hy = H * 0.58;
+            var i;
+            var dustCount = Math.round(clamp(W / 34, 22, 52));
+            for (i = 0; i < dustCount; i++) {
+                dust.push({
+                    x: Math.random() * W,
+                    y: hy + Math.random() * (H - hy + 40),
+                    vy: -(6 + Math.random() * 22),
+                    r: 0.6 + Math.random() * 1.5,
+                    a: 0.14 + Math.random() * 0.45,
+                    ph: Math.random() * 6.283,
+                    teal: Math.random() < 0.45
+                });
+            }
+            var starCount = Math.round(clamp(W / 26, 30, 80));
+            for (i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * W,
+                    y: Math.random() * (hy - 30),
+                    r: 0.5 + Math.random() * 1.1,
+                    a: 0.15 + Math.random() * 0.5,
+                    ph: Math.random() * 6.283,
+                    sp: 0.5 + Math.random() * 1.6
+                });
+            }
+        }
+        build();
+
+        function draw(dt, t) {
+            var i;
+            var hy = Math.round(H * 0.58);
+            scroll += dt * 0.85;
+            if (scroll > 1e6) scroll = 0;
+
+            ctx.clearRect(0, 0, W, H);
+
+            /* Langit */
+            var sky = ctx.createLinearGradient(0, 0, 0, hy);
+            sky.addColorStop(0, 'rgba(2,6,12,1)');
+            sky.addColorStop(0.6, 'rgba(4,14,24,1)');
+            sky.addColorStop(1, 'rgba(7,30,44,1)');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, hy);
+
+            /* Bintang */
+            for (i = 0; i < stars.length; i++) {
+                var s = stars[i];
+                var sa = s.a * (0.55 + 0.45 * Math.sin(t * s.sp + s.ph));
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, 6.283);
+                ctx.fillStyle = 'rgba(165,242,254,' + sa.toFixed(3) + ')';
+                ctx.fill();
+            }
+
+            /* Lantai: gelapkan ke bawah agar kartu tetap terbaca */
+            var floor = ctx.createLinearGradient(0, hy, 0, H);
+            floor.addColorStop(0, 'rgba(3,10,16,0.15)');
+            floor.addColorStop(1, 'rgba(2,6,11,0.72)');
+            ctx.fillStyle = floor;
+            ctx.fillRect(0, hy, W, H - hy);
+
+            /* Grid horizontal (garis mendekat ke penonton) */
+            var K = (H - hy) * 0.62;
+            ctx.lineWidth = 1;
+            for (i = 0; i < GRID_N; i++) {
+                var z = (((i - scroll) % GRID_N) + GRID_N) % GRID_N + 0.5;
+                var y = hy + K / z;
+                if (y > H + 2) continue;
+                var ga = clamp((y - hy) / 90, 0, 1) * 0.5;
+                if (ga < 0.015) continue;
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(W, y);
+                ctx.strokeStyle = 'rgba(34,211,238,' + ga.toFixed(3) + ')';
+                ctx.stroke();
+            }
+
+            /* Rel vertikal menuju titik hilang */
+            var vp = W * 0.5 + Math.sin(t * 0.12) * W * 0.012;
+            ctx.beginPath();
+            var rails = Math.ceil(W / 62) + 6;
+            for (i = -rails; i <= rails; i++) {
+                ctx.moveTo(vp, hy);
+                ctx.lineTo(vp + i * (W / 6.5), H);
+            }
+            var railGrad = ctx.createLinearGradient(0, hy, 0, H);
+            railGrad.addColorStop(0, 'rgba(34,211,238,0.02)');
+            railGrad.addColorStop(0.4, 'rgba(34,211,238,0.13)');
+            railGrad.addColorStop(1, 'rgba(34,211,238,0.26)');
+            ctx.strokeStyle = railGrad;
+            ctx.stroke();
+
+            /* Debu cahaya naik */
+            for (i = 0; i < dust.length; i++) {
+                var d = dust[i];
+                d.y += d.vy * dt;
+                d.x += Math.sin(t * 0.6 + d.ph) * 5 * dt;
+                if (d.y < hy - 70) {
+                    d.y = H + Math.random() * 50;
+                    d.x = Math.random() * W;
+                }
+                var da = d.a * (0.6 + 0.4 * Math.sin(t * 1.4 + d.ph));
+                if (da < 0.03) continue;
+                ctx.beginPath();
+                ctx.arc(d.x, d.y, d.r, 0, 6.283);
+                ctx.fillStyle = d.teal
+                    ? 'rgba(45,212,191,' + da.toFixed(3) + ')'
+                    : 'rgba(103,232,249,' + da.toFixed(3) + ')';
+                ctx.fill();
+            }
+
+            /* Pita glow cakrawala */
+            var glow = ctx.createLinearGradient(0, hy - 130, 0, hy + 90);
+            glow.addColorStop(0, 'rgba(34,211,238,0)');
+            glow.addColorStop(0.59, 'rgba(34,211,238,0.20)');
+            glow.addColorStop(1, 'rgba(34,211,238,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, hy - 130, W, 220);
+            drawGlow(GLOW_CYAN, W / 2, hy, W * 0.95, 0.16);
+
+            /* Garis cakrawala tajam */
+            ctx.fillStyle = 'rgba(165,242,254,0.85)';
+            ctx.fillRect(0, hy - 1, W, 2);
+            ctx.fillStyle = 'rgba(34,211,238,0.35)';
+            ctx.fillRect(0, hy + 1, W, 2);
+
+            /* Berkas pindai sesekali melintasi cakrawala */
+            beam.t -= dt;
+            if (beam.phase === 'idle') {
+                if (beam.t <= 0) {
+                    beam.phase = 'sweep';
+                    beam.dur = 2.8 + Math.random() * 1.2;
+                    beam.t = beam.dur;
+                    beam.dir = Math.random() < 0.5 ? 1 : -1;
+                }
+            } else if (beam.t <= 0) {
+                beam.phase = 'idle';
+                beam.t = 5 + Math.random() * 5;
+            }
+            if (beam.phase === 'sweep') {
+                var pr = 1 - beam.t / beam.dur;
+                var env = Math.sin(Math.PI * clamp(pr, 0, 1));
+                var bx = beam.dir > 0
+                    ? (-0.12 * W + pr * 1.24 * W)
+                    : (1.12 * W - pr * 1.24 * W);
+                var col = ctx.createLinearGradient(0, hy - 230, 0, hy + 4);
+                col.addColorStop(0, 'rgba(34,211,238,0)');
+                col.addColorStop(1, 'rgba(103,232,249,' + (0.20 * env).toFixed(3) + ')');
+                ctx.fillStyle = col;
+                ctx.fillRect(bx - 72, hy - 230, 144, 234);
+                var hgrad = ctx.createLinearGradient(bx - 170, 0, bx + 170, 0);
+                hgrad.addColorStop(0, 'rgba(34,211,238,0)');
+                hgrad.addColorStop(0.5, 'rgba(186,250,255,' + (0.55 * env).toFixed(3) + ')');
+                hgrad.addColorStop(1, 'rgba(34,211,238,0)');
+                ctx.fillStyle = hgrad;
+                ctx.fillRect(bx - 170, hy - 1.5, 340, 3);
+                drawGlow(GLOW_WHITE, bx, hy, 200, 0.5 * env);
+            }
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () { dust.length = 0; stars.length = 0; }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi C — DATA STREAM
+       Hujan kode biner/heksadesimal dua lapis: latar dirender di
+       kanvas off-screen beresolusi rendah lalu di-scale-up (efek
+       blur kedalaman murah), depan tajam dengan kepala bercahaya.
+       ═══════════════════════════════════════════════════════════ */
+    function makeStream() {
+        var BS = 0.4;
+        var back = document.createElement('canvas');
+        var bctx = back.getContext('2d');
+        if (!bctx) { bctx = null; }
+        var frontCols = [];
+        var backCols = [];
+        var HEX = '0123456789ABCDEF';
+        var BIN = '01';
+
+        function newCol(x, cell, sMin, sMax, lMin, lMax, scatter, limit) {
+            var len = Math.floor(lMin + Math.random() * (lMax - lMin));
+            var chars = Math.random() < 0.55 ? HEX : BIN;
+            var cells = [];
+            for (var i = 0; i < len; i++) {
+                cells.push(chars.charAt(Math.floor(Math.random() * chars.length)));
+            }
+            return {
+                x: x, cell: cell, len: len, cells: cells, chars: chars,
+                head: scatter ? Math.random() * (limit + len * cell * 0.8) : -Math.random() * 260,
+                speed: sMin + Math.random() * (sMax - sMin),
+                mut: 0.05 + Math.random() * 0.25,
+                tint: Math.random()
+            };
+        }
+
+        function makeCols(spacing, cell, sMin, sMax, lMin, lMax, scatter, limit) {
+            var cols = [];
+            var n = Math.ceil(W / spacing) + 2;
+            for (var i = 0; i < n; i++) {
+                cols.push(newCol(i * spacing + spacing * 0.5, cell, sMin, sMax, lMin, lMax, scatter, limit));
+            }
+            return cols;
+        }
+
+        function resetCol(c, limit) {
+            var len = Math.floor(c.len * 0.7 + Math.random() * c.len * 0.6) + 6;
+            var cells = [];
+            for (var i = 0; i < len; i++) {
+                cells.push(c.chars.charAt(Math.floor(Math.random() * c.chars.length)));
+            }
+            c.len = len;
+            c.cells = cells;
+            c.head = -Math.random() * 220;
+            c.speed = c.speed * 0.7 + (c.speed * 0.6) * Math.random();
+            c.tint = Math.random();
+            c.limit = limit;
+        }
+
+        function build() {
+            var bw = Math.max(2, Math.round(W * BS));
+            var bh = Math.max(2, Math.round(H * BS));
+            back.width = bw;
+            back.height = bh;
+            frontCols = makeCols(30, 18, 70, 200, 9, 16, true, H);
+            backCols = makeCols(13, 13, 26, 70, 8, 14, true, bh);
+            var i;
+            for (i = 0; i < frontCols.length; i++) frontCols[i].limit = H;
+            for (i = 0; i < backCols.length; i++) backCols[i].limit = bh;
+        }
+        build();
+
+        /* Palet mengikuti token halaman login:
+           kepala #d5fbff → #67e8f9 → #22d3ee → #38bdf8 → #0b84f3
+           (bergema gradien tombol login), teal #2dd4bf hanya aksen ~8%. */
+        var TRAIL_MAIN = [
+            'rgba(213,251,255,1)', /* #d5fbff — kepala putih-cyan */
+            'rgba(103,232,249,1)',      /* #67e8f9 — bright cyan    */
+            'rgba(34,211,238,1)',       /* #22d3ee — primary cyan   */
+            'rgba(56,189,248,1)',       /* #38bdf8 — sky            */
+            'rgba(11,132,243,1)'        /* #0b84f3 — ekor biru redup*/
+        ];
+        var TRAIL_ACCENT = [
+            'rgba(213,251,255,1)',
+            'rgba(165,242,254,1)',      /* #a5f3fc                  */
+            'rgba(45,212,191,1)',       /* #2dd4bf — teal accent    */
+            'rgba(34,211,238,1)',       /* #22d3ee                  */
+            'rgba(11,132,243,1)'        /* #0b84f3                  */
+        ];
+
+        function trailFor(tint) {
+            return tint < 0.92 ? TRAIL_MAIN : TRAIL_ACCENT;
+        }
+
+        /* Posisi sel di sepanjang jejak → langkah gradien warna */
+        function stepFor(f) {
+            return f < 0.10 ? 0 : f < 0.30 ? 1 : f < 0.60 ? 2 : f < 0.85 ? 3 : 4;
+        }
+
+        function stepCols(cols, dt) {
+            for (var i = 0; i < cols.length; i++) {
+                var c = cols[i];
+                c.head += c.speed * dt;
+                if (c.head - c.len * c.cell > c.limit + 60) resetCol(c, c.limit);
+                c.mut -= dt;
+                if (c.mut <= 0 && c.cells.length) {
+                    c.mut = 0.07 + Math.random() * 0.22;
+                    c.cells[Math.floor(Math.random() * c.cells.length)] =
+                        c.chars.charAt(Math.floor(Math.random() * c.chars.length));
+                }
+            }
+        }
+
+        function paintLayer(target, cols, fontPx, baseAlpha, glowAtHead) {
+            target.font = '600 ' + fontPx + 'px ' + MONO;
+            target.textAlign = 'center';
+            target.textBaseline = 'middle';
+            for (var i = 0; i < cols.length; i++) {
+                var c = cols[i];
+                var trail = trailFor(c.tint);
+                var limit = c.limit;
+                for (var k = 0; k < c.len; k++) {
+                    var y = c.head - k * c.cell;
+                    if (y < -c.cell || y > limit + c.cell) continue;
+                    var a = k === 0 ? 1 : Math.pow(1 - k / c.len, 1.35);
+                    /* Gradien vertikal: kepala terang → cyan → ekor biru redup */
+                    target.globalAlpha = baseAlpha * (k === 0 ? 0.95 : a * 0.6);
+                    target.fillStyle = trail[stepFor(k / c.len)];
+                    target.fillText(c.cells[k % c.cells.length], c.x, y);
+                }
+                target.globalAlpha = 1;
+                if (glowAtHead && c.head > -c.cell && c.head < limit + c.cell) {
+                    target.globalAlpha = 0.5;
+                    target.drawImage(GLOW_WHITE, c.x - 16, c.head - 16, 32, 32);
+                    target.globalAlpha = 1;
+                    target.fillStyle = 'rgba(213,251,255,0.95)';
+                    target.fillText(c.cells[0], c.x, c.head);
+                }
+            }
+            target.globalAlpha = 1;
+        }
+
+        function draw(dt) {
+            /* Lapisan latar: render di kanvas kecil, lalu di-scale-up */
+            if (bctx) {
+                bctx.clearRect(0, 0, back.width, back.height);
+                stepCols(backCols, dt);
+                paintLayer(bctx, backCols, 10, 0.34, false);
+            }
+            ctx.clearRect(0, 0, W, H);
+            if (bctx) {
+                ctx.drawImage(back, 0, 0, W, H);
+            }
+            stepCols(frontCols, dt);
+            paintLayer(ctx, frontCols, 13, 1, true);
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () {
+                frontCols.length = 0;
+                backCols.length = 0;
+                back.width = 1; back.height = 1;
+            }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi D — RADAR COMMAND
+       Radar terminal keamanan: cincin jangkauan, sapuan berputar
+       dengan jejak memudar, pantulan kontak, silang & tick derajat.
+       ═══════════════════════════════════════════════════════════ */
+    function makeRadar() {
+        var contacts = [];
+        var sweep = 0;
+        var RINGS = 5;
+        var TRAIL = 1.15;
+        var WEDGE = 26;
+
+        function build() {
+            contacts.length = 0;
+            var n = Math.round(clamp((W * H) / 210000, 5, 11));
+            for (var i = 0; i < n; i++) {
+                contacts.push({
+                    ang: Math.random() * 6.283,
+                    rad: 0.24 + Math.random() * 0.7,
+                    r: 1.6 + Math.random() * 1.6,
+                    ph: Math.random() * 6.283,
+                    sp: 0.5 + Math.random() * 1.4,
+                    teal: Math.random() < 0.4
+                });
+            }
+        }
+        build();
+
+        function draw(dt, t) {
+            sweep += dt * 0.55;
+            if (sweep > 6.283) sweep -= 6.283;
+
+            mouse.x += (mouse.tx - mouse.x) * Math.min(1, dt * 3);
+            mouse.y += (mouse.ty - mouse.y) * Math.min(1, dt * 3);
+
+            ctx.clearRect(0, 0, W, H);
+
+            var cx = W / 2, cy = H / 2;
+            var maxR = clamp(Math.min(W, H) * 0.66, 260, 780);
+            var i, rr;
+
+            ctx.save();
+            ctx.translate(mouse.x * 10, mouse.y * 7);
+
+            /* Silang bidik */
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(34,211,238,0.10)';
+            ctx.beginPath();
+            ctx.moveTo(cx - maxR, cy); ctx.lineTo(cx + maxR, cy);
+            ctx.moveTo(cx, cy - maxR); ctx.lineTo(cx, cy + maxR);
+            ctx.stroke();
+
+            /* Cincin jangkauan */
+            for (i = 1; i <= RINGS; i++) {
+                rr = maxR * i / RINGS;
+                ctx.beginPath();
+                ctx.arc(cx, cy, rr, 0, 6.283);
+                ctx.strokeStyle = i === RINGS
+                    ? 'rgba(34,211,238,0.32)'
+                    : 'rgba(34,211,238,' + (0.10 + 0.035 * i).toFixed(3) + ')';
+                ctx.lineWidth = i === RINGS ? 1.4 : 1;
+                ctx.stroke();
+            }
+
+            /* Tick derajat di cincin luar */
+            ctx.beginPath();
+            for (var a = 0; a < 72; a++) {
+                var ang = a * 0.0872665;
+                var major = a % 6 === 0;
+                var r0 = maxR - (major ? 13 : 6);
+                ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+                ctx.lineTo(cx + Math.cos(ang) * maxR, cy + Math.sin(ang) * maxR);
+            }
+            ctx.strokeStyle = 'rgba(103,232,249,0.30)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            /* Label derajat (hanya bila muat di layar) */
+            ctx.font = '700 10px ' + MONO;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(103,232,249,0.45)';
+            if (cx + maxR + 40 < W) ctx.fillText('000', cx + maxR + 18, cy);
+            if (cx - maxR - 40 > 0) ctx.fillText('180', cx - maxR - 18, cy);
+
+            /* Jejak sapuan (wedge memudar) */
+            for (var k = 0; k < WEDGE; k++) {
+                var f0 = k / WEDGE, f1 = (k + 1) / WEDGE;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, maxR, sweep - TRAIL * f1, sweep - TRAIL * f0);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(34,211,238,' + (0.20 * (1 - f0) * (1 - f0)).toFixed(3) + ')';
+                ctx.fill();
+            }
+
+            /* Garis depan sapuan + kilau di tengah lintasan */
+            var hx = cx + Math.cos(sweep) * maxR, hy = cy + Math.sin(sweep) * maxR;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(hx, hy);
+            ctx.strokeStyle = 'rgba(186,250,255,0.8)';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            drawGlow(GLOW_CYAN, cx + Math.cos(sweep) * maxR * 0.62, cy + Math.sin(sweep) * maxR * 0.62, 150, 0.12);
+
+            /* Pantulan kontak (menyala saat sapuan lewat, lalu memudar) */
+            for (i = 0; i < contacts.length; i++) {
+                var c = contacts[i];
+                var d = sweep - c.ang;
+                d = d - Math.floor(d / 6.283) * 6.283;
+                var hit = Math.exp(-d * 2.1);
+                var tw = 0.5 + 0.5 * Math.sin(t * c.sp + c.ph);
+                var intensity = clamp(hit * 0.95 + 0.24 * tw, 0, 1);
+                if (intensity < 0.05) continue;
+                var bx = cx + Math.cos(c.ang) * maxR * c.rad;
+                var by = cy + Math.sin(c.ang) * maxR * c.rad;
+                drawGlow(c.teal ? GLOW_TEAL : GLOW_CYAN, bx, by, 52, 0.55 * intensity);
+                ctx.beginPath();
+                ctx.arc(bx, by, c.r, 0, 6.283);
+                ctx.fillStyle = 'rgba(207,255,250,' + (0.4 + 0.55 * intensity).toFixed(3) + ')';
+                ctx.fill();
+                if (hit > 0.3) {
+                    ctx.beginPath();
+                    ctx.arc(bx, by, c.r + 10 * (1 - hit), 0, 6.283);
+                    ctx.strokeStyle = 'rgba(45,212,191,' + (0.55 * hit).toFixed(3) + ')';
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+            }
+
+            /* Titik pusat */
+            ctx.beginPath();
+            ctx.arc(cx, cy, 2.5, 0, 6.283);
+            ctx.fillStyle = 'rgba(186,250,255,0.9)';
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () { contacts.length = 0; }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi E — CIRCUIT PULSE
+       Jalur PCB ortogonal dengan via, paket data menyala yang
+       mengalir di sepanjang lintasan + kilau ambient sangat pelan.
+       ═══════════════════════════════════════════════════════════ */
+    function makeCircuit() {
+        var traces = [];
+        var CELL = 96;
+
+        function pointAt(tr, s) {
+            var pts = tr.pts, cum = tr.cum;
+            for (var i = 1; i < cum.length; i++) {
+                if (s <= cum[i]) {
+                    var seg = (cum[i] - cum[i - 1]) || 1;
+                    var f = (s - cum[i - 1]) / seg;
+                    var a = pts[i - 1], b = pts[i];
+                    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
+                }
+            }
+            var last = pts[pts.length - 1];
+            return { x: last.x, y: last.y };
+        }
+
+        function build() {
+            traces.length = 0;
+            var n = Math.round(clamp((W * H) / 80000, 8, 22));
+            var dirs = [[1, 0], [0, 1], [-1, 0], [0, -1]];
+            var m = CELL * 0.5;
+            for (var i = 0; i < n; i++) {
+                var pts = [];
+                var sx = m + Math.random() * Math.max(1, W - 2 * m);
+                var sy = m + Math.random() * Math.max(1, H - 2 * m);
+                pts.push({ x: sx, y: sy });
+                var d = Math.floor(Math.random() * 4);
+                var segs = 4 + Math.floor(Math.random() * 4);
+                for (var s = 0; s < segs; s++) {
+                    var last = pts[pts.length - 1];
+                    var len = (1 + Math.floor(Math.random() * 3)) * CELL;
+                    var nx = clamp(last.x + dirs[d][0] * len, m, Math.max(m, W - m));
+                    var ny = clamp(last.y + dirs[d][1] * len, m, Math.max(m, H - m));
+                    if (Math.abs(nx - last.x) + Math.abs(ny - last.y) < 8) {
+                        d = (d + 1 + Math.floor(Math.random() * 3)) % 4;
+                        continue;
+                    }
+                    pts.push({ x: nx, y: ny });
+                    d = (d + (Math.random() < 0.5 ? 1 : 3)) % 4;
+                }
+                if (pts.length < 2) continue;
+                var cum = [0], total = 0;
+                for (var p = 1; p < pts.length; p++) {
+                    total += Math.abs(pts[p].x - pts[p - 1].x) + Math.abs(pts[p].y - pts[p - 1].y);
+                    cum.push(total);
+                }
+                if (total < CELL) continue;
+                traces.push({
+                    pts: pts, cum: cum, total: total,
+                    phase: Math.random() * 6.283,
+                    speed: 26 + Math.random() * 46,
+                    packet: Math.random() * total,
+                    packet2: total > CELL * 4 ? Math.random() * total : -1,
+                    speed2: 26 + Math.random() * 46
+                });
+            }
+        }
+        build();
+
+        function drawPacket(tr, s, strength) {
+            var pos = pointAt(tr, s);
+            var tail = pointAt(tr, Math.max(0, s - 22));
+            ctx.beginPath();
+            ctx.moveTo(tail.x, tail.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = 'rgba(165,242,254,' + (0.5 * strength).toFixed(3) + ')';
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            drawGlow(GLOW_TEAL, pos.x, pos.y, 44, 0.6 * strength);
+            ctx.beginPath();
+            ctx.arc(pos.x, pos.y, 2.2, 0, 6.283);
+            ctx.fillStyle = 'rgba(225,255,252,' + (0.9 * strength + 0.05).toFixed(3) + ')';
+            ctx.fill();
+        }
+
+        function draw(dt, t) {
+            ctx.clearRect(0, 0, W, H);
+            var i, p;
+            for (i = 0; i < traces.length; i++) {
+                var tr = traces[i];
+                var pts = tr.pts;
+                var shim = 0.72 + 0.28 * Math.sin(t * 0.45 + tr.phase);
+
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (p = 1; p < pts.length; p++) ctx.lineTo(pts[p].x, pts[p].y);
+
+                ctx.lineJoin = 'miter';
+                ctx.lineCap = 'round';
+                ctx.strokeStyle = 'rgba(34,211,238,' + (0.05 * shim).toFixed(3) + ')';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(34,211,238,' + (0.22 * shim).toFixed(3) + ')';
+                ctx.lineWidth = 1.4;
+                ctx.stroke();
+
+                /* Via di setiap titik belok & ujung */
+                for (p = 0; p < pts.length; p++) {
+                    ctx.beginPath();
+                    ctx.arc(pts[p].x, pts[p].y, 3.4, 0, 6.283);
+                    ctx.strokeStyle = 'rgba(45,212,191,' + (0.45 * shim).toFixed(3) + ')';
+                    ctx.lineWidth = 1.2;
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(pts[p].x, pts[p].y, 1.2, 0, 6.283);
+                    ctx.fillStyle = 'rgba(165,242,254,' + (0.5 * shim).toFixed(3) + ')';
+                    ctx.fill();
+                }
+
+                /* Paket data menyala */
+                tr.packet += tr.speed * dt;
+                if (tr.packet > tr.total) tr.packet -= tr.total;
+                drawPacket(tr, tr.packet, 0.75);
+                if (tr.packet2 >= 0) {
+                    tr.packet2 += tr.speed2 * dt;
+                    if (tr.packet2 > tr.total) tr.packet2 -= tr.total;
+                    drawPacket(tr, tr.packet2, 0.55);
+                }
+            }
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () { traces.length = 0; }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       Opsi F — AURORA FLOW
+       Pita aurora fluida besar & sangat pelan (teal/cyan/indigo),
+       dirender di kanvas kecil + blur lalu di-scale-up → silky,
+       pluslop cahaya ambient. Tanpa partikel diskrit.
+       ═══════════════════════════════════════════════════════════ */
+    function makeAurora() {
+        var BS = 0.35;
+        var off = document.createElement('canvas');
+        var octx = off.getContext('2d');
+        var canFilter = !!(octx && typeof octx.filter === 'string');
+        var bands = [];
+        var blobs = [];
+        var lastRender = -1;
+
+        function build() {
+            if (!octx) return;
+            off.width = Math.max(2, Math.round(W * BS));
+            off.height = Math.max(2, Math.round(H * BS));
+            lastRender = -1;
+            bands = [
+                { y: 0.20, amp: 0.085, th: 0.15, c1: '45,212,191', c2: '34,211,238', sp: 0.07, ph: 0.0, a: 0.50 },
+                { y: 0.44, amp: 0.110, th: 0.13, c1: '34,211,238', c2: '99,102,241', sp: 0.055, ph: 2.2, a: 0.46 },
+                { y: 0.66, amp: 0.095, th: 0.14, c1: '56,189,248', c2: '45,212,191', sp: 0.06, ph: 4.1, a: 0.42 },
+                { y: 0.87, amp: 0.070, th: 0.12, c1: '99,102,241', c2: '34,211,238', sp: 0.05, ph: 1.3, a: 0.40 }
+            ];
+            blobs = [
+                { x: 0.22, y: 0.30, r: 0.52, c: '34,211,238', a: 0.15, sp: 0.030, ph: 0.4 },
+                { x: 0.78, y: 0.68, r: 0.58, c: '99,102,241', a: 0.14, sp: 0.024, ph: 2.4 },
+                { x: 0.55, y: 0.14, r: 0.44, c: '45,212,191', a: 0.12, sp: 0.036, ph: 4.4 }
+            ];
+        }
+        build();
+
+        function yAt(x01, yc, amp, ph) {
+            return yc + amp * Math.sin(x01 * 9.42 + ph) + amp * 0.55 * Math.sin(x01 * 16.6 - ph * 1.35);
+        }
+
+        /* Render lapisan aurora (glop + pita berblur) ke kanvas kecil —
+           dipanggil maksimum ~20x/detik karena gerakannya sangat pelan. */
+        function renderLayer(t) {
+            var w = off.width, h = off.height;
+            var i, x;
+
+            if (canFilter) octx.filter = 'none';
+            octx.clearRect(0, 0, w, h);
+
+            /* Glop cahaya ambient jarak jauh */
+            for (i = 0; i < blobs.length; i++) {
+                var bl = blobs[i];
+                var bx = (bl.x + Math.sin(t * bl.sp * 6.283 + bl.ph) * 0.05) * w;
+                var by = (bl.y + Math.cos(t * bl.sp * 5.0 + bl.ph) * 0.05) * h;
+                var br = bl.r * Math.max(w, h) * 0.6;
+                var g = octx.createRadialGradient(bx, by, 0, bx, by, br);
+                g.addColorStop(0, 'rgba(' + bl.c + ',' + bl.a + ')');
+                g.addColorStop(0.5, 'rgba(' + bl.c + ',' + (bl.a * 0.35).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(' + bl.c + ',0)');
+                octx.fillStyle = g;
+                octx.fillRect(bx - br, by - br, br * 2, br * 2);
+            }
+
+            /* Pita aurora (blur murah di resolusi rendah) */
+            if (canFilter) octx.filter = 'blur(14px)';
+            for (i = 0; i < bands.length; i++) {
+                var b = bands[i];
+                var yc = b.y * h;
+                var amp = b.amp * h;
+                var th = b.th * h;
+                var ph = t * b.sp + b.ph;
+                var steps = 26;
+                octx.beginPath();
+                octx.moveTo(0, yAt(0, yc, amp, ph));
+                for (x = 1; x <= steps; x++) {
+                    var f = x / steps;
+                    octx.lineTo(f * w, yAt(f, yc, amp, ph));
+                }
+                for (x = steps; x >= 0; x--) {
+                    var f2 = x / steps;
+                    octx.lineTo(f2 * w, yAt(f2, yc, amp, ph) + th);
+                }
+                octx.closePath();
+                var gg = octx.createLinearGradient(0, yc - amp - th * 0.5, 0, yc + amp + th * 1.5);
+                gg.addColorStop(0, 'rgba(' + b.c1 + ',0)');
+                gg.addColorStop(0.45, 'rgba(' + b.c1 + ',' + b.a + ')');
+                gg.addColorStop(1, 'rgba(' + b.c2 + ',0)');
+                octx.fillStyle = gg;
+                octx.fill();
+            }
+            if (canFilter) octx.filter = 'none';
+        }
+
+        function draw(dt, t) {
+            if (!octx) return;
+            if (t - lastRender >= 0.05) {
+                lastRender = t;
+                renderLayer(t);
+            }
+            ctx.clearRect(0, 0, W, H);
+            ctx.drawImage(off, 0, 0, W, H);
+        }
+
+        return {
+            draw: draw,
+            resize: build,
+            destroy: function () {
+                bands = [];
+                blobs = [];
+                off.width = 1;
+                off.height = 1;
+            }
+        };
+    }
+
+    /* ═══════════════════════════════════════════════════════════
+       LOOP & MANAJER OPSI
+       ═══════════════════════════════════════════════════════════ */
+    var FACTORIES = { A: makeMesh, B: makeHorizon, C: makeStream, D: makeRadar, E: makeCircuit, F: makeAurora };
+
+    var META = {
+        A: {
+            tab: 'Neural Mesh',
+            name: 'A · NEURAL MESH',
+            line: 'Jaringan simpul cahaya yang tenang, terhubung dengan denyut sinyal berjalan.'
+        },
+        B: {
+            tab: 'Digital Horizon',
+            name: 'B · DIGITAL HORIZON',
+            line: 'Grid perspektif menuju cakrawala bercahaya, debu naik, dan berkas pindai sesekali.'
+        },
+        C: {
+            tab: 'Data Stream',
+            name: 'C · DATA STREAM',
+            line: 'Hujan kode biner & heksadesimal berlapis — latar buram, depan tajam dan mengalir.'
+        },
+        D: {
+            tab: 'Radar Command',
+            name: 'D · RADAR COMMAND',
+            line: 'Sapuan radar komando dengan cincin jangkauan, jejak putar, dan pantulan kontak.'
+        },
+        E: {
+            tab: 'Circuit Pulse',
+            name: 'E · CIRCUIT PULSE',
+            line: 'Jalur sirkuit logistik dengan paket data menyala yang mengalir di sepanjang lintasan.'
+        },
+        F: {
+            tab: 'Aurora Flow',
+            name: 'F · AURORA FLOW',
+            line: 'Gelombang aurora fluida yang mengalir pelan dengan cahaya cyan dan indigo.'
+        }
+    };
+
+    var KEY_OPTIONS = { '1': 'A', '2': 'B', '3': 'C', '4': 'D', '5': 'E', '6': 'F' };
+
+    function stopLoop() {
+        if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = 0;
+        }
+    }
+
+    function destroyCurrent() {
+        stopLoop();
+        if (current) {
+            if (typeof current.destroy === 'function') current.destroy();
+            current = null;
+        }
+    }
+
+    function loop(ts) {
+        rafId = requestAnimationFrame(loop);
+        var dt = lastTs ? Math.min((ts - lastTs) / 1000, 0.05) : 0;
+        lastTs = ts;
+        if (current) current.draw(dt, ts / 1000);
+    }
+
+    function syncUI(id) {
+        var tabs = document.querySelectorAll('.tab');
+        for (var i = 0; i < tabs.length; i++) {
+            var on = tabs[i].getAttribute('data-opt') === id;
+            tabs[i].classList.toggle('active', on);
+            tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+        }
+        var nameEl = document.getElementById('opt-name');
+        var lineEl = document.getElementById('opt-line');
+        if (nameEl && lineEl && META[id]) {
+            nameEl.textContent = META[id].name;
+            lineEl.textContent = META[id].line;
+        }
+    }
+
+    function setActive(id) {
+        if (!FACTORIES[id] || !META[id]) return;
+        destroyCurrent();
+        currentId = id;
+        current = FACTORIES[id]();
+        syncUI(id);
+        if (reduced || document.hidden) {
+            current.draw(0, 0);
+        } else {
+            lastTs = 0;
+            rafId = requestAnimationFrame(loop);
+        }
+    }
+
+    /* ── Klik tab switcher ── */
+    var tabsWrap = document.querySelector('.tabs');
+    if (tabsWrap) {
+        tabsWrap.addEventListener('click', function (e) {
+            var btn = e.target && e.target.closest ? e.target.closest('.tab') : null;
+            if (btn && btn.getAttribute('data-opt')) {
+                setActive(btn.getAttribute('data-opt'));
+            }
+        });
+    }
+
+    /* ── Keyboard 1 / 2 / 3 / 4 / 5 / 6 (diabaikan saat mengetik di input) ── */
+    document.addEventListener('keydown', function (e) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = e.target ? String(e.target.tagName || '').toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.target && e.target.isContentEditable) return;
+        if (KEY_OPTIONS[e.key]) setActive(KEY_OPTIONS[e.key]);
+    });
+
+    /* ── Jeda saat tab tersembunyi (tanpa pemborosan CPU) ── */
+    document.addEventListener('visibilitychange', function () {
+        if (document.hidden) {
+            stopLoop();
+        } else if (current && !reduced && !rafId) {
+            lastTs = 0;
+            rafId = requestAnimationFrame(loop);
+        }
+    });
+
+    /* ── Prefers-reduced-motion: baca perubahan sistem ── */
+    function onMotionChange() {
+        reduced = !!reducedQuery.matches;
+        if (currentId) setActive(currentId);
+    }
+    if (typeof reducedQuery.addEventListener === 'function') {
+        reducedQuery.addEventListener('change', onMotionChange);
+    } else if (typeof reducedQuery.addListener === 'function') {
+        reducedQuery.addListener(onMotionChange);
+    }
+
+    /* ── Resize (DPR dibatasi 2x, debounce) ── */
+    var resizeTimer = 0;
+    function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(1, window.innerWidth);
+        H = Math.max(1, window.innerHeight);
+        canvas.width = Math.round(W * DPR);
+        canvas.height = Math.round(H * DPR);
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        if (current) {
+            if (typeof current.resize === 'function') current.resize();
+            if (reduced || document.hidden) current.draw(0, 0);
+        }
+    }
+    window.addEventListener('resize', function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
+    }, { passive: true });
+
+    /* ── Toggle mata password (mock, tanpa submit) ── */
+    var eyeBtn = document.getElementById('pv-eye');
+    if (eyeBtn) {
+        eyeBtn.addEventListener('click', function () {
+            var input = document.getElementById('pv-pass');
+            var open = document.getElementById('icon-eye-open');
+            var closed = document.getElementById('icon-eye-closed');
+            if (!input) return;
+            var show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            if (open) open.style.display = show ? 'none' : '';
+            if (closed) closed.style.display = show ? '' : 'none';
+        });
+    }
+
+    /* ── Init ── */
+    resize();
+    setActive('A');
+})();
+</script>
+</body>
+</html>
