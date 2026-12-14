@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lupa Kata Sandi / Verifikasi WhatsApp — LOGISTIK.TOC Korps Brimob Polri</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>Lupa Kata Sandi — LOGISTIK.TOC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         (function () {
@@ -92,7 +93,7 @@
                 <div class="inline-block relative">
                     <div class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 shadow-[0_0_25px_rgba(34,211,238,0.6)] mx-auto">
                         @if (file_exists(public_path('images/logo-toc.jpg')))
-                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo Korps Brimob Polri TOC Gegana" class="w-full h-full rounded-full object-cover">
+                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
                         @else
                             <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center font-bold text-cyan-400">TOC</div>
                         @endif
@@ -172,7 +173,7 @@
     </main>
 
     <footer class="text-center text-[10px] text-slate-500 py-3">
-        &copy; {{ date('Y') }} Korps Brimob Polri TOC &bull; Sistem Informasi Logistik Pro
+        &copy; {{ date('Y') }} LOGISTIK.TOC &bull; Sistem Inventaris &amp; Gudang Internal
     </footer>
 
 </body>
