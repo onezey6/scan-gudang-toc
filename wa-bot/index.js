@@ -289,12 +289,12 @@ const server = http.createServer(async (req, res) => {
       const result = await enqueueSend(async () => {
         let jid = `${phone}@s.whatsapp.net`;
         try {
-          const [checked] = await sock.onWhatsApp(phone);
-          if (checked && checked.exists === false) {
+          const waResults = await sock.onWhatsApp(phone);
+          if (Array.isArray(waResults) && (waResults.length === 0 || waResults[0]?.exists === false)) {
             return { notRegistered: true };
           }
-          if (checked?.jid) {
-            jid = checked.jid;
+          if (waResults?.[0]?.jid) {
+            jid = waResults[0].jid;
           }
         } catch {
           // Lanjutkan dengan JID standar jika pengecekan cepat gagal
