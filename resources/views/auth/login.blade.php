@@ -105,6 +105,126 @@
                 inset 0 0 12px rgba(34, 211, 238, 0.45);
         }
 
+        /* Animasi Logo TOC Menyala & Hidup (60fps GPU-composited) */
+        @keyframes tocLogoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes tocLogoBreathe {
+            0%, 100% { opacity: 0.55; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+        @keyframes tocLogoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3.5px); }
+        }
+        @keyframes tocLogoPulseWave {
+            0% { transform: scale(0.96); opacity: 0.65; }
+            100% { transform: scale(1.32); opacity: 0; }
+        }
+        @keyframes tocLogoShimmer {
+            0% { transform: translateX(-160%) rotate(25deg); }
+            32%, 100% { transform: translateX(200%) rotate(25deg); }
+        }
+
+        .toc-live-logo {
+            position: relative;
+            width: 98px;
+            height: 98px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: tocLogoFloat 3.8s ease-in-out infinite;
+            --logo-c1: #22d3ee;
+            --logo-c2: #10b981;
+            --logo-c3: #a7f3d0;
+            --logo-aura1: rgba(34, 211, 238, 0.52);
+            --logo-aura2: rgba(16, 185, 129, 0.22);
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-live-logo {
+            --logo-c1: #fbbf24;
+            --logo-c2: #d4af37;
+            --logo-c3: #fef08a;
+            --logo-aura1: rgba(251, 191, 36, 0.48);
+            --logo-aura2: rgba(212, 175, 55, 0.20);
+        }
+        html.theme-aero[data-aero-mood="spatial"] .toc-live-logo {
+            --logo-c1: #38bdf8;
+            --logo-c2: #2dd4bf;
+            --logo-c3: #e0f2fe;
+            --logo-aura1: rgba(56, 189, 248, 0.52);
+            --logo-aura2: rgba(45, 212, 191, 0.22);
+        }
+        .toc-live-aura {
+            position: absolute;
+            inset: -12px;
+            border-radius: 999px;
+            background: radial-gradient(circle, var(--logo-aura1) 0%, var(--logo-aura2) 45%, transparent 72%);
+            animation: tocLogoBreathe 2.9s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .toc-live-pulse {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            border: 1.5px solid var(--logo-c1);
+            animation: tocLogoPulseWave 2.7s cubic-bezier(0.2, 0.8, 0.3, 1) infinite;
+            pointer-events: none;
+        }
+        .toc-live-ticks {
+            position: absolute;
+            inset: -6px;
+            border-radius: 999px;
+            border: 1px dashed var(--logo-c1);
+            opacity: 0.42;
+            animation: tocLogoSpin 18s linear infinite reverse;
+            pointer-events: none;
+        }
+        .toc-live-spin {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: conic-gradient(from 0deg, transparent 0deg, var(--logo-c1) 65deg, var(--logo-c3) 105deg, transparent 175deg, transparent 215deg, var(--logo-c2) 285deg, var(--logo-c1) 330deg, transparent 360deg);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 3.5px), #000 calc(100% - 2.5px));
+            animation: tocLogoSpin 3.8s linear infinite;
+            pointer-events: none;
+        }
+        .toc-live-core {
+            position: relative;
+            width: 90px;
+            height: 90px;
+            border-radius: 999px;
+            overflow: hidden;
+            border: 1.5px solid rgba(103, 232, 249, 0.42);
+            background: #040c14;
+            box-shadow: inset 0 0 18px var(--logo-aura2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        html.theme-aero[data-aero-mood="sovereign"] .toc-live-core {
+            border-color: rgba(251, 191, 36, 0.50);
+        }
+        .toc-live-logo:hover .toc-live-core { transform: scale(1.06); }
+        .toc-live-core img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.13);
+            display: block;
+        }
+        .toc-live-core::after {
+            content: '';
+            position: absolute;
+            inset: -30%;
+            width: 48%;
+            background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+            animation: tocLogoShimmer 4.2s ease-in-out infinite;
+            pointer-events: none;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .toc-live-logo, .toc-live-aura, .toc-live-pulse, .toc-live-ticks, .toc-live-spin, .toc-live-core::after {
+                animation: none !important;
+            }
+        }
+
         .toc-title-glow {
             text-shadow: 0 0 16px rgba(34, 211, 238, 0.65);
         }
@@ -848,7 +968,7 @@
             <div class="glass-dissolve-badge">
                 <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr from-sky-300 via-indigo-400 to-teal-300 shadow-[0_0_32px_rgba(125,211,252,0.7)] mb-3 animate-pulse">
                     <div class="w-full h-full rounded-full bg-[#071324] p-[3px] overflow-hidden">
-                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
+                        <img src="{{ asset('images/logo-toc-login.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover scale-110">
                     </div>
                 </div>
                 <span class="text-[11px] font-extrabold tracking-[0.22em] text-sky-200 uppercase">MEMBUKA SESI...</span>
@@ -860,25 +980,25 @@
             <div class="vault-seal-badge">
                 <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 toc-logo-ring mb-3 animate-pulse">
                     <div class="w-full h-full rounded-full bg-[#06121a] p-[3px] overflow-hidden">
-                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
+                        <img src="{{ asset('images/logo-toc-login.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover scale-110">
                     </div>
                 </div>
                 <span class="text-[11px] font-extrabold tracking-[0.22em] text-[#22d3ee] uppercase">MEMVERIFIKASI AKUN...</span>
             </div>
 
-            <!-- Circular Logo Badge with Green Online Indicator -->
-            <div class="relative mx-auto w-[86px] h-[86px] flex items-center justify-center">
-                <!-- Outer Glowing Cyan Ring -->
-                <div class="w-full h-full rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 toc-logo-ring">
-                    <div class="w-full h-full rounded-full bg-[#06121a] p-[3px] flex items-center justify-center overflow-hidden border border-cyan-300/40">
-                        <img src="{{ asset('images/logo-toc.jpg') }}"
-                             alt="Logo LOGISTIK.TOC - Sistem Inventaris Gudang"
-                             class="w-full h-full rounded-full object-cover">
-                    </div>
+            <!-- Live Animated Circular Logo Badge with Green Online Indicator -->
+            <div class="toc-live-logo">
+                <div class="toc-live-aura"></div>
+                <div class="toc-live-pulse"></div>
+                <div class="toc-live-ticks"></div>
+                <div class="toc-live-spin"></div>
+                <div class="toc-live-core">
+                    <img src="{{ asset('images/logo-toc-login.jpg') }}"
+                         alt="Logo LOGISTIK.TOC - Sistem Inventaris Gudang">
                 </div>
 
                 <!-- Green Active Dot Indicator (Top-Right) -->
-                <span class="absolute -top-0.5 right-1 w-4 h-4 rounded-full bg-[#071720] border border-cyan-400/50 flex items-center justify-center shadow-[0_0_10px_rgba(34,211,238,0.5)]"
+                <span class="absolute top-0 right-1 z-10 w-4 h-4 rounded-full bg-[#071720] border border-cyan-400/60 flex items-center justify-center shadow-[0_0_10px_rgba(34,211,238,0.5)]"
                       title="Sistem Online">
                     <span class="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_8px_#22c55e]"></span>
                 </span>

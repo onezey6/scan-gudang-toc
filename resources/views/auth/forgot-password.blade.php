@@ -92,8 +92,8 @@
             <div class="text-center">
                 <div class="inline-block relative">
                     <div class="w-20 h-20 rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 shadow-[0_0_25px_rgba(34,211,238,0.6)] mx-auto">
-                        @if (file_exists(public_path('images/logo-toc.jpg')))
-                            <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
+                        @if (file_exists(public_path('images/logo-toc-login.jpg')))
+                            <img src="{{ asset('images/logo-toc-login.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover scale-110">
                         @else
                             <div class="w-full h-full rounded-full bg-slate-900 flex items-center justify-center font-bold text-cyan-400">TOC</div>
                         @endif
