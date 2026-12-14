@@ -9,6 +9,7 @@ use App\Models\StockMovement;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
@@ -181,10 +182,34 @@ class ReportController extends Controller
         $admin = Auth::user();
         abort_unless($admin && $admin->isAdmin(), 403, 'Hanya Admin yang dapat menghapus catatan riwayat transaksi scan barcode.');
 
+        if ($movement->handover_document_id) {
+            return back()->withErrors([
+                'movement' => 'Mutasi stok dari dokumen BAST/BAP tidak dapat dihapus dari laporan. Hapus melalui menu Berita Acara agar stok dan status dokumen ikut dipulihkan.',
+            ]);
+        }
+
         $refNo = $movement->reference_no;
         $itemName = $movement->item?->name ?? 'Barang #' . $movement->item_id;
 
-        $movement->delete();
+        DB::transaction(function () use ($movement, $admin) {
+            $item = Item::withTrashed()->lockForUpdate()->find($movement->item_id);
+
+            if ($item) {
+                $currentStock = (int) $item->stock;
+                $quantity = (int) $movement->quantity;
+
+                $restoredStock = $movement->movement_type === 'out'
+                    ? $currentStock + $quantity
+                    : max(0, $currentStock - $quantity);
+
+                $item->update([
+                    'stock' => $restoredStock,
+                    'updated_by' => $admin->id,
+                ]);
+            }
+
+            $movement->delete();
+        });
 
         AccessLog::record(
             'activity',

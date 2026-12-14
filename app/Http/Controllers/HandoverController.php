@@ -9,6 +9,7 @@ use App\Models\HandoverPhoto;
 use App\Models\Item;
 use App\Models\StockMovement;
 use App\Services\CodeGeneratorService;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -111,7 +112,7 @@ class HandoverController extends Controller
             'document_type' => ['required', 'in:bast,bap'],
             'loan_type' => ['nullable', 'string', 'max:50'],
             'item_status_target' => ['nullable', 'in:sedia,sedang_keluar,sedang_dipakai,sedang_dipinjam'],
-            'related_bast_id' => ['nullable', 'exists:handover_documents,id'],
+            'related_bast_id' => ['nullable', 'required_if:document_type,bap', 'exists:handover_documents,id'],
             'document_date' => ['required', 'date'],
             'purpose' => ['nullable', 'string', 'max:255'],
             'reference_letter_no' => ['nullable', 'string', 'max:120'],
@@ -159,6 +160,7 @@ class HandoverController extends Controller
 
         $doc = DB::transaction(function () use ($validated, $user, $syncStock, $request) {
             $docType = $validated['document_type'];
+            $bastForReturn = $this->resolveActiveBastForReturn($validated);
             $docNo = CodeGeneratorService::nextHandoverNumber($docType);
             $refLetterNo = trim((string) ($validated['reference_letter_no'] ?? ''));
             if ($refLetterNo === '') {
@@ -269,9 +271,10 @@ class HandoverController extends Controller
                 }
             }
 
-            if ($docType === 'bap' && !empty($validated['related_bast_id'])) {
-                HandoverDocument::where('id', $validated['related_bast_id'])
-                    ->update(['status' => 'returned']);
+            if ($bastForReturn) {
+                $bastForReturn->update([
+                    'status' => $this->bastHasOutstandingQuantities($bastForReturn) ? 'active' : 'returned',
+                ]);
             }
 
             // Simpan Foto Bukti (Unlimited Photos)
@@ -377,9 +380,15 @@ class HandoverController extends Controller
             }
 
             if ($handover->document_type === 'bap' && !empty($handover->related_bast_id)) {
-                HandoverDocument::where('id', $handover->related_bast_id)
-                    ->where('status', 'returned')
-                    ->update(['status' => 'active']);
+                $relatedBast = HandoverDocument::withTrashed()
+                    ->lockForUpdate()
+                    ->find($handover->related_bast_id);
+
+                if ($relatedBast && !$relatedBast->trashed()) {
+                    $relatedBast->update([
+                        'status' => $this->bastHasOutstandingQuantities($relatedBast) ? 'active' : 'returned',
+                    ]);
+                }
             }
 
             $handover->delete();
@@ -413,6 +422,100 @@ class HandoverController extends Controller
         return back()->with('success', 'Foto bukti dokumentasi telah dihapus.');
     }
 
+    /**
+     * Pastikan BAP hanya mengembalikan barang yang benar-benar masih dipinjam
+     * melalui BAST terkait, dan total pengembalian tidak melebihi jumlah BAST.
+     */
+    private function resolveActiveBastForReturn(array $validated): ?HandoverDocument
+    {
+        if (($validated['document_type'] ?? null) !== 'bap') {
+            return null;
+        }
+
+        $bast = HandoverDocument::with('items')
+            ->lockForUpdate()
+            ->find($validated['related_bast_id'] ?? null);
+
+        if (!$bast || $bast->document_type !== 'bast') {
+            throw ValidationException::withMessages([
+                'related_bast_id' => 'BAP harus terkait dengan dokumen BAST yang valid.',
+            ]);
+        }
+
+        if ($bast->status !== 'active') {
+            throw ValidationException::withMessages([
+                'related_bast_id' => "BAST {$bast->document_no} sudah ditutup, sehingga tidak dapat menerima pengembalian baru.",
+            ]);
+        }
+
+        $lent = $this->quantitiesByItem($bast->items);
+        $alreadyReturned = $this->returnedQuantitiesForBast($bast->id);
+        $requested = collect($validated['items'])
+            ->groupBy('item_id')
+            ->map(fn ($rows) => (int) $rows->sum('quantity'));
+
+        foreach ($requested as $itemId => $quantity) {
+            $itemId = (int) $itemId;
+            $itemName = Item::withTrashed()->find($itemId)?->name ?? "Barang #{$itemId}";
+
+            if (!array_key_exists($itemId, $lent)) {
+                throw ValidationException::withMessages([
+                    'items' => "Barang \"{$itemName}\" tidak tercantum dalam BAST {$bast->document_no}.",
+                ]);
+            }
+
+            $remaining = $lent[$itemId] - ($alreadyReturned[$itemId] ?? 0);
+
+            if ($quantity > $remaining) {
+                throw ValidationException::withMessages([
+                    'items' => "Jumlah pengembalian \"{$itemName}\" melebihi sisa pinjaman BAST (Sisa: {$remaining}, Diminta: {$quantity}).",
+                ]);
+            }
+        }
+
+        return $bast;
+    }
+
+    private function bastHasOutstandingQuantities(HandoverDocument $bast): bool
+    {
+        $bast->loadMissing('items');
+
+        $lent = $this->quantitiesByItem($bast->items);
+        $returned = $this->returnedQuantitiesForBast($bast->id);
+
+        foreach ($lent as $itemId => $quantity) {
+            if (($returned[$itemId] ?? 0) < $quantity) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function quantitiesByItem($rows): array
+    {
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $itemId = (int) $row->item_id;
+            $totals[$itemId] = ($totals[$itemId] ?? 0) + (int) $row->quantity;
+        }
+
+        return $totals;
+    }
+
+    private function returnedQuantitiesForBast(int $bastId): array
+    {
+        $rows = HandoverItem::query()
+            ->whereHas('document', function ($query) use ($bastId) {
+                $query->where('document_type', 'bap')
+                    ->where('related_bast_id', $bastId);
+            })
+            ->get(['item_id', 'quantity']);
+
+        return $this->quantitiesByItem($rows);
+    }
+
     private function saveEvidencePhotos(Request $request, HandoverDocument $handover, ?int $userId): int
     {
         $rawFiles = [];
@@ -434,11 +537,6 @@ class HandoverController extends Controller
             return 0;
         }
 
-        $uploadDir = public_path('uploads/handovers');
-        if (!File::isDirectory($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
-
         $captions = array_values(array_filter(
             array_merge(
                 (array) $request->input('photo_captions', []),
@@ -449,13 +547,15 @@ class HandoverController extends Controller
 
         $saved = 0;
         foreach ($allFiles as $idx => $file) {
-            $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-            $filename = 'bukti_' . strtolower($handover->document_type) . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-            $file->move($uploadDir, $filename);
+            $photoPath = ImageUpload::store(
+                $file,
+                'uploads/handovers',
+                'bukti_' . strtolower($handover->document_type)
+            );
 
             HandoverPhoto::create([
                 'handover_document_id' => $handover->id,
-                'photo_path' => 'uploads/handovers/' . $filename,
+                'photo_path' => $photoPath,
                 'caption' => $captions[$idx] ?? ('Dokumentasi Bukti #' . ($saved + 1)),
                 'uploaded_by' => $userId,
             ]);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureUserIsActive;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,7 +15,14 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->trustProxies(at: '*');
+        // Jangan percaya header X-Forwarded-* kecuali daftar proxy eksplisit diberikan.
+        // Contoh: TRUSTED_PROXIES="10.0.0.2,10.0.0.3" (kosong = tidak ada proxy tepercaya).
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ?: null);
+
+        $middleware->alias([
+            'active' => EnsureUserIsActive::class,
+        ]);
+
         $middleware->validateCsrfTokens(except: [
             'api/telegram/webhook',
         ]);

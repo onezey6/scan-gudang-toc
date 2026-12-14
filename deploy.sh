@@ -135,6 +135,11 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    # Direktori unggahan tidak boleh mengeksekusi skrip (hanya aset statis).
+    location ~* ^/uploads/.*\.(php|phtml|phar|php[0-9]?)$ {
+        deny all;
+    }
+
     location ~ \.php$ {
         include snippets/fastcgi-php.conf;
         fastcgi_pass unix:/run/php/php8.4-fpm.sock;

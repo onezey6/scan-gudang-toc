@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccessLog;
 use App\Models\User;
 use App\Services\WhatsappReminderService;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -235,8 +236,12 @@ class ProfileController extends Controller
             abort(403, 'Admin biasa tidak memiliki wewenang untuk menonaktifkan Super Admin.');
         }
 
+        $newActiveState = !$targetUser->is_active;
+
         $targetUser->update([
-            'is_active' => !$targetUser->is_active,
+            'is_active' => $newActiveState,
+            // Hapus token "remember me" agar sesi lama tidak bisa dipulihkan saat akun dinonaktifkan.
+            'remember_token' => $newActiveState ? $targetUser->remember_token : null,
         ]);
 
         $statusLabel = $targetUser->is_active ? 'mengaktifkan' : 'menonaktifkan';
@@ -292,17 +297,9 @@ class ProfileController extends Controller
             return null;
         }
 
-        $uploadDir = public_path('uploads/avatars');
-        if (!File::isDirectory($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
-
         $file = $request->file('avatar');
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $filename = 'avatar_' . Auth::id() . '_' . date('Ymd_His') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
-        $file->move($uploadDir, $filename);
 
-        return 'uploads/avatars/' . $filename;
+        return ImageUpload::store($file, 'uploads/avatars', 'avatar_' . Auth::id());
     }
 
     private function deleteAvatarFile(?string $avatarPath): void

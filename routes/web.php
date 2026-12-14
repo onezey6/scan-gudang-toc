@@ -45,7 +45,7 @@ Route::middleware('guest')->group(function () {
 });
 
 // Authenticated Logistics Routes
-Route::middleware('auth')->group(function () {
+Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
     // Dashboard & Global Instant Search

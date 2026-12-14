@@ -8,6 +8,7 @@ use App\Models\Item;
 use App\Models\StockMovement;
 use App\Models\User;
 use App\Services\CodeGeneratorService;
+use App\Support\ImageUpload;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -402,17 +403,9 @@ class ItemController extends Controller
             return null;
         }
 
-        $uploadDir = public_path('uploads/items');
-        if (!File::isDirectory($uploadDir)) {
-            File::makeDirectory($uploadDir, 0755, true);
-        }
-
         $file = $request->file('photo');
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
-        $filename = 'item_' . date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        $file->move($uploadDir, $filename);
 
-        return 'uploads/items/' . $filename;
+        return ImageUpload::store($file, 'uploads/items', 'item');
     }
 
     private function deletePhotoFile(?string $photoPath): void

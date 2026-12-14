@@ -1,0 +1,17 @@
+# Direktori unggahan: tolak eksekusi skrip apa pun.
+# File hanya boleh disajikan sebagai aset statis.
+<FilesMatch "\.(?i:php|phtml|phar|php3|php4|php5|php7|php8|pht|shtml|cgi|pl|py|sh)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+Options -Indexes
