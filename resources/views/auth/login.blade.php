@@ -4,6 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Portal internal manajemen inventaris gudang, pemindaian barcode barang, dan pencatatan serah terima logistik LOGISTIK.TOC.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="LOGISTIK.TOC — Sistem Manajemen Inventaris Gudang">
+    <meta property="og:description" content="Portal internal manajemen inventaris gudang, pemindaian barcode barang, dan pencatatan serah terima logistik.">
+    <meta property="og:image" content="{{ asset('images/logo-toc-login.jpg') }}">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-toc-login.jpg') }}">
     <title>LOGISTIK.TOC — Sistem Manajemen Inventaris Gudang</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

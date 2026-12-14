@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Pemulihan akses akun internal LOGISTIK.TOC — Sistem Manajemen Inventaris Gudang.">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-toc-login.jpg') }}">
     <title>Lupa Kata Sandi — LOGISTIK.TOC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>

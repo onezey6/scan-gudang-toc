@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
+    <meta name="description" content="Verifikasi OTP dan pengaturan kata sandi baru akun internal LOGISTIK.TOC.">
+    <link rel="icon" type="image/jpeg" href="{{ asset('images/logo-toc-login.jpg') }}">
     <title>Verifikasi OTP &amp; Kata Sandi Baru — LOGISTIK.TOC</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
