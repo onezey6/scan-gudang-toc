@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>LOGISTIK.TOC — Secure System Terminal (Korps Brimob Polri)</title>
+    <meta name="robots" content="noindex, nofollow">
+    <title>LOGISTIK.TOC — Sistem Manajemen Inventaris Gudang</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         (function () {
@@ -686,14 +687,33 @@
     </div>
 
     <!-- Top Quick Theme Switcher -->
-    <div class="relative z-20 flex items-center justify-end px-4 sm:px-6 pt-4">
-        <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/70 backdrop-blur-md border border-white/15 text-[11px] font-semibold">
-            <button type="button" onclick="setLoginTheme('cyber','spatial')" class="px-2.5 py-1 rounded-lg text-cyan-300 hover:bg-white/10 transition cursor-pointer">Cyber</button>
-            <button type="button" onclick="setLoginTheme('aero','sovereign')" class="px-2.5 py-1 rounded-lg text-amber-300 hover:bg-white/10 transition cursor-pointer">Gold</button>
-            <button type="button" onclick="setLoginTheme('aero','spatial')" class="px-2.5 py-1 rounded-lg text-sky-300 hover:bg-white/10 transition cursor-pointer">Glass</button>
+    <div class="relative z-20 flex items-center justify-between px-4 sm:px-6 pt-4">
+        <div class="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/65 backdrop-blur-md border border-white/10 text-[11px] font-medium text-slate-300">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
+            <span>Sistem Inventaris Gudang</span>
+        </div>
+        <div class="ml-auto inline-flex items-center gap-1 p-1 rounded-xl bg-slate-900/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold font-sans">
+            <button type="button" id="theme-btn-cyber" onclick="setLoginTheme('cyber','spatial')" class="px-3 py-1 rounded-lg text-cyan-300 hover:bg-white/10 transition cursor-pointer">Cyber</button>
+            <button type="button" id="theme-btn-gold" onclick="setLoginTheme('aero','sovereign')" class="px-3 py-1 rounded-lg text-amber-300 hover:bg-white/10 transition cursor-pointer">Gold</button>
+            <button type="button" id="theme-btn-glass" onclick="setLoginTheme('aero','spatial')" class="px-3 py-1 rounded-lg text-sky-300 hover:bg-white/10 transition cursor-pointer">Glass</button>
         </div>
     </div>
     <script>
+        function syncThemeSwitcherButtons() {
+            var htmlEl = document.documentElement;
+            var isAero = htmlEl.classList.contains('theme-aero');
+            var mood = htmlEl.getAttribute('data-aero-mood');
+            var activeId = !isAero ? 'theme-btn-cyber' : (mood === 'sovereign' ? 'theme-btn-gold' : 'theme-btn-glass');
+            ['theme-btn-cyber', 'theme-btn-gold', 'theme-btn-glass'].forEach(function (id) {
+                var btn = document.getElementById(id);
+                if (!btn) return;
+                if (id === activeId) {
+                    btn.classList.add('bg-white/15', 'ring-1', 'ring-white/25', 'shadow-sm');
+                } else {
+                    btn.classList.remove('bg-white/15', 'ring-1', 'ring-white/25', 'shadow-sm');
+                }
+            });
+        }
         function setLoginTheme(t, m) {
             try { localStorage.setItem('logiscan-theme', t); localStorage.setItem('logiscan-aero-mood', m); } catch(e) {}
             document.documentElement.classList.remove('theme-aero', 'theme-cyber', 'gold-lamp-off', 'glass-unplugged');
@@ -708,6 +728,7 @@
             } else {
                 document.documentElement.classList.add('theme-cyber');
             }
+            syncThemeSwitcherButtons();
             if (typeof syncGoldLampHint === 'function') syncGoldLampHint();
             if (typeof syncGlassPlugUI === 'function') syncGlassPlugUI();
             var card = document.getElementById('toc-login-card');
@@ -718,6 +739,7 @@
                 card.classList.add('spring-card-enter');
             }
         }
+        syncThemeSwitcherButtons();
     </script>
 
     <!-- Main Centered Login Container -->
@@ -821,15 +843,15 @@
                 <span id="glass-mobile-plug-label">Colokkan Daya POWER</span>
             </button>
 
-        <div id="toc-login-card" class="w-full max-w-[400px] toc-card rounded-[26px] px-8 pt-8 pb-8 spring-card-enter">
+        <div id="toc-login-card" class="w-full max-w-[400px] toc-card rounded-[24px] px-7 sm:px-8 pt-7 pb-7 spring-card-enter">
             <div class="glass-prism-bloom"></div>
             <div class="glass-dissolve-badge">
                 <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-tr from-sky-300 via-indigo-400 to-teal-300 shadow-[0_0_32px_rgba(125,211,252,0.7)] mb-3 animate-pulse">
                     <div class="w-full h-full rounded-full bg-[#071324] p-[3px] overflow-hidden">
-                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="TOC" class="w-full h-full rounded-full object-cover">
+                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
                     </div>
                 </div>
-                <span class="text-[11px] font-extrabold tracking-[0.24em] text-sky-200 uppercase">PRISM AUTH • MEMBUKA...</span>
+                <span class="text-[11px] font-extrabold tracking-[0.22em] text-sky-200 uppercase">MEMBUKA SESI...</span>
             </div>
             <div class="card-glare"></div>
             <!-- Diagonal Corner Doors (menutup saat submit login) -->
@@ -838,61 +860,64 @@
             <div class="vault-seal-badge">
                 <div class="w-16 h-16 rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 toc-logo-ring mb-3 animate-pulse">
                     <div class="w-full h-full rounded-full bg-[#06121a] p-[3px] overflow-hidden">
-                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="TOC" class="w-full h-full rounded-full object-cover">
+                        <img src="{{ asset('images/logo-toc.jpg') }}" alt="Logo LOGISTIK.TOC" class="w-full h-full rounded-full object-cover">
                     </div>
                 </div>
-                <span class="text-[11px] font-extrabold tracking-[0.25em] text-[#22d3ee] uppercase">MEMBUKA_AKSES...</span>
+                <span class="text-[11px] font-extrabold tracking-[0.22em] text-[#22d3ee] uppercase">MEMVERIFIKASI AKUN...</span>
             </div>
 
             <!-- Circular Logo Badge with Green Online Indicator -->
-            <div class="relative mx-auto w-[96px] h-[96px] flex items-center justify-center">
+            <div class="relative mx-auto w-[86px] h-[86px] flex items-center justify-center">
                 <!-- Outer Glowing Cyan Ring -->
                 <div class="w-full h-full rounded-full p-[3px] bg-gradient-to-b from-cyan-300 via-teal-400 to-cyan-500 toc-logo-ring">
                     <div class="w-full h-full rounded-full bg-[#06121a] p-[3px] flex items-center justify-center overflow-hidden border border-cyan-300/40">
                         <img src="{{ asset('images/logo-toc.jpg') }}"
-                             alt="Logo Korps Brimob Polri - Tactical Operation Centre Gegana"
+                             alt="Logo LOGISTIK.TOC - Sistem Inventaris Gudang"
                              class="w-full h-full rounded-full object-cover">
                     </div>
                 </div>
 
                 <!-- Green Active Dot Indicator (Top-Right) -->
                 <span class="absolute -top-0.5 right-1 w-4 h-4 rounded-full bg-[#071720] border border-cyan-400/50 flex items-center justify-center shadow-[0_0_10px_rgba(34,211,238,0.5)]"
-                      title="Terminal Online">
+                      title="Sistem Online">
                     <span class="w-2 h-2 rounded-full bg-[#22c55e] shadow-[0_0_8px_#22c55e]"></span>
                 </span>
             </div>
 
-            <!-- Title & Creator Subtitle (Blinking Neon) -->
-            <div class="text-center mt-5">
+            <!-- Title & Subtitle -->
+            <div class="text-center mt-4">
                 <h1 class="text-[22px] font-extrabold tracking-wider text-white">
                     LOGISTIK.<span class="text-[#22d3ee] toc-title-glow">TOC</span>
                 </h1>
-                <p class="mt-1 text-[11px] font-bold tracking-wide blink-xzeyy">
+                <p class="mt-1 text-[11px] font-sans font-medium text-slate-300/85">
+                    Manajemen Inventaris &amp; Scan Gudang
+                </p>
+                <p class="mt-0.5 text-[10.5px] font-bold tracking-wide blink-xzeyy">
                     By xZeyyOne
                 </p>
             </div>
 
             <!-- Alert Notifications -->
             @if (session('success'))
-                <div class="mt-5 px-3.5 py-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 text-[11px] font-semibold text-emerald-300 text-center">
+                <div class="mt-4 px-3.5 py-2.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 text-[11px] font-sans font-semibold text-emerald-300 text-center">
                     {{ session('success') }}
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="mt-5 px-3.5 py-2.5 rounded-xl border border-rose-400/50 bg-rose-500/10 text-[11px] font-semibold text-rose-300 text-center">
+                <div class="mt-4 px-3.5 py-2.5 rounded-xl border border-rose-400/50 bg-rose-500/10 text-[11px] font-sans font-semibold text-rose-300 text-center">
                     {{ $errors->first() }}
                 </div>
             @endif
 
-            <!-- Login Form (Username & Password Dikosongkan) -->
-            <form id="toc-login-form" action="{{ route('login.submit') }}" method="POST" class="mt-7 space-y-5" autocomplete="off">
+            <!-- Login Form -->
+            <form id="toc-login-form" action="{{ route('login.submit') }}" method="POST" class="mt-6 space-y-4 font-sans" autocomplete="off">
                 @csrf
 
-                <!-- IDENTITAS_USERNAME -->
+                <!-- Username / Email -->
                 <div>
-                    <label for="login" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-2">
-                        IDENTITAS_USERNAME:
+                    <label for="login" class="block text-xs font-semibold text-[#22d3ee]/95 mb-1.5">
+                        Username atau Email
                     </label>
                     <div class="relative">
                         <input type="text"
@@ -901,8 +926,8 @@
                                value="{{ old('login') }}"
                                required
                                autofocus
-                               placeholder="Masukkan username..."
-                               class="ios-touch-target toc-input w-full pl-4 pr-11 py-3.5 rounded-xl text-xs font-medium tracking-wide select-text">
+                               placeholder="Masukkan username atau email..."
+                               class="ios-touch-target toc-input w-full pl-4 pr-11 py-3 rounded-xl text-[13px] font-medium select-text">
                         <div class="pointer-events-none absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#22d3ee]/70">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
@@ -911,10 +936,10 @@
                     </div>
                 </div>
 
-                <!-- KATA_SANDI / PIN -->
+                <!-- Kata Sandi -->
                 <div>
-                    <label for="password" class="block text-[10px] font-bold uppercase tracking-wider text-[#22d3ee]/90 mb-2">
-                        KATA_SANDI / PIN:
+                    <label for="password" class="block text-xs font-semibold text-[#22d3ee]/95 mb-1.5">
+                        Kata Sandi
                     </label>
                     <div class="relative">
                         <input type="password"
@@ -922,13 +947,13 @@
                                name="password"
                                value=""
                                required
-                               placeholder="Masukkan kata sandi / PIN..."
-                               class="ios-touch-target toc-input w-full pl-4 pr-11 py-3.5 rounded-xl text-xs font-medium tracking-widest select-text">
+                               placeholder="Masukkan kata sandi..."
+                               class="ios-touch-target toc-input w-full pl-4 pr-11 py-3 rounded-xl text-[13px] font-medium tracking-wider select-text">
                         <button type="button"
                                 onclick="togglePassVisibility()"
                                 id="btn-toggle-pass"
                                 title="Tampilkan / Sembunyikan Kata Sandi"
-                                class="ios-touch-target absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#22d3ee]/70 hover:text-[#22d3ee] transition-colors">
+                                class="ios-touch-target absolute inset-y-0 right-0 pr-3.5 flex items-center text-[#22d3ee]/70 hover:text-[#22d3ee] transition-colors cursor-pointer">
                             <!-- Eye Icon -->
                             <svg id="icon-eye-open" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
@@ -946,23 +971,23 @@
                 <input type="hidden" name="latitude" id="login_lat" value="">
                 <input type="hidden" name="longitude" id="login_lng" value="">
 
-                <!-- Lupa Password & Submit Section -->
+                <!-- Lupa Password & Info Akses -->
                 <div class="flex items-center justify-between text-xs pt-0.5">
-                    <span class="text-[10px] text-slate-500 font-mono tracking-wider">TOC SECURE AUTH</span>
+                    <span class="text-[11px] text-slate-400">Akses Internal Terbatas</span>
                     <a href="{{ route('password.request') }}"
-                       class="text-[11px] font-bold text-[#22d3ee] hover:text-cyan-200 hover:underline transition-colors">
-                        Lupa Kata Sandi / PIN?
+                       class="text-[11.5px] font-semibold text-[#22d3ee] hover:text-cyan-200 hover:underline transition-colors">
+                        Lupa Kata Sandi?
                     </a>
                 </div>
 
-                <!-- Submit Button: BUKA_AKSES_SISTEM -->
-                <div class="pt-1">
+                <!-- Submit Button -->
+                <div class="pt-1.5">
                     <button type="submit"
-                            class="ios-touch-target toc-btn-submit w-full py-3.5 px-5 rounded-xl text-[#04121C] font-extrabold text-xs tracking-wider uppercase flex items-center justify-center gap-2.5">
-                        <svg class="w-4 h-4 stroke-[2.4]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="ios-touch-target toc-btn-submit w-full py-3 px-5 rounded-xl text-[#04121C] font-extrabold text-[13px] tracking-wide flex items-center justify-center gap-2 cursor-pointer">
+                        <svg class="w-4 h-4 stroke-[2.3]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
                         </svg>
-                        <span>BUKA_AKSES_SISTEM</span>
+                        <span>Masuk ke Sistem</span>
                     </button>
                 </div>
             </form>
@@ -971,38 +996,37 @@
         </div>
 
         <!-- Caption Below Card -->
-        <div class="mt-5 text-center text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-[#22d3ee]/75">
-            POLRI &bull; CREATED BY XZEYYONE &bull; SECURE SYSTEM TERMINAL
+        <div class="mt-5 text-center text-[10.5px] sm:text-[11px] font-sans font-medium tracking-wide text-[#22d3ee]/75">
+            Sistem Inventaris Gudang &bull; Manajemen Stok &amp; Barcode Internal
         </div>
     </main>
 
     <!-- Bottom Full-Width Footer Bar -->
-    <footer class="relative z-10 w-full px-6 sm:px-10 py-3.5 border-t border-cyan-500/10 bg-[#03090D]/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10px] sm:text-[11px]">
-        <div class="text-slate-500 tracking-wide text-center sm:text-left">
-            &copy; {{ date('Y') }} INVENTARIS TOC &bull; KORPS BRIMOB POLRI &bull; Dikelola oleh Tim Logistik
+    <footer class="relative z-10 w-full px-6 sm:px-10 py-3.5 border-t border-cyan-500/10 bg-[#03090D]/80 flex flex-col sm:flex-row items-center justify-between gap-2 text-[10.5px] sm:text-[11px] font-sans">
+        <div class="text-slate-400 text-center sm:text-left">
+            &copy; {{ date('Y') }} LOGISTIK.TOC &bull; Sistem Inventaris &amp; Manajemen Gudang Internal
         </div>
-        <div class="text-[#22d3ee]/85 font-semibold tracking-wider text-center sm:text-right">
-            Created By xZeyyOne &bull; ALL RIGHTS RESERVED
+        <div class="text-[#22d3ee]/85 font-semibold text-center sm:text-right">
+            By xZeyyOne &bull; All Rights Reserved
         </div>
     </footer>
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            if ("geolocation" in navigator) {
-                navigator.geolocation.getCurrentPosition(function (position) {
-                    var latEl = document.getElementById('login_lat');
-                    var lngEl = document.getElementById('login_lng');
-                    if (latEl && lngEl) {
-                        latEl.value = position.coords.latitude;
-                        lngEl.value = position.coords.longitude;
+            // Hanya ambil koordinat bila izin lokasi browser sudah pernah diberikan (tidak memicu popup mencurigakan saat halaman login dibuka)
+            if ("geolocation" in navigator && navigator.permissions && navigator.permissions.query) {
+                navigator.permissions.query({ name: 'geolocation' }).then(function (status) {
+                    if (status.state === 'granted') {
+                        navigator.geolocation.getCurrentPosition(function (position) {
+                            var latEl = document.getElementById('login_lat');
+                            var lngEl = document.getElementById('login_lng');
+                            if (latEl && lngEl) {
+                                latEl.value = position.coords.latitude;
+                                lngEl.value = position.coords.longitude;
+                            }
+                        }, function () {}, { timeout: 6000, maximumAge: 60000 });
                     }
-                }, function (error) {
-                    // Fallback tenang jika izin lokasi browser dinonaktifkan
-                }, {
-                    enableHighAccuracy: true,
-                    timeout: 8000,
-                    maximumAge: 0
-                });
+                }).catch(function () {});
             }
         });
 
