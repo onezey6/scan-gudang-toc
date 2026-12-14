@@ -1,0 +1,9 @@
+# Aplikasi ini dijalankan melalui `php artisan serve` (port 8000) atau vhost
+# yang DocumentRoot-nya diarahkan ke folder /public. Saat diakses langsung via
+# htdocs Apache, tolak semua file/folder sensitif berikut agar tidak bocor.
+
+<FilesMatch "(^\.|\.env.*$|\.(sql|log|key|bak|old|ini|sh|bat|ps1)$)">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 404 (?i)/(\.git|vendor|node_modules|storage|database|config|app|bootstrap|routes|resources|tests|scripts|wa-bot)(/|$)
