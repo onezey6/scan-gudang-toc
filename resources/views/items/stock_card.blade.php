@@ -85,7 +85,7 @@
             <div class="flex-1 text-center pr-16">
                 <h2 class="text-base font-extrabold tracking-wider uppercase text-slate-900">TIM OPERASIONAL KHUSUS (TOC) — LOGISTIK GUDANG</h2>
                 <h3 class="text-xs font-bold uppercase tracking-wide text-slate-700 mt-0.5">SISTEM KONTROL PENYIMPANAN, SCAN BARCODE & MUTASI INVENTARIS</h3>
-                <p class="text-[10px] text-slate-500 mt-0.5">Markas Logistik TOC • Portal: logistiktoc.my.id • Rekapitulasi Audit Kedinasan</p>
+                <p class="text-[10px] text-slate-500 mt-0.5">Markas Logistik TOC • Portal: logistiktoc.com • Rekapitulasi Audit Kedinasan</p>
             </div>
         </div>
 
