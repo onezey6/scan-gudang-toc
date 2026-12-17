@@ -148,7 +148,16 @@
                                             <div class="font-mono-code text-[10px] text-slate-500">
                                                 {{ number_format($log->latitude, 5) }}, {{ number_format($log->longitude, 5) }}
                                             </div>
+                                            @if ($log->location_name)
+                                                <div class="text-[10px] text-slate-400">
+                                                    {{ $log->location_name }}
+                                                </div>
+                                            @endif
                                         </div>
+                                    @elseif ($log->location_name)
+                                        <span class="inline-flex items-center gap-1 text-[11px] text-slate-400">
+                                            <span>{{ $log->location_name }}</span>
+                                        </span>
                                     @else
                                         <span class="inline-flex items-center gap-1 text-[11px] text-slate-400 italic">
                                             <span>GPS Offline</span>

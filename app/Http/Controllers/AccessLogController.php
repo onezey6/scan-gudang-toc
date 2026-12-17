@@ -73,7 +73,10 @@ class AccessLogController extends Controller
 
         $latestLoginLog = AccessLog::where('user_id', $user->id)
             ->where('event_type', 'login')
-            ->whereNull('latitude')
+            ->where(function ($q) {
+                $q->whereNull('location_name')
+                    ->orWhere('location_name', 'not like', 'GPS Presisi%');
+            })
             ->where('accessed_at', '>=', now()->subMinutes(15))
             ->latest('accessed_at')
             ->latest('id')
@@ -83,6 +86,7 @@ class AccessLogController extends Controller
             $latestLoginLog->update([
                 'latitude' => (float) $validated['latitude'],
                 'longitude' => (float) $validated['longitude'],
+                'location_name' => 'GPS Presisi',
             ]);
         }
 
