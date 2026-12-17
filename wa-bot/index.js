@@ -308,7 +308,7 @@ const server = http.createServer(async (req, res) => {
           if (Array.isArray(waResults) && (waResults.length === 0 || waResults[0]?.exists === false)) {
             return { notRegistered: true };
           }
-          if (waResults?.[0]?.jid) {
+          if (waResults?.[0]?.jid && waResults[0].jid.endsWith('@s.whatsapp.net')) {
             jid = waResults[0].jid;
           }
         } catch {
@@ -343,6 +343,7 @@ const server = http.createServer(async (req, res) => {
         message: `Pesan pengingat berhasil dikirim ke +${phone}.`,
       });
     } catch (err) {
+      console.error('[WA-BOT] Send error:', err?.output || err?.data || err?.message || err);
       return sendJson(res, 500, { success: false, message: 'Gagal mengirim pesan WA: ' + err.message });
     }
   }
