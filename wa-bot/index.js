@@ -6,13 +6,13 @@ const path = require('node:path');
 const { execFile } = require('node:child_process');
 const pino = require('pino');
 const QRCode = require('qrcode');
-const {
-  default: makeWASocket,
-  useMultiFileAuthState,
-  DisconnectReason,
-  fetchLatestBaileysVersion,
-  Browsers,
-} = require('@whiskeysockets/baileys');
+let baileysPromise = null;
+function loadBaileys() {
+  if (!baileysPromise) {
+    baileysPromise = import('@whiskeysockets/baileys');
+  }
+  return baileysPromise;
+}
 
 function readEnvValue(key) {
   if (process.env[key]) return process.env[key];
@@ -132,6 +132,15 @@ async function startWhatsApp() {
   setState({ status: 'connecting', connected: false, last_error: null });
 
   try {
+    const baileys = await loadBaileys();
+    const makeWASocket = baileys.default?.default || baileys.default || baileys.makeWASocket;
+    const {
+      useMultiFileAuthState,
+      DisconnectReason,
+      fetchLatestBaileysVersion,
+      Browsers,
+    } = baileys;
+
     const { state: authState, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
     let version;
     try {
@@ -145,8 +154,7 @@ async function startWhatsApp() {
       version,
       auth: authState,
       logger: pino({ level: 'silent' }),
-      printQRInTerminal: true,
-      browser: Browsers.ubuntu('logistiktocbot'),
+      browser: Browsers.ubuntu('Chrome'),
       syncFullHistory: false,
       markOnlineOnConnect: false,
       getMessage: async (key) => {
@@ -202,8 +210,9 @@ async function startWhatsApp() {
       }
 
       if (connection === 'close') {
+        const { DisconnectReason: DR } = await loadBaileys();
         const statusCode = lastDisconnect?.error?.output?.statusCode;
-        const shouldClear = statusCode === DisconnectReason.loggedOut || statusCode === 401;
+        const shouldClear = statusCode === DR.loggedOut || statusCode === 401;
         const errMsg = lastDisconnect?.error?.message || 'Koneksi terputus';
 
         setState({
