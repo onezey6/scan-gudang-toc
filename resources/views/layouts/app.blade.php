@@ -163,6 +163,25 @@
             z-index: 60;
             background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
         }
+        #toc-live-bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: none;
+        }
+        html.theme-cyber #toc-live-bg-canvas,
+        html.theme-aero #toc-live-bg-canvas {
+            display: block;
+        }
+        @media print {
+            #toc-live-bg-canvas { display: none !important; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #toc-live-bg-canvas { display: none !important; }
+        }
 
         /* Tipografi HUD */
         html.theme-cyber h1, html.theme-cyber h2, html.theme-cyber h3, html.theme-cyber h4 {
@@ -897,6 +916,7 @@
     @stack('styles')
 </head>
 <body class="h-full text-slate-800 antialiased selection:bg-emerald-600 selection:text-white">
+    <canvas id="toc-live-bg-canvas" aria-hidden="true"></canvas>
     @php
         $menuSections = [
             'Operasional Utama' => [
@@ -2530,6 +2550,147 @@
                 window.resetFormSubmitLock(form);
             });
         });
+
+        /* =====================================================================
+           LIVE BACKGROUND OPSI 1 — NEURAL TACTICAL GRID (60FPS GPU CANVAS)
+           ===================================================================== */
+        (function () {
+            var canvas = document.getElementById('toc-live-bg-canvas');
+            if (!canvas || !canvas.getContext) return;
+            if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+            var ctx = canvas.getContext('2d');
+            var w = 0, h = 0, t = 0, rafId = null;
+            var nodes = [];
+
+            function getPalette() {
+                var root = document.documentElement;
+                if (root.classList.contains('theme-aero')) {
+                    var mood = root.getAttribute('data-aero-mood') || 'spatial';
+                    if (mood === 'sovereign') {
+                        return {
+                            grid: 'rgba(245, 158, 11, 0.032)',
+                            beam: 'rgba(251, 191, 36, 0.055)',
+                            primary: '251, 191, 36',
+                            secondary: '217, 119, 6'
+                        };
+                    }
+                    return {
+                        grid: 'rgba(56, 189, 248, 0.032)',
+                        beam: 'rgba(56, 189, 248, 0.05)',
+                        primary: '56, 189, 248',
+                        secondary: '16, 185, 129'
+                    };
+                }
+                return {
+                    grid: 'rgba(34, 211, 238, 0.042)',
+                    beam: 'rgba(34, 211, 238, 0.075)',
+                    primary: '34, 211, 238',
+                    secondary: '16, 185, 129'
+                };
+            }
+
+            function initNodes() {
+                nodes.length = 0;
+                var count = Math.min(70, Math.max(32, Math.floor((w * h) / 24000)));
+                for (var i = 0; i < count; i++) {
+                    nodes.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        vx: (Math.random() - 0.5) * 0.42,
+                        vy: (Math.random() - 0.5) * 0.42,
+                        r: 1.3 + Math.random() * 1.7,
+                        alt: Math.random() > 0.65
+                    });
+                }
+            }
+
+            function resize() {
+                var dpr = Math.min(window.devicePixelRatio || 1, 2);
+                w = window.innerWidth;
+                h = window.innerHeight;
+                canvas.width = w * dpr;
+                canvas.height = h * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                initNodes();
+            }
+
+            function draw() {
+                var root = document.documentElement;
+                var active = root.classList.contains('theme-cyber') || root.classList.contains('theme-aero');
+                if (!active || document.hidden) {
+                    rafId = requestAnimationFrame(draw);
+                    return;
+                }
+
+                t += 0.016;
+                var pal = getPalette();
+                ctx.clearRect(0, 0, w, h);
+
+                // Subtle drifting tactical grid
+                ctx.strokeStyle = pal.grid;
+                ctx.lineWidth = 1;
+                var step = 64;
+                var offset = (t * 10) % step;
+                for (var gx = offset; gx < w; gx += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(gx, 0);
+                    ctx.lineTo(gx, h);
+                    ctx.stroke();
+                }
+                for (var gy = offset; gy < h; gy += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, gy);
+                    ctx.lineTo(w, gy);
+                    ctx.stroke();
+                }
+
+                // Soft horizontal radar sweep
+                var scanY = ((t * 50) % (h + 160)) - 80;
+                var grad = ctx.createLinearGradient(0, scanY - 55, 0, scanY + 55);
+                grad.addColorStop(0, 'rgba(0,0,0,0)');
+                grad.addColorStop(0.5, pal.beam);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, scanY - 55, w, 110);
+
+                // Neural nodes & connecting telemetry links
+                for (var i = 0; i < nodes.length; i++) {
+                    var a = nodes[i];
+                    a.x += a.vx;
+                    a.y += a.vy;
+                    if (a.x < 0 || a.x > w) a.vx *= -1;
+                    if (a.y < 0 || a.y > h) a.vy *= -1;
+
+                    for (var j = i + 1; j < nodes.length; j++) {
+                        var b = nodes[j];
+                        var dist = Math.hypot(a.x - b.x, a.y - b.y);
+                        if (dist < 150) {
+                            var alpha = (1 - dist / 150) * 0.25;
+                            var rgb = a.alt ? pal.secondary : pal.primary;
+                            ctx.strokeStyle = 'rgba(' + rgb + ',' + alpha + ')';
+                            ctx.lineWidth = 1;
+                            ctx.beginPath();
+                            ctx.moveTo(a.x, a.y);
+                            ctx.lineTo(b.x, b.y);
+                            ctx.stroke();
+                        }
+                    }
+
+                    var dotRgb = a.alt ? pal.secondary : pal.primary;
+                    ctx.fillStyle = 'rgba(' + dotRgb + ',0.72)';
+                    ctx.beginPath();
+                    ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                rafId = requestAnimationFrame(draw);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            rafId = requestAnimationFrame(draw);
+        })();
     </script>
 
     @stack('scripts')
