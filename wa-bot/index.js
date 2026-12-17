@@ -37,6 +37,15 @@ const SECRET = readEnvValue('WA_BOT_SECRET');
 const AUTH_DIR = path.join(__dirname, 'auth_info');
 
 let sock = null;
+const sentMessageStore = new Map();
+function rememberSentMessage(sent) {
+  if (!sent?.key?.id || !sent?.message) return;
+  sentMessageStore.set(sent.key.id, sent.message);
+  if (sentMessageStore.size > 500) {
+    const oldestKey = sentMessageStore.keys().next().value;
+    sentMessageStore.delete(oldestKey);
+  }
+}
 let state = {
   connected: false,
   status: 'connecting', // connecting | qr | ready | disconnected
@@ -140,6 +149,12 @@ async function startWhatsApp() {
       browser: Browsers.ubuntu('logistiktocbot'),
       syncFullHistory: false,
       markOnlineOnConnect: false,
+      getMessage: async (key) => {
+        if (key?.id && sentMessageStore.has(key.id)) {
+          return sentMessageStore.get(key.id);
+        }
+        return undefined;
+      },
     });
 
     sock.ev.on('creds.update', saveCreds);
@@ -310,7 +325,9 @@ const server = http.createServer(async (req, res) => {
           await sleepMs(1200);
         }
 
-        return await sock.sendMessage(jid, { text: message });
+        const sent = await sock.sendMessage(jid, { text: message });
+        rememberSentMessage(sent);
+        return sent;
       });
 
       if (result?.notRegistered) {
