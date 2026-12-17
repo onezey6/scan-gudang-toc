@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\AccessLog;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 
 class AccessLogController extends Controller
 {
@@ -52,5 +53,39 @@ class AccessLogController extends Controller
         ];
 
         return view('access-logs.index', compact('logs', 'users', 'summary'));
+    }
+
+    /**
+     * Simpan koordinat GPS petugas setelah berhasil login agar History Akses tetap mencatat lokasi
+     * tanpa memicu popup geolocation di halaman login publik.
+     */
+    public function recordLocation(Request $request)
+    {
+        $validated = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $user = $request->user();
+        if (!$user || !Schema::hasColumn('access_logs', 'latitude')) {
+            return response()->json(['saved' => false], 200);
+        }
+
+        $latestLoginLog = AccessLog::where('user_id', $user->id)
+            ->where('event_type', 'login')
+            ->whereNull('latitude')
+            ->where('accessed_at', '>=', now()->subMinutes(15))
+            ->latest('accessed_at')
+            ->latest('id')
+            ->first();
+
+        if ($latestLoginLog) {
+            $latestLoginLog->update([
+                'latitude' => (float) $validated['latitude'],
+                'longitude' => (float) $validated['longitude'],
+            ]);
+        }
+
+        return response()->json(['saved' => (bool) $latestLoginLog]);
     }
 }

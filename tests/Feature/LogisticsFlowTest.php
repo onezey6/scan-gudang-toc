@@ -379,6 +379,22 @@ class LogisticsFlowTest extends TestCase
         $this->get('/trash')->assertStatus(403);
         $this->delete('/trash/empty')->assertStatus(403);
         $this->post('/telegram/test')->assertStatus(403);
+
+        // 4. Login tanpa GPS awal, lalu simpan koordinat pasca-login via /access-logs/location
+        $this->post('/logout');
+        $this->post('/login', [
+            'login' => 'admin',
+            'password' => 'password123',
+        ])->assertRedirect(route('dashboard'));
+
+        $this->postJson(route('access-logs.location'), [
+            'latitude' => -6.208763,
+            'longitude' => 106.845599,
+        ])->assertStatus(200)->assertJson(['saved' => true]);
+
+        $updatedLog = AccessLog::where('user_id', $admin->id)->where('event_type', 'login')->latest('id')->firstOrFail();
+        $this->assertEquals(-6.208763, round($updatedLog->latitude, 6));
+        $this->assertEquals(106.845599, round($updatedLog->longitude, 6));
     }
 
     public function test_admin_can_delete_stock_movement_report_and_trashed_item_is_synced(): void

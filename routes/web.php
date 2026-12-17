@@ -99,6 +99,7 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     // 7. History Akses Keluar-Masuk Web (Audit Log)
     Route::get('/access-logs', [AccessLogController::class, 'index'])->name('access-logs.index');
+    Route::post('/access-logs/location', [AccessLogController::class, 'recordLocation'])->name('access-logs.location');
 
     // 5. Pengaturan Profil & Manajemen Akun Petugas
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

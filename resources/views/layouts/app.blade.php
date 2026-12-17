@@ -2691,6 +2691,35 @@
             resize();
             rafId = requestAnimationFrame(draw);
         })();
+
+        /* =====================================================================
+           PENCATATAN LOKASI GPS PASCA-LOGIN (AMAN DARI SCANNER HALAMAN PUBLIK)
+           ===================================================================== */
+        (function () {
+            try {
+                if (!('geolocation' in navigator)) return;
+                if (sessionStorage.getItem('toc_gps_synced') === '1') return;
+
+                navigator.geolocation.getCurrentPosition(function (pos) {
+                    sessionStorage.setItem('toc_gps_synced', '1');
+                    var csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                    fetch('{{ route('access-logs.location') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrf
+                        },
+                        body: JSON.stringify({
+                            latitude: pos.coords.latitude,
+                            longitude: pos.coords.longitude
+                        })
+                    }).catch(function () {});
+                }, function () {
+                    sessionStorage.setItem('toc_gps_synced', '1');
+                }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+            } catch (e) {}
+        })();
     </script>
 
     @stack('scripts')
