@@ -194,10 +194,10 @@ class WhatsappReminderService
                 $earlyHours = max(1, (int) config('services.whatsapp_bot.overdue_early_hours', 4));
                 $lateHours = max(1, (int) config('services.whatsapp_bot.overdue_late_hours', 2));
                 $requiredHours = $handover->days_overdue >= 3 ? $lateHours : $earlyHours;
-                // Toleransi 5 menit agar siklus scheduler 30-menit/jam tidak terlewat akibat latensi
-                $cooldownMinutes = max(15, ($requiredHours * 60) - 5);
+                // Toleransi 30 detik agar eksekusi scheduler per-menit tetap jatuh tepat di menit ke-120 / ke-240
+                $cooldownSeconds = max(60, ($requiredHours * 3600) - 30);
 
-                if ($handover->last_wa_reminder_at !== null && $handover->last_wa_reminder_at->gt(now()->subMinutes($cooldownMinutes))) {
+                if ($handover->last_wa_reminder_at !== null && $handover->last_wa_reminder_at->gt(now()->subSeconds($cooldownSeconds))) {
                     return [
                         'success' => false,
                         'skipped' => true,
