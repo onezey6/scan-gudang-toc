@@ -205,6 +205,25 @@ class SecurityHardeningTest extends TestCase
         }
     }
 
+    public function test_security_headers_and_secure_cookies_are_applied_on_https(): void
+    {
+        $res = $this->withHeader('X-Forwarded-Proto', 'https')->get('/login');
+
+        $res->assertStatus(200)
+            ->assertHeader('X-Frame-Options', 'SAMEORIGIN')
+            ->assertHeader('X-Content-Type-Options', 'nosniff')
+            ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
+            ->assertHeader('Cross-Origin-Opener-Policy', 'same-origin')
+            ->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+
+        $this->assertStringContainsString("frame-ancestors 'self'", (string) $res->headers->get('Content-Security-Policy'));
+        $this->assertStringContainsString('camera=(self)', (string) $res->headers->get('Permissions-Policy'));
+
+        foreach ($res->headers->getCookies() as $cookie) {
+            $this->assertTrue($cookie->isSecure(), "Cookie {$cookie->getName()} harus memiliki flag Secure di HTTPS.");
+        }
+    }
+
     private function uploadNamedWithJpegContent(string $clientName): UploadedFile
     {
         $path = tempnam(sys_get_temp_dir(), 'logiscan_upload_');
