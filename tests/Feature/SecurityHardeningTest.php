@@ -222,6 +222,12 @@ class SecurityHardeningTest extends TestCase
         foreach ($res->headers->getCookies() as $cookie) {
             $this->assertTrue($cookie->isSecure(), "Cookie {$cookie->getName()} harus memiliki flag Secure di HTTPS.");
         }
+
+        // Redirect 301 otomatis dari HTTP publik (Cloudflare) ke HTTPS saat APP_URL memakai https://
+        config(['app.url' => 'https://logistiktoc.com']);
+        $httpRes = $this->withHeader('X-Forwarded-Proto', 'http')->get('http://logistiktoc.com/login');
+        $httpRes->assertStatus(301)
+            ->assertRedirect('https://logistiktoc.com/login');
     }
 
     private function uploadNamedWithJpegContent(string $clientName): UploadedFile

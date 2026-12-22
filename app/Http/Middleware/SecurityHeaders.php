@@ -15,6 +15,12 @@ class SecurityHeaders
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Alihkan traffic HTTP publik di balik proxy/Cloudflare secara permanen (301) ke HTTPS
+        if ($this->shouldRedirectHttpToHttps($request)) {
+            $target = 'https://' . $request->getHttpHost() . $request->getRequestUri();
+            return redirect()->away($target, 301);
+        }
+
         $isHttps = $this->isHttpsContext($request);
 
         if ($isHttps) {
@@ -53,6 +59,18 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    private function shouldRedirectHttpToHttps(Request $request): bool
+    {
+        if (!str_starts_with((string) config('app.url'), 'https://')) {
+            return false;
+        }
+
+        $forwardedProto = strtolower((string) $request->header('X-Forwarded-Proto'));
+        $cfVisitor = (string) $request->header('CF-Visitor');
+
+        return $forwardedProto === 'http' || ($cfVisitor !== '' && str_contains($cfVisitor, '"http"'));
     }
 
     private function isHttpsContext(Request $request): bool
