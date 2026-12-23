@@ -5,7 +5,8 @@
 @section('page_subtitle', 'Pindai barcode barang via Kamera HP/Webcam atau Alat Scanner USB untuk menyimpan mutasi ke database penyimpanan')
 
 @push('styles')
-    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"
+            onerror="var s=document.createElement('script');s.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(s);"></script>
 @endpush
 
 @section('content')
@@ -852,11 +853,24 @@
 
         try {
             if (!html5QrCodeScanner) {
-                html5QrCodeScanner = new Html5Qrcode('reader');
+                html5QrCodeScanner = new Html5Qrcode('reader', {
+                    experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+                    verbose: false
+                });
             }
+            var scanConfig = {
+                fps: 15,
+                qrbox: function (viewfinderWidth, viewfinderHeight) {
+                    return {
+                        width: Math.max(180, Math.min(300, Math.floor(viewfinderWidth * 0.85))),
+                        height: Math.max(100, Math.min(165, Math.floor(viewfinderHeight * 0.45)))
+                    };
+                },
+                aspectRatio: 1.333334
+            };
             html5QrCodeScanner.start(
                 { facingMode: 'environment' },
-                { fps: 10, qrbox: { width: 260, height: 130 } },
+                scanConfig,
                 function (decodedText) {
                     triggerBarcodeLookup(decodedText, 'camera');
                 },
@@ -867,10 +881,13 @@
                 // Fallback ke daftar kamera jika facingMode environment ditolak (misal di webcam laptop)
                 Html5Qrcode.getCameras().then(function (cameras) {
                     if (cameras && cameras.length > 0) {
-                        var camId = cameras[cameras.length - 1].id;
+                        var backCam = cameras.find(function (c) {
+                            return /back|rear|belakang|environment/i.test(c.label || '');
+                        });
+                        var camId = backCam ? backCam.id : cameras[cameras.length - 1].id;
                         return html5QrCodeScanner.start(
                             camId,
-                            { fps: 10, qrbox: { width: 260, height: 130 } },
+                            scanConfig,
                             function (decodedText) {
                                 triggerBarcodeLookup(decodedText, 'camera');
                             },
@@ -886,10 +903,12 @@
                     if (container) container.classList.add('hidden');
                     if (placeholder) placeholder.classList.remove('hidden');
                     setCameraButtonLabel('Buka Kamera');
-                    if (!fromAutoParam) {
-                        triggerNativeCameraCapture();
+                    var errBox = document.getElementById('detected-error-card');
+                    if (errBox) {
+                        errBox.textContent = 'Kamera live belum mendapatkan izin browser. Pastikan izin Kamera (Allow) aktif di pengaturan browser HP Anda lalu klik Buka Kamera lagi.';
+                        errBox.classList.remove('hidden');
                     }
-                    console.warn('Kamera live stream dialihkan ke kamera perangkat:', err2);
+                    console.warn('Kamera live stream gagal dimulai:', err2);
                 });
             });
         } catch (e) {
@@ -897,9 +916,6 @@
             if (container) container.classList.add('hidden');
             if (placeholder) placeholder.classList.remove('hidden');
             setCameraButtonLabel('Buka Kamera');
-            if (!fromAutoParam) {
-                triggerNativeCameraCapture();
-            }
         }
     }
 
