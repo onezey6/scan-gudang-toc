@@ -852,21 +852,50 @@
         }
 
         try {
+            var supportedFormats = typeof Html5QrcodeSupportedFormats !== 'undefined' ? [
+                Html5QrcodeSupportedFormats.CODE_128,
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.CODE_39,
+                Html5QrcodeSupportedFormats.UPC_A,
+                Html5QrcodeSupportedFormats.UPC_E,
+                Html5QrcodeSupportedFormats.ITF,
+                Html5QrcodeSupportedFormats.QR_CODE
+            ] : undefined;
+
             if (!html5QrCodeScanner) {
-                html5QrCodeScanner = new Html5Qrcode('reader', {
+                var initOpts = {
                     experimentalFeatures: { useBarCodeDetectorIfSupported: true },
                     verbose: false
-                });
+                };
+                if (supportedFormats) {
+                    initOpts.formatsToSupport = supportedFormats;
+                }
+                html5QrCodeScanner = new Html5Qrcode('reader', initOpts);
             }
             var scanConfig = {
                 fps: 15,
                 qrbox: function (viewfinderWidth, viewfinderHeight) {
                     return {
-                        width: Math.max(180, Math.min(300, Math.floor(viewfinderWidth * 0.85))),
-                        height: Math.max(100, Math.min(165, Math.floor(viewfinderHeight * 0.45)))
+                        width: Math.max(200, Math.min(340, Math.floor(viewfinderWidth * 0.92))),
+                        height: Math.max(100, Math.min(180, Math.floor(viewfinderHeight * 0.44)))
                     };
                 },
-                aspectRatio: 1.333334
+                videoConstraints: {
+                    facingMode: { ideal: 'environment' },
+                    width: { ideal: 1280 },
+                    height: { ideal: 720 }
+                }
+            };
+            var onCameraStarted = function () {
+                cameraRunning = true;
+                try {
+                    if (typeof html5QrCodeScanner.applyVideoConstraints === 'function') {
+                        html5QrCodeScanner.applyVideoConstraints({
+                            advanced: [{ focusMode: 'continuous' }]
+                        }).catch(function () {});
+                    }
+                } catch (e) {}
             };
             html5QrCodeScanner.start(
                 { facingMode: 'environment' },
@@ -875,9 +904,7 @@
                     triggerBarcodeLookup(decodedText, 'camera');
                 },
                 function () {}
-            ).then(function () {
-                cameraRunning = true;
-            }).catch(function () {
+            ).then(onCameraStarted).catch(function () {
                 // Fallback ke daftar kamera jika facingMode environment ditolak (misal di webcam laptop)
                 Html5Qrcode.getCameras().then(function (cameras) {
                     if (cameras && cameras.length > 0) {
@@ -885,16 +912,18 @@
                             return /back|rear|belakang|environment/i.test(c.label || '');
                         });
                         var camId = backCam ? backCam.id : cameras[cameras.length - 1].id;
+                        var fallbackConfig = {
+                            fps: scanConfig.fps,
+                            qrbox: scanConfig.qrbox
+                        };
                         return html5QrCodeScanner.start(
                             camId,
-                            scanConfig,
+                            fallbackConfig,
                             function (decodedText) {
                                 triggerBarcodeLookup(decodedText, 'camera');
                             },
                             function () {}
-                        ).then(function () {
-                            cameraRunning = true;
-                        });
+                        ).then(onCameraStarted);
                     } else {
                         throw new Error('Tidak ada kamera terdeteksi');
                     }
