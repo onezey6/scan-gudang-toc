@@ -1018,9 +1018,6 @@
                 <p class="mt-1 text-[11px] font-sans font-medium text-slate-300/85">
                     Manajemen Inventaris &amp; Scan Gudang
                 </p>
-                <p class="mt-0.5 text-[10.5px] font-bold tracking-wide blink-xzeyy">
-                    By xZeyyOne
-                </p>
             </div>
 
             <!-- Alert Notifications -->
@@ -1133,7 +1130,7 @@
             &copy; {{ date('Y') }} LOGISTIK.TOC &bull; Sistem Inventaris &amp; Manajemen Gudang Internal
         </div>
         <div class="text-[#22d3ee]/85 font-semibold text-center sm:text-right">
-            By xZeyyOne &bull; All Rights Reserved
+            LOGISTIK.TOC &bull; All Rights Reserved
         </div>
     </footer>
 

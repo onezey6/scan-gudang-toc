@@ -1033,7 +1033,7 @@
                         <div class="text-[11px] text-slate-400 mt-1 font-medium light-only">Korps Brimob Polri • TOC</div>
                         <div class="text-[10px] text-sky-300 mt-1 font-mono-code aero-only font-bold">AERO GLASS PRO</div>
                         <div class="text-[10px] text-cyan-400 mt-1 font-mono-code cyber-only flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>By xZeyyOne • ONLINE
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse inline-block"></span>TOC GEGANA • ONLINE
                         </div>
                     </div>
                 </div>
